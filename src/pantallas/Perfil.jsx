@@ -55,6 +55,9 @@ export default function Perfil() {
   ];
   return <div className="ancho cuerpo"><header className="cab"><h1>{e.nombre || t("Tu perfil", "Seu perfil")}</h1></header>
     <div className="tres"><div><span>{t("Racha", "Sequência")}</span><strong>{n} {n === 1 ? t("día", "dia") : t("días", "dias")}</strong></div><div><span>XP</span><strong>{e.xp}</strong></div><div><span>{t("Plan", "Plano")}</span><strong>{pro ? "Pro" : t("Gratis", "Grátis")}</strong></div></div>
+    {!EN_ARTIFACT && !demo && <section className="panel cuenta-perfil"><h2>{t("Tu cuenta", "Sua conta")}</h2>
+      <button className="fila" onClick={abrirCuenta}><span className="icat"><CloudUpload size={20} /></span><span><b>{cuenta ? cuenta.correo : t("Guardar mis datos en una cuenta", "Guardar meus dados em uma conta")}</b><small>{!cuenta ? t("Opcional. Para usar Hendy en otro teléfono y no perder nada.", "Opcional. Para usar a Hendy em outro celular e não perder nada.") : sync === "ok" ? t("Datos al día", "Dados em dia") : sync === "va" ? t("Guardando...", "Salvando...") : t("Pendiente de guardar. Se reintenta solo.", "Pendente de salvar. Tentamos de novo sozinhos.")}</small></span></button>
+      {cuenta?.dueno && <button className="btn" onClick={() => ir("codigos")}>Códigos Pro y cobros</button>}</section>}
     <div className="dos">
       <section>
         {d && <><h2>{t("Tu diagnóstico", "Seu diagnóstico")}</h2><p><b>{d.titulo}</b></p><p>{d.primer_paso}</p><button className="enlace" onClick={rehacer}>{t("Responder de nuevo (no borra nada)", "Responder de novo (não apaga nada)")}</button></>}
@@ -62,10 +65,7 @@ export default function Perfil() {
         <button className="btn sec" onClick={() => ir("pro")}>{pro && !demo ? t("Tu plan Pro", "Seu plano Pro") : t("Conocer Hendy Pro", "Conhecer Hendy Pro")}</button>
       </section>
       <section>
-        {!EN_ARTIFACT && !demo && <><h2>{t("Tu cuenta", "Sua conta")}</h2>
-          <button className="fila" onClick={abrirCuenta}><span className="icat"><CloudUpload size={20} /></span><span><b>{cuenta ? cuenta.correo : t("Guardar mis datos en una cuenta", "Guardar meus dados em uma conta")}</b><small>{!cuenta ? t("Opcional. Para usar Hendy en otro teléfono y no perder nada.", "Opcional. Para usar a Hendy em outro celular e não perder nada.") : sync === "ok" ? t("Datos al día", "Dados em dia") : sync === "va" ? t("Guardando...", "Salvando...") : t("Pendiente de guardar. Se reintenta solo.", "Pendente de salvar. Tentamos de novo sozinhos.")}</small></span></button>
-          {cuenta?.dueno && <button className="btn sec" onClick={() => ir("codigos")}>Códigos Pro</button>}</>}
-        <h2 className="mt">{t("Ajustes", "Ajustes")}</h2>
+        <h2>{t("Ajustes", "Ajustes")}</h2>
         <Texto id="perfil-nombre" etiqueta={t("Nombre", "Nome")} valor={e.nombre} maxLength={40} onCambio={(nombre) => set({ nombre })} />
         <span className="et">{t("Idioma", "Idioma")}</span><Segmentos etiqueta={t("Idioma", "Idioma")} valor={e.lang} onCambio={(lang) => set({ lang })} opciones={[["es", "Español"], ["pt", "Português"]]} />
         <span className="et">{t("Llama", "Chama")}</span><Segmentos etiqueta={t("Llama", "Chama")} valor={quieta} onCambio={(q) => { setQuieta(q); try { localStorage.setItem("hendy_llama", q ? "no" : ""); } catch { /* sin acceso */ } }} opciones={[[false, t("En movimiento", "Em movimento")], [true, t("Quieta", "Parada")]]} />
