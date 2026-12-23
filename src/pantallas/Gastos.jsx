@@ -1,0 +1,85 @@
+import { useState } from "react";
+import { ChevronLeft, ChevronRight, Plus, Search } from "lucide-react";
+import { useHendy } from "../ctx.js";
+import { Barra, Hoja, IconoCat, Numero, Segmentos, Texto, Vacio } from "../componentes.jsx";
+import { CATEGORIAS, INGRESOS, cat } from "../data/categorias.js";
+import { limitesSugeridos, resumenMes, vivos } from "../lib/calculos.js";
+import { MONEDAS, plata } from "../lib/dinero.js";
+import { diaRelativo, mesDe, nombreMes, sumarMeses } from "../lib/fecha.js";
+
+export function HojaMov({ mov, onCerrar }) {
+  const { e, t, hoy, guardarMov, borrarMov } = useHendy();
+  const [f, setF] = useState(() => ({ tipo: "g", monto: 0, cat: "comida", fecha: hoy, nota: "", ...mov }));
+  const editar = !!mov?.id;
+  const lista = f.tipo === "g" ? CATEGORIAS : INGRESOS;
+  const pon = (x) => setF((v) => ({ ...v, ...x }));
+  return (
+    <Hoja titulo={editar ? t("Editar movimiento", "Editar movimento") : f.tipo === "g" ? t("Anotar gasto", "Anotar gasto") : t("Anotar ingreso", "Anotar renda")} onCerrar={onCerrar}>
+      <form onSubmit={(ev) => { ev.preventDefault(); if (f.monto > 0 && f.fecha) { guardarMov(f); onCerrar(); } }}>
+        <Segmentos etiqueta={t("Tipo", "Tipo")} valor={f.tipo} onCambio={(v) => pon({ tipo: v, cat: v === "g" ? "comida" : "sueldo" })} opciones={[["g", t("Gasté", "Gastei")], ["i", t("Me entró", "Recebi")]]} />
+        <Numero grande id="mov-monto" moneda autoFocus valor={f.monto} onCambio={(monto) => pon({ monto })} etiqueta={t("Monto", "Valor")} />
+        <div className="cats" role="group" aria-label={t("Categoría", "Categoria")}>{lista.map((c) => <button type="button" key={c.id} aria-pressed={f.cat === c.id} onClick={() => pon({ cat: c.id })}><IconoCat id={c.id} />{c[e.lang]}</button>)}</div>
+        <div className="par">
+          <Texto id="mov-nota" etiqueta={t("Nota (opcional)", "Nota (opcional)")} valor={f.nota} onCambio={(nota) => pon({ nota })} maxLength={60} placeholder={t("Ej.: súper", "Ex.: mercado")} />
+          <Texto id="mov-fecha" type="date" etiqueta={t("Fecha", "Data")} valor={f.fecha} max={hoy} onCambio={(fecha) => pon({ fecha })} />
+        </div>
+        <button className="btn" disabled={!f.monto || !f.fecha}>{editar ? t("Guardar cambios", "Salvar mudanças") : t("Guardar", "Salvar")}</button>
+        {editar && <button type="button" className="btn sec peligro" onClick={() => { borrarMov(f.id); onCerrar(); }}>{t("Borrar movimiento", "Apagar movimento")}</button>}
+      </form>
+    </Hoja>
+  );
+}
+
+function HojaLimites({ onCerrar }) {
+  const { e, set, t } = useHendy();
+  const [ing, setIng] = useState(e.ingreso), [pct, setPct] = useState(e.ahorroPct), [l, setL] = useState(e.limites);
+  const pres = ing * (1 - pct / 100), total = CATEGORIAS.reduce((s, c) => s + (l[c.id] || 0), 0);
+  return (
+    <Hoja titulo={t("Tu presupuesto", "Seu orçamento")} onCerrar={onCerrar}>
+      <form onSubmit={(ev) => { ev.preventDefault(); set({ ingreso: ing, ahorroPct: Math.min(80, pct), limites: l }); onCerrar(); }}>
+        <div className="par"><Numero id="lim-ing" moneda valor={ing} onCambio={setIng} etiqueta={t("Ingreso del mes", "Renda do mês")} /><Numero id="lim-pct" valor={pct} onCambio={setPct} sufijo="%" etiqueta={t("Quiero ahorrar", "Quero poupar")} /></div>
+        <p className="nota">{t("Para gastar te quedan ", "Para gastar ficam ")}<b>{plata(pres, e.moneda)}</b>. {t("Repartiste ", "Você distribuiu ")}<b>{plata(total, e.moneda)}</b>{total > pres + 1 ? t(", más de lo que hay.", ", mais do que há.") : "."}</p>
+        <button type="button" className="btn sec" disabled={!ing} onClick={() => setL(limitesSugeridos(pres, MONEDAS[e.moneda].paso))}>{t("Proponeme un reparto", "Sugira uma divisão")}</button>
+        <div className="limites">{CATEGORIAS.map((c) => <div key={c.id}><IconoCat id={c.id} /><Numero id={"lim-" + c.id} moneda valor={l[c.id] || 0} onCambio={(n) => setL((v) => ({ ...v, [c.id]: n }))} etiqueta={c[e.lang]} /></div>)}</div>
+        <button className="btn">{t("Guardar presupuesto", "Salvar orçamento")}</button>
+      </form>
+    </Hoja>
+  );
+}
+
+export default function Gastos() {
+  const { e, movs, t, hoy, abrirMov } = useHendy();
+  const [mes, setMes] = useState(mesDe(hoy)), [q, setQ] = useState(""), [filtro, setFiltro] = useState(""), [lim, setLim] = useState(false);
+  const $ = (n) => plata(n, e.moneda);
+  const r = resumenMes(e, movs, hoy, mes), antes = resumenMes(e, movs, hoy, sumarMeses(mes, -1));
+  const cats = CATEGORIAS.map((c) => ({ ...c, x: r.porCat[c.id] || 0, l: e.limites[c.id] || 0 })).filter((c) => c.x || c.l).sort((a, b) => b.x - a.x);
+  const maxCat = Math.max(...cats.map((c) => c.x), 1);
+  const nor = (s) => s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+  const lista = vivos(movs).filter((m) => mesDe(m.fecha) === mes && (!filtro || m.cat === filtro) && (!q || nor(m.nota + " " + cat(m.cat)[e.lang]).includes(nor(q)))).sort((a, b) => b.fecha.localeCompare(a.fecha) || b.ts - a.ts);
+  const dias = [...new Set(lista.map((m) => m.fecha))];
+  const seis = [-5, -4, -3, -2, -1, 0].map((n) => { const m = sumarMeses(mes, n); return { m, x: resumenMes(e, movs, hoy, m).gastado }; });
+  const max6 = Math.max(...seis.map((s) => s.x), 1);
+  return (
+    <div className="ancho cuerpo">
+      <header className="cab"><h1>{t("Gastos", "Gastos")}</h1><button className="btn chico" onClick={() => abrirMov()}><Plus size={18} />{t("Anotar", "Anotar")}</button></header>
+      <div className="mesnav"><button className="redondo" onClick={() => setMes(sumarMeses(mes, -1))} aria-label={t("Mes anterior", "Mês anterior")}><ChevronLeft size={20} /></button><b>{nombreMes(mes, e.lang)} {mes.slice(0, 4)}</b><button className="redondo" disabled={mes >= mesDe(hoy)} onClick={() => setMes(sumarMeses(mes, 1))} aria-label={t("Mes siguiente", "Próximo mês")}><ChevronRight size={20} /></button></div>
+      <div className="tres"><div><span>{t("Salió", "Saiu")}</span><strong>{$(r.gastado)}</strong></div><div><span>{t("Entró", "Entrou")}</span><strong>{$(r.entro)}</strong></div><div><span>{t("Mes anterior", "Mês anterior")}</span><strong>{$(antes.gastado)}</strong></div></div>
+      {!r.gastos.length && !r.entro ? <Vacio titulo={t("Este mes está en blanco", "Este mês está em branco")} texto={t("Anotá el primero. Con 5 gastos Hendy ya puede proyectar tu mes.", "Anote o primeiro. Com 5 gastos a Hendy já consegue projetar seu mês.")}><button className="btn" onClick={() => abrirMov()}>{t("Anotar un gasto", "Anotar um gasto")}</button></Vacio> : <div className="dos">
+        <section>
+          <div className="entre"><h2>{t("En qué se va", "Para onde vai")}</h2><button className="enlace" onClick={() => setLim(true)}>{t("Editar límites", "Editar limites")}</button></div>
+          {cats.map((c) => { const p = c.l ? (c.x / c.l) * 100 : (c.x / maxCat) * 100; return <button key={c.id} className={"catfila" + (filtro === c.id ? " on" : "")} aria-pressed={filtro === c.id} onClick={() => setFiltro(filtro === c.id ? "" : c.id)}><IconoCat id={c.id} /><span><span className="entre"><b>{c[e.lang]}</b><strong>{$(c.x)}</strong></span><Barra pct={p} tono={c.l && c.x > c.l ? "mal" : c.l ? "" : "gris"} /><small>{c.l ? (c.x > c.l ? t("Te pasaste ", "Passou ") + $(c.x - c.l) : t("Quedan ", "Restam ") + $(c.l - c.x) + t(" de ", " de ") + $(c.l)) : t("Sin límite", "Sem limite")}</small></span></button>; })}
+          <h2 className="mt">{t("Últimos seis meses", "Últimos seis meses")}</h2>
+          <div className="seis">{seis.map((s) => <div key={s.m}><span className="col"><i className={s.m === mes ? "on" : ""} style={{ height: (s.x / max6) * 100 + "%" }} /></span><small>{nombreMes(s.m, e.lang).slice(0, 3)}</small></div>)}</div>
+        </section>
+        <section>
+          <h2>{filtro ? cat(filtro)[e.lang] : t("Movimientos", "Movimentos")}</h2>
+          <label className="buscar" htmlFor="buscar"><Search size={18} /><input id="buscar" value={q} onChange={(ev) => setQ(ev.target.value)} placeholder={t("Buscar por nota o categoría", "Buscar por nota ou categoria")} /></label>
+          {filtro && <button className="enlace" onClick={() => setFiltro("")}>{t("Ver todos", "Ver todos")}</button>}
+          {!dias.length && <p className="nota">{t("No hay movimientos con ese filtro.", "Não há movimentos com esse filtro.")}</p>}
+          {dias.map((d) => <div key={d}><h3 className="dia"><span>{diaRelativo(d, e.lang, hoy)}</span><span>{$(lista.filter((m) => m.fecha === d && m.tipo === "g").reduce((s, m) => s + m.monto, 0))}</span></h3>{lista.filter((m) => m.fecha === d).map((m) => <button key={m.id} className="fila" onClick={() => abrirMov(m)}><IconoCat id={m.cat} /><span><b>{m.nota || cat(m.cat)[e.lang]}</b>{m.nota && <small>{cat(m.cat)[e.lang]}</small>}</span><strong className={m.tipo === "i" ? "entra" : ""}>{m.tipo === "i" ? "+" : ""}{$(m.monto)}</strong></button>)}</div>)}
+        </section>
+      </div>}
+      {lim && <HojaLimites onCerrar={() => setLim(false)} />}
+    </div>
+  );
+}

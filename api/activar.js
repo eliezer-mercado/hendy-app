@@ -3,6 +3,7 @@
 // ADMIN_CLAVE) y, si es válido y no venció, responde cuánto dura el Pro.
 
 import crypto from "node:crypto";
+import { permitido } from "./_limite.js";
 
 const VALIDEZ_DIAS = 3; // días que el código se puede canjear desde que se generó
 const DIAS_PRO = 30; // días de Pro que da cada código
@@ -23,6 +24,11 @@ export default function handler(req, res) {
 
   if (req.method !== "POST") {
     return res.status(405).json({ error: "metodo_no_permitido" });
+  }
+
+  // Evita probar códigos al azar.
+  if (!permitido(req, 8, 600000)) {
+    return res.status(429).json({ error: "muchos_intentos" });
   }
 
   const secreto = process.env.ADMIN_CLAVE;

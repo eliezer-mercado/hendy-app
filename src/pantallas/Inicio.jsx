@@ -1,0 +1,118 @@
+import { useEffect, useRef, useState } from "react";
+import { ArrowRight, Check, TriangleAlert, Eye, ThumbsUp } from "lucide-react";
+import { useHendy } from "../ctx.js";
+import { Barra, Llama, Numero, IconoCat } from "../componentes.jsx";
+import { acumulado, avisos, limitesSugeridos, nivel, puntaje, resumenMes } from "../lib/calculos.js";
+import { MONEDAS, plata } from "../lib/dinero.js";
+import { diaRelativo, nombreMes } from "../lib/fecha.js";
+import { LECCIONES } from "../data/lecciones.js";
+import { cat } from "../data/categorias.js";
+
+function Curva({ r }) {
+  const { t, e } = useHendy();
+  const ref = useRef(null);
+  const [w, setW] = useState(600);
+  useEffect(() => { const ro = new ResizeObserver(([x]) => setW(Math.max(260, x.contentRect.width))); ro.observe(ref.current); return () => ro.disconnect(); }, []);
+  const h = 210, izq = 4, der = 4, base = h - 26, alto = base - 24;
+  const ac = acumulado(r);
+  const max = Math.max(r.presupuesto, r.proyeccion, 1) * 1.04;
+  const x = (d) => izq + ((w - izq - der) * d) / r.dias, y = (v) => base - (alto * v) / max;
+  const linea = "M" + [[0, 0], ...ac.map((v, i) => [i + 1, v])].map(([d, v]) => x(d).toFixed(1) + " " + y(v).toFixed(1)).join("L");
+  const fin = ac[ac.length - 1] || 0;
+  const aLaDer = x(r.dia) > w * 0.55;
+  return (
+    <div ref={ref} className="curva">
+      <svg width={w} height={h} role="img" aria-label={t(`Gastaste ${plata(fin, e.moneda)} hasta el día ${r.dia}. Presupuesto ${plata(r.presupuesto, e.moneda)}. Proyección ${plata(r.proyeccion, e.moneda)}.`, `Você gastou ${plata(fin, e.moneda)} até o dia ${r.dia}. Orçamento ${plata(r.presupuesto, e.moneda)}. Projeção ${plata(r.proyeccion, e.moneda)}.`)}>
+        <line x1={izq} x2={w - der} y1={base} y2={base} stroke="var(--linea)" />
+        <line x1={izq} x2={w - der} y1={y(r.presupuesto)} y2={y(r.presupuesto)} stroke="var(--tinta)" strokeWidth="1.5" strokeDasharray="2 5" />
+        <text x={izq} y={y(r.presupuesto) - 7}>{t("Tu límite", "Seu limite")} {plata(r.presupuesto, e.moneda)}</text>
+        <path d={linea + `L${x(r.dia)} ${base}L${x(0)} ${base}Z`} fill="var(--rojo)" opacity=".13" />
+        <path d={linea} fill="none" stroke="var(--rojo)" strokeWidth="3" strokeLinejoin="round" />
+        {r.dia < r.dias && <path d={`M${x(r.dia)} ${y(fin)}L${x(r.dias)} ${y(r.proyeccion)}`} stroke="var(--rojo)" strokeWidth="2.5" strokeDasharray="3 7" strokeLinecap="round" />}
+        <circle cx={x(r.dia)} cy={y(fin)} r="5.5" fill="var(--rojo)" stroke="var(--fondo)" strokeWidth="2" />
+        <text x={x(r.dia) + (aLaDer ? -10 : 10)} y={Math.min(base - 8, y(fin) + 26)} textAnchor={aLaDer ? "end" : "start"} className="fuerte">{t("Hoy", "Hoje")} {plata(fin, e.moneda)}</text>
+        <text x={izq} y={h - 6}>1</text><text x={w - der} y={h - 6} textAnchor="end">{r.dias}</text>
+      </svg>
+    </div>
+  );
+}
+
+export function PedirIngreso() {
+  const { e, set, t } = useHendy();
+  const [n, setN] = useState(e.ingreso);
+  return (
+    <form className="pedir" onSubmit={(ev) => { ev.preventDefault(); if (n > 0) set({ ingreso: n, limites: Object.keys(e.limites).length ? e.limites : limitesSugeridos(n * (1 - e.ahorroPct / 100), MONEDAS[e.moneda].paso) }); }}>
+      <Numero id="ingreso-inicio" moneda valor={n} onCambio={setN} etiqueta={t("¿Cuánto te entra por mes, más o menos?", "Quanto entra por mês, mais ou menos?")} ayuda={t("Si cambia cada mes, poné el de un mes flojo.", "Se muda todo mês, coloque o de um mês fraco.")} />
+      <button className="btn" disabled={!n}>{t("Calcular mi día", "Calcular meu dia")}</button>
+    </form>
+  );
+}
+
+const PARTES = { gastos: ["Gastos", "Gastos"], ahorro: ["Ahorro", "Poupança"], deudas: ["Deudas", "Dívidas"], aprende: ["Aprendizaje", "Aprendizado"], constancia: ["Constancia", "Constância"] };
+
+export default function Inicio() {
+  const { e, movs, t, ir, abrirMov, mision, hoy } = useHendy();
+  const r = resumenMes(e, movs, hoy);
+  const $ = (n) => plata(n, e.moneda);
+  const p = puntaje(e, movs, hoy), nv = nivel(p.total);
+  const ins = avisos(e, movs, $, e.lang, hoy);
+  const sig = LECCIONES.find((l) => !e.lecciones.includes(l.id));
+  const ultimos = movs.filter((m) => !m.del && m.fecha <= hoy).sort((a, b) => b.fecha.localeCompare(a.fecha) || b.ts - a.ts).slice(0, 4);
+  const floja = [...p.partes].sort((a, b) => b.max - b.pts - (a.max - a.pts))[0];
+  const TIPS = {
+    gastos: [t("Anotá tus gastos y mantenelos bajo tu límite.", "Anote seus gastos e fique abaixo do limite."), "gastos"],
+    ahorro: [t("Sumá aportes a tus metas. El máximo llega con 3 meses de gastos guardados.", "Some aportes às metas. O máximo chega com 3 meses de gastos guardados."), "plan"],
+    deudas: [t("Cargá tus deudas y seguí el plan para bajar las cuotas.", "Cadastre suas dívidas e siga o plano para baixar as parcelas."), "plan-deudas"],
+    aprende: [t("Cada lección aprobada suma.", "Cada lição aprovada soma."), "academia"],
+    constancia: [t("Usá Hendy 10 días de los últimos 14.", "Use a Hendy 10 dias dos últimos 14."), "gastos"],
+  };
+  const FRASE = {
+    fuego: t("Tu mes está hendy. Bajá el ritmo y la llama baja.", "Seu mês está em chamas. Diminua o ritmo e a chama baixa."),
+    tibio: t("Vas justo. Un par de días tranquilos te dan aire.", "Está no limite. Uns dias tranquilos dão folga."),
+    calma: t("Llama bajo control. Seguí así.", "Chama sob controle. Continue assim."),
+  };
+  return (
+    <>
+      <section className={"heroe " + r.estado}>
+        <div className="ancho">
+          <div className="heroe-txt">
+            {r.estado === "sin" ? <><h1>{t("Descubrí cuánto podés gastar hoy", "Descubra quanto você pode gastar hoje")}</h1><PedirIngreso /></> : <>
+              <p className="sube">{r.hoyQueda >= 0 ? t("Hoy podés gastar", "Hoje você pode gastar") : t("Hoy te pasaste", "Hoje você passou")}</p>
+              <h1 className="cifra">{$(Math.abs(r.hoyQueda))}</h1>
+              <p className="frase">{FRASE[r.estado]}</p>
+              <dl>
+                <div><dt>{t("Te queda en", "Resta em")} {nombreMes(hoy, e.lang)}</dt><dd>{$(r.queda)}</dd></div>
+                <div><dt>{t("Para tu ahorro", "Para poupar")}</dt><dd>{$(r.apartar)}</dd></div>
+                <div><dt>{t("Días que faltan", "Dias que faltam")}</dt><dd>{r.diasQuedan}</dd></div>
+              </dl>
+              <button className="btn claro" onClick={() => abrirMov()}>{t("Anotar gasto", "Anotar gasto")}</button>
+            </>}
+          </div>
+          <Llama fuego={r.estado === "sin" ? 0.6 : r.queda < 0 ? 1 : Math.max(0.12, Math.min(1, (r.ritmo - 0.72) / 0.38))} monedas={r.presupuesto ? Math.max(0, r.queda / r.presupuesto) : 0.6} />
+        </div>
+      </section>
+
+      <div className="ancho cuerpo">
+        {ins.length > 0 && <section><h2>{t("Lo que Hendy ve en tus números", "O que a Hendy vê nos seus números")}</h2><ul className="avisos">{ins.map((a) => <li key={a.txt} className={a.tono}>{a.tono === "mal" ? <TriangleAlert size={20} /> : a.tono === "ojo" ? <Eye size={20} /> : <ThumbsUp size={20} />}<span>{a.txt}</span></li>)}</ul></section>}
+
+        {r.presupuesto > 0 && r.gastos.length > 0 && <section><h2>{r.proyeccion > r.presupuesto ? t("A este ritmo, el mes no cierra", "Nesse ritmo, o mês não fecha") : t("A este ritmo, el mes cierra", "Nesse ritmo, o mês fecha")}</h2><Curva r={r} /></section>}
+
+        <div className="dos">
+          <section>
+            <h2>{t("Hoy", "Hoje")}</h2>
+            <button className={"fila accion" + (mision.hecha ? " hecha" : "")} onClick={mision.hecha ? undefined : mision.abrir}><span className="icat">{mision.hecha ? <Check size={20} /> : <ArrowRight size={20} />}</span><span><b>{mision.txt}</b><small>{mision.hecha ? t("Misión cumplida", "Missão cumprida") : t(`Misión del día, +${mision.xp} XP`, `Missão do dia, +${mision.xp} XP`)}</small></span></button>
+            {sig && <button className="fila accion" onClick={() => ir("academia", sig.id)}><span className="icat"><ArrowRight size={20} /></span><span><b>{sig[e.lang].titulo}</b><small>{t("Tu próxima lección, 2 minutos", "Sua próxima lição, 2 minutos")}</small></span></button>}
+            {ultimos.length > 0 && <><h3 className="mt">{t("Últimos movimientos", "Últimos movimentos")}</h3>{ultimos.map((m) => <button key={m.id} className="fila" onClick={() => abrirMov(m)}><IconoCat id={m.cat} /><span><b>{m.nota || cat(m.cat)[e.lang]}</b><small>{diaRelativo(m.fecha, e.lang, hoy)}</small></span><strong className={m.tipo === "i" ? "entra" : ""}>{m.tipo === "i" ? "+" : ""}{$(m.monto)}</strong></button>)}</>}
+          </section>
+          <section>
+            <h2>{t("Tu puntaje Hendy", "Sua pontuação Hendy")}</h2>
+            <div className="puntaje"><strong>{p.total}</strong><span>{t("de 100", "de 100")}<b>{nv[e.lang]}</b></span></div>
+            {p.partes.map((x) => <div className="parte" key={x.id}><span>{PARTES[x.id][e.lang === "pt" ? 1 : 0]}</span><Barra pct={x.f * 100} /><span>{x.pts}/{x.max}</span></div>)}
+            <button className="enlace" onClick={() => ir(TIPS[floja.id][1])}>{t("Para subir: ", "Para subir: ")}{TIPS[floja.id][0]}</button>
+            {p.partes.some((x) => !x.real) && <small className="nota">{t("Donde faltan tus datos usamos lo que respondiste en el diagnóstico.", "Onde faltam seus dados usamos o que você respondeu no diagnóstico.")}</small>}
+          </section>
+        </div>
+      </div>
+    </>
+  );
+}

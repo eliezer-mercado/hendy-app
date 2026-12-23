@@ -2,18 +2,24 @@ import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 import { VitePWA } from 'vite-plugin-pwa'
 
+// npm run build            -> versión de producción (Vercel, con PWA)
+// npm run build:artifact   -> versión de prueba para Claude (sin service worker, nombres fijos)
+const artifact = process.env.VITE_ARTIFACT === '1'
+
 export default defineConfig({
+  base: artifact ? './' : '/',
+  build: artifact ? { outDir: 'dist-artifact', modulePreload: false, rollupOptions: { output: { format: 'iife', entryFileNames: 'app.js', chunkFileNames: '[name].js', assetFileNames: '[name][extname]' } } } : {},
   plugins: [
     react(),
-    VitePWA({
+    !artifact && VitePWA({
       registerType: 'autoUpdate',
       includeAssets: ['favicon.svg', 'apple-touch-icon.png'],
       manifest: {
-        name: 'Hendy — Dejá de estarlo.',
+        name: 'Hendy: dejá de estarlo',
         short_name: 'Hendy',
-        description: 'Tu coach financiero IA. Hendy es donde estás. La app te saca de ahí.',
-        theme_color: '#0A0A0A',
-        background_color: '#0A0A0A',
+        description: 'Cuánto podés gastar hoy, en qué se va tu plata y cuándo terminás de pagar tus deudas.',
+        theme_color: '#a92a10',
+        background_color: '#a92a10',
         display: 'standalone',
         orientation: 'portrait',
         scope: '/',
@@ -30,7 +36,7 @@ export default defineConfig({
             type: 'image/png'
           },
           {
-            src: 'icon-512.png',
+            src: 'icon-maskable.png',
             sizes: '512x512',
             type: 'image/png',
             purpose: 'maskable'
@@ -40,6 +46,9 @@ export default defineConfig({
       workbox: {
         globPatterns: ['**/*.{js,css,html,ico,png,svg}'],
         navigateFallbackDenylist: [/^\/api\//],
+        cleanupOutdatedCaches: true,
+        clientsClaim: true,
+        skipWaiting: true,
         runtimeCaching: [
           {
             urlPattern: /^https:\/\/fonts\.googleapis\.com\/.*/i,

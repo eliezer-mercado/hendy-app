@@ -1,0 +1,76 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import * as c from "../src/lib/calculos.js";
+import { leer, alEscribir, plata, numero } from "../src/lib/dinero.js";
+import { iso, sumarDias, sumarMeses, diasDelMes } from "../src/lib/fecha.js";
+import { vacio, migrarV5, unir, ejemplo, validarRespaldo } from "../src/lib/estado.js";
+import { LECCIONES } from "../src/data/lecciones.js";
+import { diagnostico, PREGUNTAS } from "../src/data/diagnosticos.js";
+
+const g = (fecha, monto, cat = "comida") => ({ id: fecha + monto + cat, tipo: "g", monto, cat, fecha });
+
+test("decimales: 24,5 y 24.5 son 24.5; 50.000 guaraníes son 50000", () => {
+  assert.equal(leer("24,5", 2), 24.5); assert.equal(leer("24.5", 2), 24.5);
+  assert.equal(leer("19,52", 2), 19.52); assert.equal(leer("1.234,56", 2), 1234.56); assert.equal(leer("50.000", 2), 50000);
+  assert.equal(leer("50.000", 0), 50000); assert.equal(alEscribir("1234567", 0), "1.234.567"); assert.equal(alEscribir("24,", 2), "24,"); assert.equal(alEscribir("1234,567", 2), "1.234,56");
+  assert.equal(alEscribir("1.2345", 2), "12.345");
+  assert.equal(plata(1234.5, "BRL"), "R$\u00a01.234,50"); assert.equal(plata(-500, "PYG"), "−G\u00a0500"); assert.equal(numero(0), "0");
+});
+test("fechas en hora local, también a las 23:30 del último día del año", () => {
+  assert.equal(iso(new Date(2026, 11, 31, 23, 30)), "2026-12-31");
+  assert.equal(sumarDias("2026-12-31", 1), "2027-01-01"); assert.equal(sumarMeses("2026-01", -1), "2025-12"); assert.equal(diasDelMes("2028-02"), 29);
+});
+test("racha: días distintos, no lecciones", () => {
+  assert.equal(c.racha(["2026-12-22", "2026-12-22", "2026-12-21"], "2026-12-22"), 2);
+  assert.equal(c.racha(["2026-12-21", "2026-12-20"], "2026-12-22"), 2);
+  assert.equal(c.racha(["2026-12-20"], "2026-12-22"), 0);
+});
+test("cupo diario y estado", () => {
+  const e = { ...vacio(), ingreso: 3000, ahorroPct: 10 };
+  const r = c.resumenMes(e, [g("2026-11-10", 1200)], "2026-11-15");
+  assert.equal(r.presupuesto, 2700); assert.equal(r.queda, 1500); assert.equal(r.diasQuedan, 16); assert.equal(r.hoyQueda, 1500 / 16); assert.equal(r.proyeccion, 2400); assert.equal(r.estado, "calma");
+  const h = c.resumenMes(e, [g("2026-11-10", 1200), g("2026-11-15", 100)], "2026-11-15");
+  assert.equal(Math.round(h.hoyQueda * 100), Math.round((1500 / 16 - 100) * 100));
+  assert.equal(c.resumenMes(e, [g("2026-11-02", 2800)], "2026-11-15").estado, "fuego");
+});
+test("el alquiler del día 1 no dispara la proyección; lo fijo pendiente se reserva", () => {
+  const e = { ...vacio(), ingreso: 3000, limites: { casa: 1000, servicios: 200 } };
+  const r = c.resumenMes(e, [g("2026-11-01", 1000, "casa")], "2026-11-01");
+  assert.equal(r.proyeccion, 1200); assert.equal(r.fijoPendiente, 200); assert.equal(r.cupoDia, 1500 / 30);
+});
+test("deudas: cuota conocida, orden y deuda impagable", () => {
+  const p = c.planDeudas([{ id: 1, nombre: "a", saldo: 1000, tasa: 12, min: 88.85 }], 0);
+  assert.equal(p.meses, 12); assert.ok(Math.abs(p.intereses - 66.19) < 0.2);
+  const ds = [{ id: 1, saldo: 5000, tasa: 40, min: 200 }, { id: 2, saldo: 1000, tasa: 10, min: 50 }];
+  const a = c.planDeudas(ds, 300, "avalancha"), b = c.planDeudas(ds, 300, "bola");
+  assert.ok(a.intereses < b.intereses); assert.equal(b.salida[0].id, 2);
+  assert.ok(c.planDeudas([{ id: 1, saldo: 1000, tasa: 60, min: 40 }]).nunca);
+});
+test("simuladores", () => {
+  const k = c.credito(5000000, 24, 12); assert.equal(Math.round(k.cuota), 472798); assert.equal(Math.round(k.efectiva * 100), 2682);
+  assert.equal(Math.round(c.ahorro(100, 8, 240).total), 58902); assert.equal(c.credito(1200, 0, 12).cuota, 100);
+});
+test("puntaje siempre entre 0 y 100, y sube al aprender", () => {
+  const d = ejemplo("es", new Date(2026, 11, 22)); const p = c.puntaje(d.e, d.movs, "2026-12-22");
+  assert.ok(p.total > 0 && p.total <= 100); assert.equal(p.partes.reduce((s, x) => s + x.max, 0), 100);
+  assert.ok(c.puntaje({ ...d.e, lecciones: LECCIONES.map((l) => l.id) }, d.movs, "2026-12-22").total > p.total);
+  assert.ok(Number.isFinite(c.puntaje(vacio(), [], "2026-12-22").total));
+});
+test("migra hendy_v5 sin perder nada", () => {
+  const { e, movs } = migrarV5({ userName: "Eli", lang: "es", completed: [1, 2, 2], gastos: [{ id: 9, monto: 50000, fecha: "2026-11-20" }], goal: { nombre: "Casa", objetivo: 100, ahorrado: 40 }, retos: [{ id: 3, nombre: "Moto", objetivo: 10, ahorrado: 5 }], xp: 30, proUntil: 99, userData: { answers: { situacion: "estable", deuda: "sin_deudas", meta: "casa" } } });
+  assert.equal(movs[0].monto, 50000); assert.deepEqual(e.lecciones, [1, 2]); assert.equal(c.ahorradoEn(e.metas[0]), 40); assert.equal(e.metas.length, 2); assert.equal(e.proHasta, 99);
+  assert.equal(migrarV5({}), null);
+});
+test("unir dos dispositivos: gana lo más nuevo y lo borrado no revive", () => {
+  const a = { e: { ...vacio(), ts: 5, nombre: "A" }, movs: [{ id: "x", ts: 9, del: true }] }, b = { e: { ...vacio(), ts: 2, nombre: "B" }, movs: [{ id: "x", ts: 3 }, { id: "y", ts: 1 }] };
+  const u = unir(a, b); assert.equal(u.e.nombre, "A"); assert.equal(u.movs.length, 2); assert.equal(c.vivos(u.movs).length, 1);
+});
+test("respaldo: ida y vuelta, y rechaza archivos ajenos", () => {
+  const d = ejemplo("es"); const v = validarRespaldo(JSON.stringify({ app: "hendy", ...d }));
+  assert.equal(v.movs.length, d.movs.length); assert.equal(v.e.proHasta, 0); assert.throws(() => validarRespaldo("{}"));
+});
+test("contenido completo en los dos idiomas", () => {
+  assert.equal(LECCIONES.length, 21);
+  LECCIONES.forEach((l) => ["es", "pt"].forEach((k) => { const x = l[k]; ["titulo", "cat", "gancho", "cuerpo", "dato", "accion"].forEach((f) => assert.ok(x[f], l.id + k + f)); assert.equal(x.quiz.o.length, 3); assert.ok(x.quiz.o[x.quiz.r]); assert.doesNotMatch(JSON.stringify(x), /NXB/); }));
+  ["es", "pt"].forEach((k) => { const [s, d, m] = PREGUNTAS[k].map((p) => p.opciones.map((o) => o.value)); s.forEach((a) => d.forEach((b) => m.forEach((x) => assert.ok(diagnostico({ situacion: a, deuda: b, meta: x }, k).primer_paso)))); });
+});

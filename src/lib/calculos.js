@@ -1,0 +1,167 @@
+// Toda la matemática de Hendy. Funciones puras, con pruebas en tests/calculos.test.js
+import { CATEGORIAS, cat } from "../data/categorias.js";
+import { iso, mesDe, diasDelMes, sumarDias, sumarMeses } from "./fecha.js";
+
+const suma = (l, f = (x) => x.monto) => l.reduce((s, x) => s + (f(x) || 0), 0);
+const entre = (n, a, b) => Math.min(b, Math.max(a, n));
+
+export const ahorradoEn = (meta) => (meta.base || 0) + suma(meta.aportes || [], (a) => a.m);
+export const vivos = (movs) => movs.filter((m) => !m.del);
+
+export function resumenMes(e, movs, hoy = iso(), mes = mesDe(hoy)) {
+  const delMes = vivos(movs).filter((m) => mesDe(m.fecha) === mes);
+  const gastos = delMes.filter((m) => m.tipo === "g");
+  const gastado = suma(gastos);
+  const entro = suma(delMes.filter((m) => m.tipo === "i"));
+  const ingreso = Math.max(e.ingreso || 0, entro);
+  const apartar = Math.round((ingreso * (e.ahorroPct ?? 10)) / 100);
+  const presupuesto = ingreso - apartar;
+  const esActual = mes === mesDe(hoy);
+  const dias = diasDelMes(mes);
+  const dia = esActual ? Number(hoy.slice(8, 10)) : dias;
+  const porCat = {};
+  gastos.forEach((g) => (porCat[g.cat] = (porCat[g.cat] || 0) + g.monto));
+
+  // Proyección: lo variable sigue al ritmo actual; lo fijo no se multiplica, solo se completa hasta su límite.
+  const limites = e.limites || {};
+  let fijo = 0, variable = 0;
+  CATEGORIAS.forEach((c) => {
+    const x = porCat[c.id] || 0;
+    if (c.tipo === "fijo") fijo += esActual ? Math.max(x, limites[c.id] || 0) : x;
+    else variable += x;
+  });
+  // Los primeros días casi no hay datos: se divide por al menos 5 para no asustar por una compra grande.
+  const proyeccion = esActual ? Math.max(gastado, fijo + variable + (variable / Math.max(dia, 5)) * (dias - dia)) : gastado;
+
+  // El cupo del día es para gastos variables: pagar el alquiler hoy no te deja sin plata para hoy.
+  const gastadoHoy = suma(gastos.filter((g) => g.fecha === hoy && cat(g.cat).tipo !== "fijo"));
+  const queda = presupuesto - gastado;
+  const fijoPendiente = esActual ? suma(CATEGORIAS.filter((c) => c.tipo === "fijo"), (c) => Math.max(0, (limites[c.id] || 0) - (porCat[c.id] || 0))) : 0;
+  const diasQuedan = dias - dia + 1;
+  const cupoDia = Math.max(0, (queda - fijoPendiente + gastadoHoy) / diasQuedan);
+  const ritmo = presupuesto > 0 ? proyeccion / presupuesto : null;
+  const estado = ritmo === null ? "sin" : queda < 0 || ritmo > 1.05 ? "fuego" : ritmo > 0.92 ? "tibio" : "calma";
+  return { mes, gastos, gastado, entro, ingreso, apartar, presupuesto, porCat, proyeccion, gastadoHoy, queda, fijoPendiente, diasQuedan, dia, dias, cupoDia, hoyQueda: cupoDia - gastadoHoy, ritmo, estado, esActual };
+}
+
+export function acumulado(r) {
+  const v = Array(r.dia).fill(0);
+  r.gastos.forEach((g) => { const d = Number(g.fecha.slice(8, 10)) - 1; if (d < v.length) v[d] += g.monto; });
+  let s = 0;
+  return v.map((x) => (s += x));
+}
+
+export const limitesSugeridos = (presupuesto, redondeo = 1) =>
+  Object.fromEntries(CATEGORIAS.map((c) => [c.id, Math.round((presupuesto * c.pct) / 90 / redondeo) * redondeo]));
+
+// Días seguidos con actividad real. Si hoy todavía no hubo, la racha de ayer sigue viva.
+export function racha(dias, hoy = iso()) {
+  const s = new Set(dias);
+  let d = s.has(hoy) ? hoy : sumarDias(hoy, -1), n = 0;
+  while (s.has(d)) { n++; d = sumarDias(d, -1); }
+  return n;
+}
+
+// Interés simple mensual (tasa anual / 12) sobre saldo. orden: "avalancha" (tasa más alta) o "bola" (saldo más chico).
+export function planDeudas(deudas, extra = 0, orden = "avalancha") {
+  const ds = deudas.filter((d) => d.saldo > 0).map((d) => ({ ...d }));
+  if (!ds.length) return null;
+  const pago = suma(ds, (d) => d.min) + extra;
+  const salida = [];
+  let intereses = 0, mes = 0;
+  while (ds.some((d) => d.saldo > 0) && mes < 600) {
+    mes++;
+    let caja = pago;
+    ds.forEach((d) => { if (d.saldo > 0) { const i = (d.saldo * (d.tasa || 0)) / 1200; d.saldo += i; intereses += i; } });
+    ds.forEach((d) => { if (d.saldo > 0) { const x = Math.min(d.saldo, d.min, caja); d.saldo -= x; caja -= x; } });
+    const cola = ds.filter((d) => d.saldo > 0.005).sort((a, b) => (orden === "bola" ? a.saldo - b.saldo : (b.tasa || 0) - (a.tasa || 0) || a.saldo - b.saldo));
+    for (const d of cola) { const x = Math.min(d.saldo, caja); d.saldo -= x; caja -= x; }
+    ds.forEach((d) => { if (d.saldo <= 0.005 && !salida.some((s) => s.id === d.id)) { d.saldo = 0; salida.push({ id: d.id, nombre: d.nombre, mes }); } });
+    if (mes === 599) return { nunca: true, pago };
+  }
+  return { meses: mes, intereses, salida, pago };
+}
+
+export function credito(P, anual, n) {
+  if (!(P > 0 && n > 0)) return null;
+  const r = (anual || 0) / 1200;
+  const cuota = r === 0 ? P / n : (P * r) / (1 - (1 + r) ** -n);
+  return { cuota, total: cuota * n, intereses: cuota * n - P, efectiva: ((1 + r) ** 12 - 1) * 100 };
+}
+
+export function ahorro(P, anual, n) {
+  if (!(P > 0 && n > 0)) return null;
+  const r = (anual || 0) / 1200;
+  const total = r === 0 ? P * n : (P * ((1 + r) ** n - 1)) / r;
+  return { total, aportado: P * n, intereses: total - P * n };
+}
+
+export function avanceMeta(meta, hoy = iso()) {
+  const tiene = ahorradoEn(meta);
+  const falta = Math.max(0, meta.objetivo - tiene);
+  let porMes = null;
+  if (meta.fecha && falta > 0) {
+    const [a, m] = meta.fecha.split("-").map(Number), [b, n] = hoy.split("-").map(Number);
+    porMes = falta / Math.max(1, (a - b) * 12 + (m - n));
+  }
+  return { tiene, falta, pct: entre(Math.floor((tiene / meta.objetivo) * 100), 0, 100), porMes, vencida: !!meta.fecha && meta.fecha < hoy && falta > 0 };
+}
+
+const GASTO_Q = { hendy_total: 0.15, ajustado: 0.42, estable: 0.68, creciendo: 0.9 };
+const DEUDA_Q = { deudas_criticas: 0.18, deudas_manejables: 0.5, deuda_chica: 0.75, sin_deudas: 1 };
+
+// Puntaje de 0 a 100 en cinco partes. Mientras faltan datos reales, usa las respuestas del diagnóstico.
+export function puntaje(e, movs, hoy = iso()) {
+  const r = resumenMes(e, movs, hoy);
+  const q = e.respuestas || {};
+  const conGastos = r.ingreso > 0 && r.gastos.length >= 5;
+  const fGasto = conGastos ? entre((1.25 - r.ritmo) / 0.35, 0, 1) : GASTO_Q[q.situacion] ?? 0.4;
+  const guardado = suma(e.metas, ahorradoEn);
+  const mensual = r.presupuesto > 0 ? r.presupuesto : 0;
+  const fAhorro = mensual ? entre(guardado / (mensual * 3), 0, 1) : 0;
+  const cuotas = suma(e.deudas, (d) => (d.saldo > 0 ? d.min : 0));
+  const fDeuda = e.deudas.length ? (r.ingreso > 0 ? entre(1 - cuotas / r.ingreso / 0.4, 0, 1) : 0.4) : DEUDA_Q[q.deuda] ?? 0.5;
+  const fAprende = e.lecciones.length / 21;
+  const desde = sumarDias(hoy, -13);
+  const fConst = entre(new Set(e.dias.filter((d) => d >= desde && d <= hoy)).size / 10, 0, 1);
+  const partes = [
+    { id: "gastos", max: 25, f: fGasto, real: conGastos },
+    { id: "ahorro", max: 25, f: fAhorro, real: mensual > 0 },
+    { id: "deudas", max: 20, f: fDeuda, real: e.deudas.length > 0 },
+    { id: "aprende", max: 15, f: fAprende, real: true },
+    { id: "constancia", max: 15, f: fConst, real: true },
+  ].map((p) => ({ ...p, pts: Math.round(p.max * p.f) }));
+  return { total: suma(partes, (p) => p.pts), partes };
+}
+
+export const NIVELES = [
+  { min: 0, es: "En llamas", pt: "Em chamas" },
+  { min: 20, es: "Organizándote", pt: "Se organizando" },
+  { min: 40, es: "Ahorrando", pt: "Poupando" },
+  { min: 60, es: "En control", pt: "No controle" },
+  { min: 80, es: "Libre", pt: "Livre" },
+];
+export const nivel = (n) => [...NIVELES].reverse().find((x) => n >= x.min);
+
+// Avisos basados en los movimientos reales, del más urgente al menos urgente.
+export function avisos(e, movs, plata, lang, hoy = iso()) {
+  const t = (a, b) => (lang === "pt" ? b : a);
+  const r = resumenMes(e, movs, hoy);
+  const out = [];
+  const nom = (id) => cat(id)[lang];
+  if (r.presupuesto > 0 && r.gastos.length >= 3 && r.proyeccion > r.presupuesto)
+    out.push({ tono: "mal", txt: t(`A este ritmo cerrás el mes ${plata(r.proyeccion - r.presupuesto)} por encima de tu presupuesto.`, `Nesse ritmo você fecha o mês ${plata(r.proyeccion - r.presupuesto)} acima do orçamento.`) });
+  Object.entries(r.porCat).forEach(([id, x]) => {
+    const l = (e.limites || {})[id];
+    if (l && x > l) out.push({ tono: "mal", txt: t(`${nom(id)}: te pasaste ${plata(x - l)} del límite.`, `${nom(id)}: passou ${plata(x - l)} do limite.`) });
+    else if (l && x > l * 0.85 && cat(id).tipo === "variable") out.push({ tono: "ojo", txt: t(`${nom(id)}: te quedan ${plata(l - x)} para todo el mes.`, `${nom(id)}: restam ${plata(l - x)} para o mês todo.`) });
+  });
+  // Mismo tramo del mes anterior, para comparar igual con igual
+  const antes = resumenMes(e, movs.filter((m) => Number(m.fecha.slice(8, 10)) <= r.dia), hoy, sumarMeses(r.mes, -1));
+  const sube = Object.keys(r.porCat).map((id) => ({ id, d: r.porCat[id] - (antes.porCat[id] || 0), a: antes.porCat[id] || 0 })).filter((x) => x.a > 0 && x.d > x.a * 0.2 && cat(x.id).tipo === "variable").sort((a, b) => b.d - a.d)[0];
+  if (sube) out.push({ tono: "ojo", txt: t(`${nom(sube.id)} va ${plata(sube.d)} arriba del mes pasado a esta misma altura.`, `${nom(sube.id)} está ${plata(sube.d)} acima do mês passado nesta mesma altura.`) });
+  const chicos = r.presupuesto > 0 ? r.gastos.filter((g) => g.monto <= r.presupuesto * 0.01 && cat(g.cat).tipo === "variable") : [];
+  if (chicos.length >= 6) out.push({ tono: "ojo", txt: t(`${chicos.length} gastos chicos ya suman ${plata(suma(chicos))} este mes.`, `${chicos.length} gastos pequenos já somam ${plata(suma(chicos))} neste mês.`) });
+  if (r.estado === "calma" && r.gastos.length >= 5) out.push({ tono: "bien", txt: t(`Vas bien: a este ritmo te sobran ${plata(r.presupuesto - r.proyeccion)} además de tu ahorro.`, `Está indo bem: nesse ritmo sobram ${plata(r.presupuesto - r.proyeccion)} além da sua poupança.`) });
+  return out.slice(0, 4);
+}
