@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><title>Códigos Pro de Hendy</title>
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><link rel="icon" href="/favicon.svg">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;600;700&family=Space+Grotesk:wght@700&display=swap">
+<style>:root{color-scheme:dark}*{box-sizing:border-box}body{margin:0;background:radial-gradient(90% 420px at 50% 0,#3b130a,#0c0b0b 75%) #0c0b0b no-repeat;color:#fff;font:16px/1.55 "DM Sans",sans-serif}main{max-width:620px;margin:auto;padding:28px 20px 60px}h1,h2{font-family:"Space Grotesk",sans-serif;line-height:1.15;margin:0 0 6px}h1{font-size:34px}h2{font-size:21px}p{margin:0 0 14px;color:#cfc7c3}section{background:#1a1817;border:1px solid #343130;border-radius:22px;padding:20px;margin-top:18px}label{display:block;font-weight:600;margin:12px 0 5px}input,textarea{width:100%;font:inherit;color:#fff;background:#0c0b0b;border:1.5px solid #7d7775;border-radius:12px;padding:12px 14px}textarea{min-height:118px;resize:vertical}button,a.b{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:10px 20px;border:0;border-radius:24px;font:700 16px "DM Sans",sans-serif;cursor:pointer;text-decoration:none;background:linear-gradient(105deg,#c92c10,#e2411f);color:#fff;margin:14px 8px 0 0}.s{background:#332b28!important}#cod{font:700 clamp(21px,6vw,30px) "Space Grotesk",sans-serif;letter-spacing:.01em;margin:4px 0;color:#fff}.e{color:#ff8168;font-weight:600}pre{white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;background:#0c0b0b;border-radius:12px;padding:14px;margin:8px 0 0}:focus-visible{outline:3px solid #ff5533;outline-offset:2px}[hidden]{display:none!important}</style></head>
+<body><main>
+<h1>Códigos Pro</h1><p>Página tuya para cobrar y activar Hendy Pro. Sin tu clave no genera nada.</p>
+<section><h2>1. Te piden Pro</h2><p>Mandale tus datos para transferir. Se guardan solo en este navegador.</p>
+<label for="nom">Nombre de la persona</label><input id="nom" autocomplete="off" placeholder="Ej.: Ana">
+<label for="tel">Su WhatsApp, con código de país (opcional)</label><input id="tel" inputmode="tel" autocomplete="off" placeholder="595981123456">
+<label for="dat">Tus datos para transferir</label><textarea id="dat" placeholder="Banco:&#10;Titular:&#10;CI o RUC:&#10;Cuenta o alias:"></textarea>
+<pre id="m1"></pre><button data-c="m1">Copiar mensaje</button><a class="b s" data-w="m1" target="_blank" rel="noreferrer">Abrir en WhatsApp</a></section>
+<section><h2>2. Entró la transferencia</h2><p>Confirmalo en tu banco, no por la captura. Después generá el código.</p>
+<form id="f"><label for="cla">Tu clave (ADMIN_CLAVE)</label><input id="cla" type="password" autocomplete="current-password"><button id="gen">Generar código</button></form><p id="err" class="e" role="alert"></p>
+<div id="ok" hidden><p id="cod"></p><p id="ven"></p><pre id="m2"></pre><button data-c="m2">Copiar mensaje</button><a class="b s" data-w="m2" target="_blank" rel="noreferrer">Abrir en WhatsApp</a></div></section>
+</main><script>
+{const $=i=>document.getElementById(i),K='hendy_datos_cobro';let cod='';
+try{$('dat').value=localStorage.getItem(K)||''}catch{}
+const hola=()=>{const n=$('nom').value.trim();return n?'¡Hola, '+n+'!':'¡Hola!'};
+function ver(){
+ $('m1').textContent=hola()+' Gracias por sumarte a Hendy Pro 🔥\n\nSon Gs. 15.000 por 30 días, sin renovación automática. Podés transferir a:\n\n'+($('dat').value.trim()||'[tus datos]')+'\n\nCuando la hagas, mandame el comprobante por acá. Apenas la vea acreditada te paso tu código.';
+ $('m2').textContent=hola()+' Ya vi tu pago, gracias. Este es tu código:\n\n'+cod+'\n\nPara activarlo:\n1. Abrí hendy.lat en el teléfono donde usás Hendy.\n2. Tocá el ícono de persona, arriba a la derecha, y después "Conocer Hendy Pro".\n3. Pegá el código y tocá Activar.\n\nUsalo dentro de los próximos 3 días. Es personal, no lo compartas. Cualquier duda, escribime.';
+ const t=$('tel').value.replace(/\D/g,'');document.querySelectorAll('[data-w]').forEach(a=>a.href='https://wa.me/'+t+'?text='+encodeURIComponent($(a.dataset.w).textContent))}
+for(const i of['nom','tel','dat'])$(i).addEventListener('input',()=>{if(i==='dat')try{localStorage.setItem(K,$('dat').value)}catch{}ver()});
+document.querySelectorAll('[data-c]').forEach(b=>b.onclick=async()=>{const x=b.textContent;try{await navigator.clipboard.writeText($(b.dataset.c).textContent);b.textContent='Copiado'}catch{b.textContent='Seleccionalo y copialo'}setTimeout(()=>b.textContent=x,1800)});
+$('f').onsubmit=async e=>{e.preventDefault();$('err').textContent='';$('gen').disabled=true;
+ try{const r=await fetch('/api/generar-codigo',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({clave:$('cla').value})}),d=await r.json();
+  if(r.ok&&d.codigo){cod=d.codigo;$('cod').textContent=cod;$('ven').textContent='Se puede activar hasta el '+new Date(d.canjeable_hasta).toLocaleDateString('es-PY')+'.';$('ok').hidden=false;ver()}
+  else $('err').textContent=r.status===401?'Esa no es la clave.':r.status===429?'Muchos intentos. Esperá 10 minutos.':'El servidor no pudo generarlo. Revisá ADMIN_CLAVE en Vercel.'}
+ catch{$('err').textContent='Sin conexión. Probá de nuevo.'}$('gen').disabled=false};
+ver()}
+</script></body></html>

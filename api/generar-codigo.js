@@ -1,14 +1,10 @@
-// api/generar-codigo.js — SOLO PARA VOS (dueño de Hendy)
-// Genera un código de activación Pro firmado. Se usa así, desde una ventana de
-// incógnito del navegador:
-//   https://hendy-app.vercel.app/api/generar-codigo?clave=TU_ADMIN_CLAVE
-// Respuesta: {"codigo":"HND-XXXX-XXXX-XXXX-XXXX", ...}
-//
-// El código no se guarda en ningún lado: se firma con tu ADMIN_CLAVE (variable de
-// entorno de Vercel) y api/activar.js comprueba la firma. Vale por unos 3 días
-// para canjearse; al canjearlo activa 30 días de Pro.
+// api/generar-codigo.js: solo para el dueño de Hendy. Se usa desde https://hendy.lat/codigos.html
+// La clave viaja en el cuerpo del pedido, nunca en la dirección (quedaría en el historial y en los registros).
+// El código va firmado con ADMIN_CLAVE (variable de Vercel) y api/activar.js comprueba la firma.
+// Vale 3 días para canjearse; al canjearlo activa 30 días de Pro.
 
 import crypto from "node:crypto";
+import { mismoOrigen, permitido } from "./_limite.js";
 
 const VALIDEZ_DIAS = 3;
 const MS_DIA = 86400000;
@@ -26,6 +22,10 @@ function igual(a, b) {
 export default function handler(req, res) {
   res.setHeader("Cache-Control", "no-store");
 
+  if (req.method !== "POST") return res.status(405).json({ error: "metodo_no_permitido" });
+  if (!mismoOrigen(req)) return res.status(403).json({ error: "origen_no_permitido" });
+  if (!permitido({ headers: { "x-real-ip": "gen-" + (req.headers["x-real-ip"] || req.headers["x-forwarded-for"] || "") } }, 10, 600000)) return res.status(429).json({ error: "muchos_intentos" });
+
   const secreto = process.env.ADMIN_CLAVE;
   if (!secreto || secreto.length < 12) {
     return res.status(500).json({
@@ -33,7 +33,7 @@ export default function handler(req, res) {
     });
   }
 
-  const clave = String((req.query && req.query.clave) || "");
+  const clave = String((req.body && req.body.clave) || "");
   if (!clave || !igual(clave, secreto)) {
     return res.status(401).json({ error: "No autorizado" });
   }
