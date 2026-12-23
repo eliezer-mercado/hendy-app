@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
-import { ArrowDownToLine, Calculator, CalendarCheck, Check, CircleCheckBig, Eye, Flame, GraduationCap, PiggyBank, Plus, ThumbsUp, TriangleAlert } from "lucide-react";
-import { useHendy } from "../ctx.js";
+import { ArrowDownToLine, Calculator, CalendarCheck, Check, CircleCheckBig, CloudUpload, Eye, Flame, GraduationCap, PiggyBank, Plus, ThumbsUp, TriangleAlert } from "lucide-react";
+import { useHendy, EN_ARTIFACT, PRO } from "../ctx.js";
 import { Barra, Numero, IconoCat } from "../componentes.jsx";
 import Tablero, { Anillo } from "./Tablero.jsx";
 import Cierre from "./Cierre.jsx";
@@ -53,7 +53,8 @@ export function PedirIngreso() {
 const PARTES = { gastos: ["Gastos", "Gastos"], ahorro: ["Ahorro", "Poupança"], deudas: ["Deudas", "Dívidas"], aprende: ["Aprendizaje", "Aprendizado"], constancia: ["Constancia", "Constância"] };
 
 export default function Inicio() {
-  const { e, movs, t, ir, abrirMov, mision, hoy, pro, setBorrador } = useHendy();
+  const { e, movs, t, ir, abrirMov, mision, hoy, pro, setBorrador, demo, cuenta, abrirCuenta } = useHendy();
+  const [sinCta, setSinCta] = useState(() => { try { return !!localStorage.getItem("hendy_sin_cuenta"); } catch { return true; } });
   const [cie, setCie] = useState(false), previo = sumarMeses(mesDe(hoy), -1);
   const r = resumenMes(e, movs, hoy);
   const $ = (n) => plata(n, e.moneda);
@@ -117,6 +118,7 @@ export default function Inicio() {
         <div className="atajos">{atajos.map(([I, l, f]) => <button key={l} onClick={f}><span><I size={24} strokeWidth={1.8} /></span>{l}</button>)}</div>
 
         {Number(hoy.slice(8)) <= 10 && cierre(e, movs, previo, hoy).vale && <button className="panel todo aviso-cierre" onClick={() => setCie(true)}><span className="icat"><CalendarCheck size={22} /></span><span><b>{t(`Ya está tu cierre de ${nombreMes(previo, e.lang)}`, `Já saiu seu fechamento de ${nombreMes(previo, e.lang)}`)}</b><small>{t("Cómo te fue y qué cambió", "Como foi e o que mudou")}</small></span></button>}
+        {!EN_ARTIFACT && !demo && !cuenta && !sinCta && (e.diasGasto || []).length >= 2 && <section className="panel todo"><h2>{t("Que no se pierda lo que anotaste", "Não perca o que você anotou")}</h2><p>{t(`Con una cuenta gratis tenés tus datos en cualquier teléfono, y probás Pro ${PRO.regalo} días.`, `Com uma conta grátis você tem seus dados em qualquer celular e testa o Pro por ${PRO.regalo} dias.`)}</p><button className="btn" onClick={abrirCuenta}><CloudUpload size={20} />{t("Crear mi cuenta", "Criar minha conta")}</button> <button className="enlace" onClick={() => { setSinCta(true); try { localStorage.setItem("hendy_sin_cuenta", "1"); } catch { /* sin acceso */ } }}>{t("Ahora no", "Agora não")}</button></section>}
         {ins.length > 0 && <section className="todo"><h2>{t("Lo que Hendy ve en tus números", "O que a Hendy vê nos seus números")}</h2><ul className="avisos">{ins.map((a) => <li key={a.txt} className={a.tono}>{a.tono === "mal" ? <TriangleAlert size={20} /> : a.tono === "ojo" ? <Eye size={20} /> : <ThumbsUp size={20} />}<span>{a.txt}</span></li>)}</ul>{mal && <button className="btn" onClick={pedirPlan}>{t("Armar plan de recorte", "Montar plano de corte")}</button>}</section>}
 
         {r.presupuesto > 0 && r.gastos.length > 0 && <section className="panel"><h2>{r.proyeccion > r.presupuesto ? t("A este ritmo, el mes no cierra", "Nesse ritmo, o mês não fecha") : t("A este ritmo, el mes cierra", "Nesse ritmo, o mês fecha")}</h2><Curva r={r} /></section>}

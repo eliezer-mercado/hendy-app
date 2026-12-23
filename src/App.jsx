@@ -16,6 +16,9 @@ import Academia from "./pantallas/Academia.jsx";
 import Coach from "./pantallas/Coach.jsx";
 import Perfil from "./pantallas/Perfil.jsx";
 import Pro from "./pantallas/Pro.jsx";
+import Codigos from "./pantallas/Codigos.jsx";
+import Cuenta from "./pantallas/Cuenta.jsx";
+import { acceso, recordarCuenta, rpc, sesion, sincronizar } from "./lib/nube.js";
 import Bienvenida from "./pantallas/Bienvenida.jsx";
 
 // Si algo falla, se muestra una salida en vez de una pantalla en blanco.
@@ -31,7 +34,7 @@ const MISIONES = [
   ["ahorro", 25, "Sumá algo a una de tus metas", "Some algo a uma das suas metas", "plan"],
   ["coach", 15, "Hacele una pregunta al Coach", "Faça uma pergunta ao Coach", "coach"],
 ];
-const TABS = ["inicio", "gastos", "plan", "academia", "coach", "perfil", "pro"];
+const TABS = ["inicio", "gastos", "plan", "academia", "coach", "perfil", "pro", "codigos"];
 const deHash = () => { const [a, b] = location.hash.slice(1).split("-"); return TABS.includes(a) ? [a, b || ""] : ["inicio", ""]; };
 
 function resumenCoach(e, movs, hoy) {
@@ -48,6 +51,7 @@ export default function App({ previo }) {
   const [ej, setEj] = useState(previo?.demo ? ejemplo(previo.lang || "es") : null);
   const [[tab, sub], setRuta] = useState(deHash);
   const [mov, setMov] = useState(previo?.mov || null), [toast, setToast] = useState(null), [borrador, setBorrador] = useState(previo?.borrador || ""), [preg, setPreg] = useState(false);
+  const [cuenta, setCuentaE] = useState(() => { const s = !EN_ARTIFACT && sesion(); return s ? { correo: s.correo, ...s.cuenta } : null; }), [verCuenta, setVerCuenta] = useState(false), [sync, setSync] = useState("");
   const [hoy, setHoy] = useState(iso);
   const demo = !!ej, { e, movs } = ej || real;
   const setD = demo ? setEj : setReal;
@@ -59,6 +63,17 @@ export default function App({ previo }) {
   useEffect(() => { const f = () => setHoy(iso()); const id = setInterval(f, 30000); document.addEventListener("visibilitychange", f); return () => { clearInterval(id); document.removeEventListener("visibilitychange", f); }; }, []);
   useEffect(() => { if (real.e.ts) guardar(real); nube.current?.(real); }, [real]);
   useEffect(() => { if (EN_ARTIFACT) conectarNube((x) => x && setReal((d) => unir(d, x))).then((f) => { nube.current = f; if (f) f(dRef.current); }).catch(() => {}); }, []);
+  // Cuenta: trae lo nuevo al abrir y al volver a la app; sube los cambios unos segundos después de hacerlos.
+  const setCuenta = useCallback((c) => { const s = sesion(); if (!s) return setCuentaE(null); if (c) recordarCuenta(c); setCuentaE({ correo: s.correo, ...(c || s.cuenta) }); }, []);
+  const sincro = useCallback(async (bajar = true) => {
+    if (EN_ARTIFACT || !sesion()) return;
+    setSync("va");
+    try { if (bajar) setCuenta(await rpc("mi_cuenta")); await sincronizar(() => dRef.current, setReal, bajar); setSync("ok"); }
+    catch (x) { setSync(x.codigo || "error"); if (["sesion_vencida", "sin_sesion"].includes(x.codigo)) setCuentaE(null); throw x; }
+  }, [setCuenta]);
+  useEffect(() => { const f = () => document.visibilityState === "visible" && sincro().catch(() => {}); f(); document.addEventListener("visibilitychange", f); addEventListener("online", f); return () => { document.removeEventListener("visibilitychange", f); removeEventListener("online", f); }; }, [sincro]);
+  const conCuenta = !!cuenta;
+  useEffect(() => { if (!conCuenta) return; const id = setTimeout(() => sincro(false).catch(() => {}), 2500); return () => clearTimeout(id); }, [real, conCuenta, sincro]);
   useEffect(() => { const f = () => setRuta(deHash()); addEventListener("hashchange", f); return () => removeEventListener("hashchange", f); }, []);
   useEffect(() => { document.documentElement.lang = e.lang === "pt" ? "pt-BR" : "es"; }, [e.lang]);
   useEffect(() => { window.claude?.hot?.snapshot?.(() => ({ demo, lang: e.lang, borrador, mov })); }, [demo, e.lang, borrador, mov]);
@@ -69,7 +84,8 @@ export default function App({ previo }) {
   const avisar = (txt, deshacer, accion) => { clearTimeout(reloj.current); setToast({ txt, deshacer, accion }); reloj.current = setTimeout(() => setToast(null), deshacer || accion ? 7000 : 3500); };
 
   // En hendy.lat el ejemplo no regala Pro, y sus preguntas al Coach salen del cupo de la persona.
-  const pro = (demo && !EN_ARTIFACT ? real.e.proHasta : e.proHasta) > Date.now();
+  const proCuenta = Math.max(cuenta?.pro_hasta || 0, cuenta?.regalo_hasta || 0);
+  const proHasta = Math.max(demo && !EN_ARTIFACT ? real.e.proHasta : e.proHasta, proCuenta), pro = proHasta > Date.now();
   const hayLeccion = LECCIONES.some((l) => !e.lecciones.includes(l.id) && leccionAbierta(e, l.id, pro));
   const posibles = MISIONES.filter((m) => (m[0] !== "leccion" || hayLeccion) && (m[0] !== "ahorro" || e.metas.length > 0));
   const M = posibles[Math.floor(Date.UTC(...hoy.split("-").map((n, i) => (i === 1 ? n - 1 : +n))) / 864e5) % posibles.length];
@@ -100,12 +116,13 @@ export default function App({ previo }) {
       const m = charla.map((x) => ({ ...x })); m[0].content = instrucciones(e.lang, resumen) + "\n\n" + m[0].content;
       const r = await s(m, { cache: false }); if (!r.text) throw new Error("vacío"); return r.text;
     }
-    const r = await fetch("/api/chat", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ charla, resumen, lang: e.lang }) });
-    const d = await r.json(); const txt = d.content?.[0]?.text; if (!r.ok || !txt) throw new Error("sin respuesta"); return txt;
+    const ses = await acceso().catch(() => null);
+    const r = await fetch("/api/chat", { method: "POST", headers: { "Content-Type": "application/json", ...(ses ? { Authorization: "Bearer " + ses } : {}) }, body: JSON.stringify({ charla, resumen, lang: e.lang }) });
+    const d = await r.json(); if (d.cuenta) setCuenta(d.cuenta); const txt = d.content?.[0]?.text; if (!r.ok || !txt) throw new Error("sin respuesta"); return txt;
   };
 
   const v = { e, movs, t, set, hoy, ir, sub, setSub, avisar, mision, actividad, guardarMov, borrarMov, pagarDeuda, cambiarMoneda, completar, preguntar, borrador, setBorrador, demo,
-    pro, coachUso: real.e.coach,
+    pro, proHasta, cuenta, setCuenta, sync, sincro, abrirCuenta: () => setVerCuenta(true), coachUso: cuenta?.tope ? { mes: cuenta.mes, n: cuenta.coach, tope: cuenta.tope } : real.e.coach,
     sumarPregunta: () => setReal((d) => ({ ...d, e: { ...d.e, ts: Date.now(), coach: { mes: hoy.slice(0, 7), n: (d.e.coach.mes === hoy.slice(0, 7) ? d.e.coach.n : 0) + 1 } } })), abrirMov: (m) => setMov(m?.nativeEvent ? {} : m || {}), rehacer: () => setPreg(true),
     verDemo: () => { setEj(ejemplo(e.lang)); ir("inicio"); }, salirDemo: () => { setEj(null); ir("inicio"); },
     reemplazar: (d) => setReal((x) => ({ e: { ...d.e, proHasta: x.e.proHasta }, movs: unir({ e: vacio(), movs: d.movs.map((m) => ({ ...m, ts: Date.now() })) }, x).movs })),
@@ -114,7 +131,7 @@ export default function App({ previo }) {
   const listo = demo || !!e.nombre;
   const n = racha(e.dias, hoy);
   const NAV = useMemo(() => [["inicio", House, t("Inicio", "Início")], ["gastos", ReceiptText, "Gastos"], ["plan", Target, t("Plan", "Plano")], ["academia", GraduationCap, "Academia"], ["coach", Bot, "Coach"]], [t]);
-  const P = { inicio: Inicio, gastos: Gastos, plan: Plan, academia: Academia, coach: Coach, perfil: Perfil, pro: Pro }[tab];
+  const P = { inicio: Inicio, gastos: Gastos, plan: Plan, academia: Academia, coach: Coach, perfil: Perfil, pro: Pro, codigos: Codigos }[tab];
   return <Ctx.Provider value={v}><Red>
     {!listo || preg ? <Bienvenida soloPreguntas={preg} onFin={() => { setPreg(false); scrollTo(0, 0); }} /> : <div className="app">
       <a className="salto" href="#inicio" onClick={(ev) => { ev.preventDefault(); document.querySelector("main").focus(); }}>{t("Ir al contenido", "Ir ao conteúdo")}</a>
@@ -126,6 +143,7 @@ export default function App({ previo }) {
       <main tabIndex={-1}><P key={tab} /></main>
     </div>}
     {mov && listo && <HojaMov mov={mov} onCerrar={() => setMov(null)} />}
+    {verCuenta && <Cuenta onCerrar={() => setVerCuenta(false)} />}
     <div className="toast" role="status">{toast && <div><span>{toast.txt}</span>{toast.deshacer && <button onClick={() => { toast.deshacer(); setToast(null); }}>{t("Deshacer", "Desfazer")}</button>}{toast.accion && <button onClick={() => { toast.accion[1](); setToast(null); }}>{toast.accion[0]}</button>}</div>}</div>
   </Red></Ctx.Provider>;
 }

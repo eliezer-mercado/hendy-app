@@ -7,6 +7,7 @@ const CLAVE = "hendy_v6";
 const txt = (k) => { try { return localStorage.getItem(k) || ""; } catch { return ""; } };
 const activo = txt("hendy_perfil");
 const clave = (id = activo) => (id ? CLAVE + "_" + id : CLAVE);
+export const claveDe = (k) => (activo ? k + "_" + activo : k);
 export const perfilActivo = activo;
 export function perfiles() {
   let ids = []; try { ids = JSON.parse(txt("hendy_perfiles")) || []; } catch { /* vacío */ }
@@ -19,7 +20,7 @@ export function nuevoPerfil() {
 }
 export function quitarPerfil(id) {
   const ids = (JSON.parse(txt("hendy_perfiles") || "[]")).filter((x) => x !== id);
-  localStorage.setItem("hendy_perfiles", JSON.stringify(ids)); localStorage.removeItem(clave(id)); irAPerfil("");
+  localStorage.setItem("hendy_perfiles", JSON.stringify(ids)); [clave(id), "hendy_sesion_" + id, "hendy_base_" + id].forEach((k) => localStorage.removeItem(k)); irAPerfil("");
 }
 export const nuevoId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
 
@@ -77,6 +78,37 @@ export function unir(a, b) {
   [...a.movs, ...b.movs].forEach((x) => { const y = m.get(x.id); if (!y || (x.ts || 0) > (y.ts || 0)) m.set(x.id, x); });
   const nuevo = (a.e.ts || 0) >= (b.e.ts || 0) ? a.e : b.e;
   return { e: { ...vacio(), ...nuevo }, movs: [...m.values()] };
+}
+
+// Lo que se sube a la cuenta. Pro y el cupo los lleva el servidor; la charla con el Coach queda en el teléfono.
+const LOCALES = ["proHasta", "coach", "chat"];
+export const paraNube = (d) => ({ e: Object.fromEntries(Object.entries(d.e).filter(([k]) => !LOCALES.includes(k))), movs: [...d.movs].sort((x, y) => (x.id < y.id ? -1 : 1)) });
+
+// Une lo de este teléfono (a) con lo de la cuenta (b) mirando cómo estaba la última vez que coincidieron (base):
+// lo que cambió en un solo lado se respeta, y lo que cambió en los dos se suma o gana lo más nuevo.
+// La base devuelve los campos en otro orden: se comparan ordenados.
+export const canon = (x) => JSON.stringify(x, (_, v) => (v && typeof v === "object" && !Array.isArray(v) ? Object.fromEntries(Object.keys(v).sort().map((k) => [k, v[k]])) : v));
+const ig = (x, y) => canon(x) === canon(y);
+export function unir3(base, a, b) {
+  const v = vacio(), o = { ...v, ...(base || {}) }, nuevo = (a.e.ts || 0) >= (b.e.ts || 0) ? "a" : "b";
+  const elegir = (z, x, y) => (ig(x, y) || ig(y, z) ? x : ig(x, z) ? y : nuevo === "a" ? x : y);
+  const conjunto = (z, x, y) => [...new Set([...y, ...x])].filter((i) => (x.includes(i) && y.includes(i)) || !z.includes(i)).sort((p, q) => (p > q ? 1 : p < q ? -1 : 0));
+  const objeto = (z, x, y) => Object.fromEntries([...new Set([...Object.keys(y), ...Object.keys(x)])].map((k) => [k, elegir(z[k], x[k], y[k])]).filter(([, n]) => n !== undefined));
+  const porId = (z, x, y) => [...new Map([...y, ...x].map((i) => [i.id, 1])).keys()].map((id) => {
+    const [zi, xi, yi] = [z, x, y].map((l) => l.find((i) => i.id === id));
+    if (!xi || !yi) return zi ? null : xi || yi;
+    const r = elegir(zi, xi, yi);
+    if (!zi || ig(xi, zi) || ig(yi, zi)) return r;
+    return { ...r, ...(r.aportes ? { aportes: [...yi.aportes, ...xi.aportes.slice(zi.aportes.length)] } : {}), ...("saldo" in r ? { saldo: Math.max(0, yi.saldo + xi.saldo - zi.saldo) } : {}) };
+  }).filter(Boolean);
+  const e = { ...v, ...b.e };
+  Object.keys(e).forEach((k) => {
+    const [z, x, y] = [o[k], k in a.e ? a.e[k] : v[k], e[k]];
+    e[k] = LOCALES.includes(k) ? x : k === "ts" ? Math.max(x || 0, y || 0) : k === "xp" ? (base ? Math.max(0, x + y - z) : Math.max(x, y))
+      : ["metas", "deudas"].includes(k) ? porId(z, x, y) : ["lecciones", "dias", "diasGasto", "premios"].includes(k) ? conjunto(z, x, y) : ["limites", "cierres"].includes(k) ? objeto(z, x, y) : elegir(z, x, y);
+  });
+  // Un teléfono recién abierto no tiene nada que aportar: manda la cuenta.
+  return { e: !base && !a.e.nombre && b.e.nombre ? { ...v, ...b.e, ...Object.fromEntries(LOCALES.map((k) => [k, a.e[k]])) } : e, movs: unir(a, b).movs };
 }
 
 // Respaldo importado: se valida todo, porque un archivo puede venir de cualquier lado.

@@ -7,7 +7,7 @@ export default function Coach() {
   const { e, t, hoy, pro, set, preguntar, actividad, ir, borrador, setBorrador, coachUso, sumarPregunta } = useHendy();
   const [c, setC] = useState(false), [err, setErr] = useState("");
   const fin = useRef(null);
-  const tope = pro ? PRO.coach : PRO.coachGratis, usadas = coachUso.mes === mesDe(hoy) ? coachUso.n : 0, quedan = Math.max(0, tope - usadas);
+  const tope = coachUso.tope || (pro ? PRO.coach : PRO.coachGratis), usadas = coachUso.mes === mesDe(hoy) ? coachUso.n : 0, quedan = Math.max(0, tope - usadas);
   useEffect(() => { if (e.chat.length || c) fin.current?.scrollIntoView({ block: "end" }); }, [e.chat.length, c]);
   const enviar = async (q) => {
     q = q.trim(); if (!q || c || !quedan) return;

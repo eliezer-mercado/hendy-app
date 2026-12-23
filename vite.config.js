@@ -60,7 +60,7 @@ export default defineConfig({
             }
           },
           {
-            urlPattern: /^https:\/\/api\.anthropic\.com\/.*/i,
+            urlPattern: /^https:\/\/[a-z]+\.supabase\.co\/.*/i,
             handler: 'NetworkOnly'
           }
         ]

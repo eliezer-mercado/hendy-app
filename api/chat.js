@@ -1,5 +1,6 @@
 // api/chat.js: responde el Coach. La API key y las instrucciones viven acá, no en el navegador.
 import { instrucciones } from "../src/lib/coach.js";
+import { CLAVE_PUBLICA, NUBE } from "../src/lib/nube-config.js";
 import { mismoOrigen, permitido } from "./_limite.js";
 
 const MODELO = "claude-sonnet-5-5";
@@ -11,6 +12,14 @@ export function leerCharla(body) {
   const c = l.slice(-12).filter((m) => m && (m.role === "user" || m.role === "assistant") && typeof m.content === "string" && m.content.trim()).map((m) => ({ role: m.role, content: m.content.slice(0, 4000) }));
   while (c.length && c[0].role !== "user") c.shift();
   return c.length && c[c.length - 1].role === "user" && JSON.stringify(c).length <= 24000 ? c : null;
+}
+
+// Con cuenta, el cupo lo lleva la base con la sesión de la propia persona. Si la base no contesta, el Coach responde igual.
+async function cuenta(funcion, sesion) {
+  try {
+    const r = await fetch(NUBE + "/rest/v1/rpc/" + funcion, { method: "POST", headers: { "Content-Type": "application/json", apikey: CLAVE_PUBLICA, Authorization: sesion }, body: "{}", signal: AbortSignal.timeout(5000) });
+    return r.ok ? await r.json() : { rechazada: r.status === 401 || r.status === 403 };
+  } catch { return {}; }
 }
 
 export default async function handler(req, res) {
@@ -27,6 +36,13 @@ export default async function handler(req, res) {
   const charla = body && leerCharla(body);
   if (!charla) return res.status(400).json({ error: "pedido_invalido" });
 
+  const sesion = /^Bearer [\w.-]{20,4000}$/.test(req.headers.authorization || "") ? req.headers.authorization : "";
+  if (sesion) {
+    const c = await cuenta("mi_cuenta", sesion);
+    if (c.rechazada) return res.status(401).json({ error: "sesion" });
+    if (c.coach >= c.tope) return res.status(429).json({ error: "sin_cupo", cuenta: c });
+  }
+
   try {
     const r = await fetch("https://api.anthropic.com/v1/messages", {
       method: "POST",
@@ -38,7 +54,8 @@ export default async function handler(req, res) {
     if (!r.ok) { console.error("Error de la API:", r.status, data && data.error && data.error.type); return res.status(502).json({ error: "sin_respuesta" }); }
     const texto = (data.content || []).filter((b) => b.type === "text").map((b) => b.text).join("\n\n").trim();
     if (!texto) return res.status(502).json({ error: "sin_respuesta" });
-    return res.status(200).json({ content: [{ type: "text", text: texto }] });
+    const c = sesion ? await cuenta("coach_sumar", sesion) : null;
+    return res.status(200).json({ content: [{ type: "text", text: texto }], ...(c && c.tope ? { cuenta: c } : {}) });
   } catch (e) {
     console.error("Error en /api/chat:", e && e.name);
     return res.status(502).json({ error: "sin_respuesta" });

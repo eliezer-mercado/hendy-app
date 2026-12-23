@@ -1,5 +1,5 @@
 import { useRef, useState } from "react";
-import { Check, Lock, Share2, UserPlus, UserRound } from "lucide-react";
+import { Check, CloudUpload, Lock, Share2, UserPlus, UserRound } from "lucide-react";
 import { llamaQuieta } from "../Fuego.jsx";
 import { useHendy, EN_ARTIFACT, PRO } from "../ctx.js";
 import { Hoja, Numero, Segmentos, Texto } from "../componentes.jsx";
@@ -42,7 +42,7 @@ function Personas() {
 }
 
 export default function Perfil() {
-  const { e, movs, t, set, hoy, pro, demo, salirDemo, ir, avisar, reemplazar, borrarTodo, rehacer } = useHendy();
+  const { e, movs, t, set, hoy, pro, demo, cuenta, sync, abrirCuenta, salirDemo, ir, avisar, reemplazar, borrarTodo, rehacer } = useHendy();
   const [hora, setHora] = useState("20:00"), [mon, setMon] = useState(false), [seguro, setSeguro] = useState(false);
   const [quieta, setQuieta] = useState(llamaQuieta);
   const file = useRef(null);
@@ -62,7 +62,10 @@ export default function Perfil() {
         <button className="btn sec" onClick={() => ir("pro")}>{pro && !demo ? t("Tu plan Pro", "Seu plano Pro") : t("Conocer Hendy Pro", "Conhecer Hendy Pro")}</button>
       </section>
       <section>
-        <h2>{t("Ajustes", "Ajustes")}</h2>
+        {!EN_ARTIFACT && !demo && <><h2>{t("Tu cuenta", "Sua conta")}</h2>
+          <button className="fila" onClick={abrirCuenta}><span className="icat"><CloudUpload size={20} /></span><span><b>{cuenta ? cuenta.correo : t("Guardar mis datos en una cuenta", "Guardar meus dados em uma conta")}</b><small>{!cuenta ? t("Opcional. Para usar Hendy en otro teléfono y no perder nada.", "Opcional. Para usar a Hendy em outro celular e não perder nada.") : sync === "ok" ? t("Datos al día", "Dados em dia") : sync === "va" ? t("Guardando...", "Salvando...") : t("Pendiente de guardar. Se reintenta solo.", "Pendente de salvar. Tentamos de novo sozinhos.")}</small></span></button>
+          {cuenta?.dueno && <button className="btn sec" onClick={() => ir("codigos")}>Códigos Pro</button>}</>}
+        <h2 className="mt">{t("Ajustes", "Ajustes")}</h2>
         <Texto id="perfil-nombre" etiqueta={t("Nombre", "Nome")} valor={e.nombre} maxLength={40} onCambio={(nombre) => set({ nombre })} />
         <span className="et">{t("Idioma", "Idioma")}</span><Segmentos etiqueta={t("Idioma", "Idioma")} valor={e.lang} onCambio={(lang) => set({ lang })} opciones={[["es", "Español"], ["pt", "Português"]]} />
         <span className="et">{t("Llama", "Chama")}</span><Segmentos etiqueta={t("Llama", "Chama")} valor={quieta} onCambio={(q) => { setQuieta(q); try { localStorage.setItem("hendy_llama", q ? "no" : ""); } catch { /* sin acceso */ } }} opciones={[[false, t("En movimiento", "Em movimento")], [true, t("Quieta", "Parada")]]} />
@@ -70,7 +73,7 @@ export default function Perfil() {
         {!EN_ARTIFACT && !demo && <Personas />}
         <h3 className="mt">{t("Recordatorio diario", "Lembrete diário")}</h3><p className="nota">{t("Se agrega a tu calendario y suena aunque Hendy esté cerrada.", "Entra no seu calendário e toca mesmo com a Hendy fechada.")}</p>
         <div className="par"><Texto id="perfil-hora" type="time" etiqueta={t("Hora", "Hora")} valor={hora} onCambio={setHora} /><button className="btn sec abajo" disabled={!hora} onClick={() => intento(() => bajar("hendy-recordatorio.ics", ics(hora, t("Anotá tus gastos en Hendy", "Anote seus gastos na Hendy")), "text/calendar"))}>{t("Agregar", "Adicionar")}</button></div>
-        <h3 className="mt">{t("Tus datos", "Seus dados")}</h3><p className="nota">{EN_ARTIFACT ? t("Se guardan en tu espacio privado de esta app.", "Ficam no seu espaço privado deste app.") : t("Se guardan solo en este teléfono. Si lo cambiás o borrás el navegador, se pierden: hacé un respaldo.", "Ficam só neste celular. Se trocar de aparelho ou limpar o navegador, perdem-se: faça um backup.")}</p>
+        <h3 className="mt">{t("Tus datos", "Seus dados")}</h3><p className="nota">{EN_ARTIFACT ? t("Se guardan en tu espacio privado de esta app.", "Ficam no seu espaço privado deste app.") : cuenta ? t("Están en este teléfono y en tu cuenta. Si los borrás acá, se borran también en tu cuenta.", "Estão neste celular e na sua conta. Se apagar aqui, apagam também na sua conta.") : t("Se guardan solo en este teléfono. Si lo cambiás o borrás el navegador, se pierden: hacé un respaldo.", "Ficam só neste celular. Se trocar de aparelho ou limpar o navegador, perdem-se: faça um backup.")}</p>
         <button className="btn sec" onClick={() => intento(() => bajar("hendy-gastos-" + hoy + ".csv", csv(), "text/csv"))}>{t("Descargar para Excel", "Baixar para Excel")}</button>
         {demo ? <button className="btn" onClick={salirDemo}>{t("Empezar con mis datos", "Começar com meus dados")}</button> : <>
           <button className="btn sec" onClick={() => intento(() => bajar("hendy-respaldo-" + hoy + ".json", JSON.stringify({ app: "hendy", e: { ...e, chat: [], proHasta: 0 }, movs }), "application/json"))}>{t("Hacer respaldo", "Fazer backup")}</button>

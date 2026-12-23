@@ -22,7 +22,7 @@ function Prueba() {
 }
 
 export default function Portada({ empezar }) {
-  const { e, t, set, verDemo } = useHendy();
+  const { e, t, set, verDemo, abrirCuenta } = useHendy();
   const otros = EN_ARTIFACT ? [] : perfiles().filter((p) => !p.activo && p.nombre);
   const pasos = [
     [MessageCircle, t("Contás cómo estás", "Você conta como está"), t("Tres preguntas sobre tu situación, tus deudas y tu meta. Un minuto, sin juicios.", "Três perguntas sobre sua situação, suas dívidas e sua meta. Um minuto, sem julgamentos.")],
@@ -33,7 +33,7 @@ export default function Portada({ empezar }) {
   const cambia = [[t("dinero", "dinheiro"), t("Libertad", "Liberdade")], [t("inversiones", "investimentos"), t("Tranquilidad", "Tranquilidade")], [t("presupuestos", "orçamentos"), t("Decisiones", "Decisões")]];
   const preguntas = [
     [t("¿Hendy es un banco?", "A Hendy é um banco?"), t("No. Tampoco es una fintech ni un curso. Es un proyecto independiente que no toca tu plata, no pide tus cuentas y no vende productos financieros.", "Não. Também não é uma fintech nem um curso. É um projeto independente que não mexe no seu dinheiro, não pede suas contas e não vende produtos financeiros.")],
-    [t("¿Quién ve mis datos?", "Quem vê meus dados?"), EN_ARTIFACT ? t("Quedan en tu espacio privado. Si usás el Coach, la IA recibe tu pregunta y tus totales, sin tu nombre.", "Ficam no seu espaço privado. Se usar o Coach, a IA recebe sua pergunta e seus totais, sem seu nome.") : t("Se guardan en tu teléfono. Si usás el Coach, la IA recibe tu pregunta y tus totales, sin tu nombre.", "Ficam no seu celular. Se usar o Coach, a IA recebe sua pergunta e seus totais, sem seu nome.")],
+    [t("¿Quién ve mis datos?", "Quem vê meus dados?"), EN_ARTIFACT ? t("Quedan en tu espacio privado. Si usás el Coach, la IA recibe tu pregunta y tus totales, sin tu nombre.", "Ficam no seu espaço privado. Se usar o Coach, a IA recebe sua pergunta e seus totais, sem seu nome.") : t("Se guardan en tu teléfono. Solo si creás una cuenta, que es opcional, se guarda también una copia en nuestro servidor para usarla en otro teléfono, y podés borrarla cuando quieras. Si usás el Coach, la IA recibe tu pregunta y tus totales, sin tu nombre.", "Ficam no seu celular. Só se você criar uma conta, que é opcional, uma cópia fica também no nosso servidor para usar em outro celular, e você pode apagá-la quando quiser. Se usar o Coach, a IA recebe sua pergunta e seus totais, sem seu nome.")],
     [t("¿Cómo la instalo en el celular?", "Como instalo no celular?"), t("En Android, abrí hendy.lat en Chrome, tocá los tres puntos y elegí «Instalar app» o «Agregar a pantalla de inicio». En iPhone, abrila en Safari, tocá Compartir y «Agregar a inicio».", "No Android, abra hendy.lat no Chrome, toque nos três pontos e escolha «Instalar app» ou «Adicionar à tela inicial». No iPhone, abra no Safari, toque em Compartilhar e «Adicionar à Tela de Início».")],
     [t("¿Y si no me entra lo mismo todos los meses?", "E se minha renda muda todo mês?"), t("Poné lo de un mes flojo. Lo que entre de más lo sumás aparte y Hendy recalcula.", "Coloque a de um mês fraco. O que entrar a mais você soma à parte e a Hendy recalcula.")],
   ];
@@ -47,6 +47,7 @@ export default function Portada({ empezar }) {
           <p className="lema">{t("¿Estás hendy? Dejá de estarlo.", "Saia do aperto.")}</p>
           <p>{t("Hendy te dice cuánto podés gastar hoy, te muestra en qué se va tu plata y te acompaña hasta salir de las deudas.", "A Hendy diz quanto você pode gastar hoje, mostra para onde vai seu dinheiro e acompanha você até sair das dívidas.")}</p>
           <div className="acc">{cta}<button className="btn borde" onClick={verDemo}>{t("Ver un ejemplo", "Ver um exemplo")}</button></div>
+          {!EN_ARTIFACT && <button className="enlace" onClick={abrirCuenta}>{t("Ya tengo cuenta", "Já tenho conta")}</button>}
           {otros.length > 0 && <div className="chips">{otros.map((p) => <button key={p.id} onClick={() => irAPerfil(p.id)}><UserRound size={16} /> {t("Entrar como ", "Entrar como ")}{p.nombre}</button>)}</div>}
         </div></div></section>
       <Prueba />
