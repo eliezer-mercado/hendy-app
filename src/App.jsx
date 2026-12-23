@@ -3,7 +3,7 @@ import { Bot, Flame, GraduationCap, House, ReceiptText, Target, UserRound } from
 import { Ctx, EN_ARTIFACT } from "./ctx.js";
 import { Marca } from "./componentes.jsx";
 import { cargar, conectarNube, ejemplo, guardar, nuevoId, unir, vacio } from "./lib/estado.js";
-import { avanceMeta, planDeudas, puntaje, racha, resumenMes } from "./lib/calculos.js";
+import { avanceMeta, esAparte, planDeudas, puntaje, racha, resumenMes } from "./lib/calculos.js";
 import { iso } from "./lib/fecha.js";
 import { plata } from "./lib/dinero.js";
 import { cat } from "./data/categorias.js";
@@ -74,7 +74,7 @@ export default function App({ previo }) {
   const actividad = (que, xp = 5) => set((s) => { const ok = M[0] === que && s.mision !== hoy; return { dias: s.dias.includes(hoy) ? s.dias : [...s.dias, hoy].slice(-400), xp: s.xp + xp + (ok ? M[1] : 0), mision: ok ? hoy : s.mision }; });
 
   const ponMov = (m) => setD((d) => ({ ...d, movs: d.movs.some((x) => x.id === m.id) ? d.movs.map((x) => (x.id === m.id ? m : x)) : [...d.movs, m] }));
-  const guardarMov = (f) => { const nuevo = !f.id; ponMov({ id: f.id || nuevoId(), tipo: f.tipo, monto: f.monto, cat: f.cat, fecha: f.fecha, nota: f.nota.trim(), ts: Date.now() }); if (nuevo) actividad(f.tipo === "g" ? "gasto" : "ingreso"); avisar((f.tipo === "g" ? t("Gasto de ", "Gasto de ") : t("Ingreso de ", "Renda de ")) + plata(f.monto, e.moneda) + (nuevo ? t(" anotado", " anotado") : t(" actualizado", " atualizado"))); };
+  const guardarMov = (f) => { const nuevo = !f.id; ponMov({ id: f.id || nuevoId(), tipo: f.tipo, monto: f.monto, cat: f.cat, fecha: f.fecha, nota: f.nota.trim(), ts: Date.now(), ...(f.tipo === "i" ? { aparte: esAparte(f) } : {}) }); if (nuevo) actividad(f.tipo === "g" ? "gasto" : "ingreso"); avisar((f.tipo === "g" ? t("Gasto de ", "Gasto de ") : t("Ingreso de ", "Renda de ")) + plata(f.monto, e.moneda) + (nuevo ? (f.tipo === "i" && esAparte(f) ? t(" sumado a tu mes", " somada ao seu mês") : t(" anotado", " anotado")) : t(" actualizado", " atualizado"))); };
   const borrarMov = (id) => { const m = movs.find((x) => x.id === id); ponMov({ ...m, del: true, ts: Date.now() }); avisar(t("Movimiento borrado", "Movimento apagado"), () => { ponMov({ ...m, ts: Date.now() }); setToast(null); }); };
   const cambiarMoneda = (moneda, k) => setD((d) => { const dec = moneda === "PYG" ? 1 : 100, c = (n) => Math.round(n * k * dec) / dec, ts = Date.now(), s = d.e;
     return { e: { ...s, ts, moneda, ingreso: c(s.ingreso), extraDeuda: c(s.extraDeuda), limites: Object.fromEntries(Object.entries(s.limites).map(([a, b]) => [a, c(b)])), metas: s.metas.map((m) => ({ ...m, objetivo: c(m.objetivo), base: c(m.base), aportes: m.aportes.map((a) => ({ ...a, m: c(a.m) })) })), deudas: s.deudas.map((x) => ({ ...x, saldo: c(x.saldo), min: c(x.min) })) }, movs: d.movs.map((m) => (m.del ? m : { ...m, monto: c(m.monto), ts })) }; });

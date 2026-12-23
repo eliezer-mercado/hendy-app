@@ -3,7 +3,7 @@ import { ChevronLeft, ChevronRight, Plus, Search } from "lucide-react";
 import { useHendy } from "../ctx.js";
 import { Barra, Hoja, IconoCat, Numero, Segmentos, Texto, Vacio } from "../componentes.jsx";
 import { CATEGORIAS, INGRESOS, cat } from "../data/categorias.js";
-import { limitesSugeridos, resumenMes, vivos } from "../lib/calculos.js";
+import { esAparte, limitesSugeridos, resumenMes, vivos } from "../lib/calculos.js";
 import { MONEDAS, plata } from "../lib/dinero.js";
 import { diaRelativo, mesDe, nombreMes, sumarMeses } from "../lib/fecha.js";
 
@@ -16,9 +16,10 @@ export function HojaMov({ mov, onCerrar }) {
   return (
     <Hoja titulo={editar ? t("Editar movimiento", "Editar movimento") : f.tipo === "g" ? t("Anotar gasto", "Anotar gasto") : t("Anotar ingreso", "Anotar renda")} onCerrar={onCerrar}>
       <form onSubmit={(ev) => { ev.preventDefault(); if (f.monto > 0 && f.fecha) { guardarMov(f); onCerrar(); } }}>
-        <Segmentos etiqueta={t("Tipo", "Tipo")} valor={f.tipo} onCambio={(v) => pon({ tipo: v, cat: v === "g" ? "comida" : "sueldo" })} opciones={[["g", t("Gasté", "Gastei")], ["i", t("Me entró", "Recebi")]]} />
+        <Segmentos etiqueta={t("Tipo", "Tipo")} valor={f.tipo} onCambio={(v) => pon({ tipo: v, cat: v === "g" ? "comida" : "sueldo", aparte: undefined })} opciones={[["g", t("Gasté", "Gastei")], ["i", t("Me entró", "Recebi")]]} />
         <Numero grande id="mov-monto" moneda autoFocus valor={f.monto} onCambio={(monto) => pon({ monto })} etiqueta={t("Monto", "Valor")} />
-        <div className="cats" role="group" aria-label={t("Categoría", "Categoria")}>{lista.map((c) => <button type="button" key={c.id} aria-pressed={f.cat === c.id} onClick={() => pon({ cat: c.id })}><IconoCat id={c.id} />{c[e.lang]}</button>)}</div>
+        <div className="cats" role="group" aria-label={t("Categoría", "Categoria")}>{lista.map((c) => <button type="button" key={c.id} aria-pressed={f.cat === c.id} onClick={() => pon({ cat: c.id, aparte: undefined })}><IconoCat id={c.id} />{c[e.lang]}</button>)}</div>
+        {f.tipo === "i" && e.ingreso > 0 && <><span className="et">{t("¿Ya estaba en tus ", "Já estava nos seus ")}{plata(e.ingreso, e.moneda)}{t(" del mes?", " do mês?")}</span><Segmentos etiqueta={t("Cómo contarlo", "Como contar")} valor={esAparte(f)} onCambio={(aparte) => pon({ aparte })} opciones={[[true, t("No, es aparte", "Não, é à parte")], [false, t("Sí, ya estaba", "Sim, já estava")]]} /></>}
         <div className="par">
           <Texto id="mov-nota" etiqueta={t("Nota (opcional)", "Nota (opcional)")} valor={f.nota} onCambio={(nota) => pon({ nota })} maxLength={60} placeholder={t("Ej.: súper", "Ex.: mercado")} />
           <Texto id="mov-fecha" type="date" etiqueta={t("Fecha", "Data")} valor={f.fecha} max={hoy} onCambio={(fecha) => pon({ fecha })} />
@@ -64,6 +65,7 @@ export default function Gastos() {
       <header className="cab"><h1>{t("Gastos", "Gastos")}</h1><button className="btn chico" onClick={() => abrirMov()}><Plus size={18} />{t("Anotar", "Anotar")}</button></header>
       <div className="mesnav"><button className="redondo" onClick={() => setMes(sumarMeses(mes, -1))} aria-label={t("Mes anterior", "Mês anterior")}><ChevronLeft size={20} /></button><b>{nombreMes(mes, e.lang)} {mes.slice(0, 4)}</b><button className="redondo" disabled={mes >= mesDe(hoy)} onClick={() => setMes(sumarMeses(mes, 1))} aria-label={t("Mes siguiente", "Próximo mês")}><ChevronRight size={20} /></button></div>
       <div className="tres"><div><span>{t("Salió", "Saiu")}</span><strong>{$(r.gastado)}</strong></div><div><span>{t("Entró", "Entrou")}</span><strong>{$(r.entro)}</strong></div><div><span>{t("Mes anterior", "Mês anterior")}</span><strong>{$(antes.gastado)}</strong></div></div>
+      {r.ingreso > 0 && <div className="cuenta"><div><span>{t("Ingreso del mes", "Renda do mês")}</span><b>{$(r.fijoMes)}</b></div>{r.aparte > 0 && <div><span>{t("Entró aparte", "Entrou à parte")}</span><b>+{$(r.aparte)}</b></div>}<div><span>{t("Para tu ahorro", "Para poupar")} ({e.ahorroPct}%)</span><b>−{$(r.apartar)}</b></div><div><span>{t("Gastaste", "Você gastou")}</span><b>−{$(r.gastado)}</b></div><div className="total"><span>{r.queda >= 0 ? t("Te queda", "Resta") : t("Te pasaste", "Você passou")}</span><b>{$(Math.abs(r.queda))}</b></div></div>}
       {!r.gastos.length && !r.entro ? <Vacio titulo={t("Este mes está en blanco", "Este mês está em branco")} texto={t("Anotá el primero. Con 5 gastos Hendy ya puede proyectar tu mes.", "Anote o primeiro. Com 5 gastos a Hendy já consegue projetar seu mês.")}><button className="btn" onClick={() => abrirMov()}>{t("Anotar un gasto", "Anotar um gasto")}</button></Vacio> : <div className="dos">
         <section>
           <div className="entre"><h2>{t("En qué se va", "Para onde vai")}</h2><button className="enlace" onClick={() => setLim(true)}>{t("Editar límites", "Editar limites")}</button></div>

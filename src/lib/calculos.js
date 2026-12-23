@@ -8,12 +8,18 @@ const entre = (n, a, b) => Math.min(b, Math.max(a, n));
 export const ahorradoEn = (meta) => (meta.base || 0) + suma(meta.aportes || [], (a) => a.m);
 export const vivos = (movs) => movs.filter((m) => !m.del);
 
+export const esAparte = (m) => m.aparte ?? m.cat !== "sueldo";
+
 export function resumenMes(e, movs, hoy = iso(), mes = mesDe(hoy)) {
   const delMes = vivos(movs).filter((m) => mesDe(m.fecha) === mes);
   const gastos = delMes.filter((m) => m.tipo === "g");
   const gastado = suma(gastos);
-  const entro = suma(delMes.filter((m) => m.tipo === "i"));
-  const ingreso = Math.max(e.ingreso || 0, entro);
+  // Lo que ya estaba en la estimación (el sueldo) no se cuenta dos veces; lo que entra aparte siempre suma.
+  const ingresos = delMes.filter((m) => m.tipo === "i");
+  const entro = suma(ingresos);
+  const aparte = suma(ingresos.filter(esAparte));
+  const fijoMes = Math.max(e.ingreso || 0, entro - aparte);
+  const ingreso = fijoMes + aparte;
   const apartar = Math.round((ingreso * (e.ahorroPct ?? 10)) / 100);
   const presupuesto = ingreso - apartar;
   const esActual = mes === mesDe(hoy);
@@ -39,9 +45,12 @@ export function resumenMes(e, movs, hoy = iso(), mes = mesDe(hoy)) {
   const fijoPendiente = esActual ? suma(CATEGORIAS.filter((c) => c.tipo === "fijo"), (c) => Math.max(0, (limites[c.id] || 0) - (porCat[c.id] || 0))) : 0;
   const diasQuedan = dias - dia + 1;
   const cupoDia = Math.max(0, (queda - fijoPendiente + gastadoHoy) / diasQuedan);
+  // Si hoy ya se usó el cupo, lo útil es saber cuánto queda por día desde mañana.
+  const libre = queda - fijoPendiente;
+  const desdeManana = diasQuedan > 1 ? Math.max(0, libre / (diasQuedan - 1)) : 0;
   const ritmo = presupuesto > 0 ? proyeccion / presupuesto : null;
-  const estado = ritmo === null ? "sin" : queda < 0 || ritmo > 1.05 ? "fuego" : ritmo > 0.92 ? "tibio" : "calma";
-  return { mes, gastos, gastado, entro, ingreso, apartar, presupuesto, porCat, proyeccion, gastadoHoy, queda, fijoPendiente, diasQuedan, dia, dias, cupoDia, hoyQueda: cupoDia - gastadoHoy, ritmo, estado, esActual };
+  const estado = ritmo === null ? "sin" : queda < 0 || libre < 0 || ritmo > 1.05 ? "fuego" : ritmo > 0.92 ? "tibio" : "calma";
+  return { mes, gastos, gastado, entro, aparte, fijoMes, libre, desdeManana, ingreso, apartar, presupuesto, porCat, proyeccion, gastadoHoy, queda, fijoPendiente, diasQuedan, dia, dias, cupoDia, hoyQueda: cupoDia - gastadoHoy, ritmo, estado, esActual };
 }
 
 export function acumulado(r) {

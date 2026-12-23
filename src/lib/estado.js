@@ -72,7 +72,7 @@ export function validarRespaldo(txt) {
       deudas: lista(e.deudas).map((x) => ({ id: str(x.id) || nuevoId(), nombre: str(x.nombre), saldo: num(x.saldo), tasa: num(x.tasa), min: num(x.min) })),
       lecciones: lista(e.lecciones).map(num).filter((n) => n >= 1 && n <= 21), dias: lista(e.dias).filter((f) => F.test(f)),
     },
-    movs: d.movs.filter((m) => m && F.test(m.fecha) && num(m.monto) > 0).map((m) => ({ id: str(m.id) || nuevoId(), tipo: m.tipo === "i" ? "i" : "g", monto: num(m.monto), cat: str(m.cat), fecha: m.fecha, nota: str(m.nota), ts: num(m.ts) || 1, ...(m.del ? { del: true } : {}) })),
+    movs: d.movs.filter((m) => m && F.test(m.fecha) && num(m.monto) > 0).map((m) => ({ id: str(m.id) || nuevoId(), tipo: m.tipo === "i" ? "i" : "g", monto: num(m.monto), cat: str(m.cat), fecha: m.fecha, nota: str(m.nota), ts: num(m.ts) || 1, ...(typeof m.aparte === "boolean" ? { aparte: m.aparte } : {}), ...(m.del ? { del: true } : {}) })),
   };
 }
 

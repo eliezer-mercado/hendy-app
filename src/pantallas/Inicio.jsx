@@ -71,17 +71,24 @@ export default function Inicio() {
     tibio: t("Vas justo. Un par de días tranquilos te dan aire.", "Está no limite. Uns dias tranquilos dão folga."),
     calma: t("Llama bajo control. Seguí así.", "Chama sob controle. Continue assim."),
   };
+  // [título, cifra, frase]: siempre tienen que decir lo mismo entre sí.
+  const H = r.queda < 0 ? [t("Este mes te pasaste", "Neste mês você passou"), -r.queda, FRASE.fuego]
+    : r.libre < 0 ? [t("Para tus gastos fijos te faltan", "Para seus gastos fixos faltam"), -r.libre, t("Lo que queda no alcanza para lo fijo que falta pagar.", "O que resta não cobre os fixos que faltam pagar.")]
+    : r.hoyQueda >= 0 ? [t("Hoy podés gastar", "Hoje você pode gastar"), r.hoyQueda, FRASE[r.estado]]
+    : r.diasQuedan > 1 ? [t("Desde mañana, por día", "A partir de amanhã, por dia"), r.desdeManana, t("Lo de hoy ya lo usaste. Con esto llegás a fin de mes.", "O de hoje você já usou. Com isso você chega ao fim do mês.")]
+    : [t("Te queda del mes", "Resta do mês"), r.queda, t("Último día. Lo que no gastes, guardalo.", "Último dia. O que não gastar, guarde.")];
   return (
     <>
       <section className={"heroe " + r.estado}>
         <div className="ancho">
           <div className="heroe-txt">
             {r.estado === "sin" ? <><h1>{t("Descubrí cuánto podés gastar hoy", "Descubra quanto você pode gastar hoje")}</h1><PedirIngreso /></> : <>
-              <p className="sube">{r.hoyQueda >= 0 ? t("Hoy podés gastar", "Hoje você pode gastar") : t("Hoy te pasaste", "Hoje você passou")}</p>
-              <h1 className="cifra">{$(Math.abs(r.hoyQueda))}</h1>
-              <p className="frase">{FRASE[r.estado]}</p>
+              <p className="sube">{H[0]}</p>
+              <h1 className="cifra">{$(H[1])}</h1>
+              <p className="frase">{H[2]}</p>
               <dl>
                 <div><dt>{t("Te queda en", "Resta em")} {nombreMes(hoy, e.lang)}</dt><dd>{$(r.queda)}</dd></div>
+                {r.aparte > 0 && <div><dt>{t("Entró aparte", "Entrou à parte")}</dt><dd>+{$(r.aparte)}</dd></div>}
                 <div><dt>{t("Para tu ahorro", "Para poupar")}</dt><dd>{$(r.apartar)}</dd></div>
                 <div><dt>{t("Días que faltan", "Dias que faltam")}</dt><dd>{r.diasQuedan}</dd></div>
               </dl>

@@ -74,3 +74,15 @@ test("contenido completo en los dos idiomas", () => {
   LECCIONES.forEach((l) => ["es", "pt"].forEach((k) => { const x = l[k]; ["titulo", "cat", "gancho", "cuerpo", "dato", "accion"].forEach((f) => assert.ok(x[f], l.id + k + f)); assert.equal(x.quiz.o.length, 3); assert.ok(x.quiz.o[x.quiz.r]); assert.doesNotMatch(JSON.stringify(x), /NXB/); }));
   ["es", "pt"].forEach((k) => { const [s, d, m] = PREGUNTAS[k].map((p) => p.opciones.map((o) => o.value)); s.forEach((a) => d.forEach((b) => m.forEach((x) => assert.ok(diagnostico({ situacion: a, deuda: b, meta: x }, k).primer_paso)))); });
 });
+test("la asesoría suma aparte del sueldo estimado; el sueldo no se cuenta dos veces", () => {
+  const e = { ...vacio(), ingreso: 9750000, ahorroPct: 10 }, i = (monto, cat, x = {}) => ({ id: cat + monto, tipo: "i", monto, cat, fecha: "2026-12-22", ...x });
+  const r = c.resumenMes(e, [i(2030000, "extra")], "2026-12-23"); assert.equal(r.ingreso, 11780000); assert.equal(r.queda, 10602000);
+  assert.equal(c.resumenMes(e, [i(9750000, "sueldo"), i(2030000, "negocio")], "2026-12-23").ingreso, 11780000);
+  assert.equal(c.resumenMes(e, [i(2030000, "sueldo")], "2026-12-23").ingreso, 9750000);
+  assert.equal(c.resumenMes(e, [i(2030000, "sueldo", { aparte: true })], "2026-12-23").ingreso, 11780000);
+  assert.equal(c.resumenMes(e, [i(2030000, "extra", { aparte: false })], "2026-12-23").ingreso, 9750000);
+});
+test("si hoy se usó el cupo, dice cuánto queda por día desde mañana", () => {
+  const r = c.resumenMes({ ...vacio(), ingreso: 3000, ahorroPct: 0 }, [g("2026-11-21", 2100)], "2026-11-21");
+  assert.ok(r.hoyQueda < 0); assert.equal(r.desdeManana, 100);
+});
