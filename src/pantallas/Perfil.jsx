@@ -1,5 +1,6 @@
 import { useRef, useState } from "react";
 import { Check, Lock, Share2, UserPlus, UserRound } from "lucide-react";
+import { llamaQuieta } from "../Fuego.jsx";
 import { useHendy, EN_ARTIFACT, PRO } from "../ctx.js";
 import { Hoja, Numero, Segmentos, Texto } from "../componentes.jsx";
 import { MONEDAS } from "../lib/dinero.js";
@@ -43,6 +44,7 @@ function Personas() {
 export default function Perfil() {
   const { e, movs, t, set, hoy, pro, demo, salirDemo, ir, avisar, reemplazar, borrarTodo, rehacer } = useHendy();
   const [hora, setHora] = useState("20:00"), [mon, setMon] = useState(false), [seguro, setSeguro] = useState(false);
+  const [quieta, setQuieta] = useState(llamaQuieta);
   const file = useRef(null);
   const n = racha(e.dias, hoy), d = e.respuestas && diagnostico(e.respuestas, e.lang);
   const intento = async (f) => { try { await f(); } catch { avisar(t("No se pudo guardar el archivo.", "Não foi possível salvar o arquivo.")); } };
@@ -63,6 +65,7 @@ export default function Perfil() {
         <h2>{t("Ajustes", "Ajustes")}</h2>
         <Texto id="perfil-nombre" etiqueta={t("Nombre", "Nome")} valor={e.nombre} maxLength={40} onCambio={(nombre) => set({ nombre })} />
         <span className="et">{t("Idioma", "Idioma")}</span><Segmentos etiqueta={t("Idioma", "Idioma")} valor={e.lang} onCambio={(lang) => set({ lang })} opciones={[["es", "Español"], ["pt", "Português"]]} />
+        <span className="et">{t("Llama", "Chama")}</span><Segmentos etiqueta={t("Llama", "Chama")} valor={quieta} onCambio={(q) => { setQuieta(q); try { localStorage.setItem("hendy_llama", q ? "no" : ""); } catch { /* sin acceso */ } }} opciones={[[false, t("En movimiento", "Em movimento")], [true, t("Quieta", "Parada")]]} />
         <button className="fila" onClick={() => setMon(true)}><span><b>{t("Moneda", "Moeda")}: {MONEDAS[e.moneda].nombre}</b><small>{t("Cambiar o convertir", "Mudar ou converter")}</small></span><strong>{MONEDAS[e.moneda].simbolo}</strong></button>
         {!EN_ARTIFACT && !demo && <Personas />}
         <h3 className="mt">{t("Recordatorio diario", "Lembrete diário")}</h3><p className="nota">{t("Se agrega a tu calendario y suena aunque Hendy esté cerrada.", "Entra no seu calendário e toca mesmo com a Hendy fechada.")}</p>

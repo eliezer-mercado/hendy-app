@@ -2,9 +2,12 @@
 import { useEffect, useRef, useState } from "react";
 import { LlamaPlana } from "./componentes.jsx";
 
+// Preferencia de la persona (Perfil): "no" deja la llama quieta.
+export const llamaQuieta = () => { try { return localStorage.getItem("hendy_llama") === "no"; } catch { return false; } };
+
 const VERT = "attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}";
 const FRAG = `precision highp float;
-uniform vec2 R;uniform float T,F,M;
+uniform vec2 R;uniform float T,F,M,S;
 float h3(vec3 p){p=fract(p*.3183099+.1);p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}
 float ruido(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);
  return mix(mix(mix(h3(i),h3(i+vec3(1,0,0)),f.x),mix(h3(i+vec3(0,1,0)),h3(i+vec3(1,1,0)),f.x),f.y),mix(mix(h3(i+vec3(0,0,1)),h3(i+vec3(1,0,1)),f.x),mix(h3(i+vec3(0,1,1)),h3(i+vec3(1,1,1)),f.x),f.y),f.z);}
@@ -39,7 +42,7 @@ void main(){
  vec3 w=normalize(ta-ro),x=normalize(cross(w,vec3(0,1,0))),y=cross(x,w),rd=normalize(u.x*x+u.y*y+3.25*w);
  float base=n*G,alto=.75+F*1.75-base*.25*F;
  float asp=R.x/R.y,bor=smoothstep(1.,.45,abs(u.x)/asp)*smoothstep(-1.,-.62,u.y)*smoothstep(1.,.5,u.y);
- float luz=.85+.15*sin(T*7.)*sin(T*4.3);
+ float luz=.85+.15*S*sin(T*7.)*sin(T*4.3);
  vec4 o=vec4(0.);float t=4.4,lim=9.5;bool dio=false;
  for(int i=0;i<44;i++){vec3 p=ro+rd*t;float d=solido(p);if(d<.004){dio=true;break;}t+=d*.85;if(t>9.5||p.y<-.05)break;}
  vec3 L=vec3(0.,base+alto*.42,.35);
@@ -88,14 +91,16 @@ export default function Llama({ fuego = 0.5, monedas = 0.6, className = "" }) {
     gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
     gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
     const a = gl.getAttribLocation(p, "a"); gl.enableVertexAttribArray(a); gl.vertexAttribPointer(a, 2, gl.FLOAT, false, 0, 0);
-    const U = Object.fromEntries(["R", "T", "F", "M"].map((k) => [k, gl.getUniformLocation(p, k)]));
-    const quieto = matchMedia("(prefers-reduced-motion:reduce)").matches;
+    const U = Object.fromEntries(["R", "T", "F", "M", "S"].map((k) => [k, gl.getUniformLocation(p, k)]));
+    // Con "menos movimiento" en el sistema la llama sigue viva, pero lenta y sin parpadeo. Solo se detiene si la persona lo pide.
+    const quieto = llamaQuieta(), suave = matchMedia("(prefers-reduced-motion:reduce)").matches;
+    let reloj = 2.4;
     let id = 0, ver = true, vivo = true, antes = 0, escala = 1, lentos = 0;
     const act = { ...meta.current };
     const medir = () => { const r = cv.getBoundingClientRect(), k = Math.max(1.25, Math.min(devicePixelRatio || 1, 2)) * 0.95 * escala; cv.width = Math.max(1, Math.min(440, Math.round(r.width * k))); cv.height = Math.max(1, Math.round(cv.width * (r.height / (r.width || 1)))); gl.viewport(0, 0, cv.width, cv.height); };
-    const pintar = (ms) => {
+    const pintar = () => {
       act.F += (meta.current.F - act.F) * 0.09; act.M += (meta.current.M - act.M) * 0.14;
-      gl.uniform2f(U.R, cv.width, cv.height); gl.uniform1f(U.T, (ms / 1000) % 600); gl.uniform1f(U.F, act.F); gl.uniform1f(U.M, act.M);
+      gl.uniform2f(U.R, cv.width, cv.height); gl.uniform1f(U.T, reloj % 600); gl.uniform1f(U.S, suave ? 0 : 1); gl.uniform1f(U.F, act.F); gl.uniform1f(U.M, act.M);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
     };
     // Hasta 30 cuadros por segundo, solo si se ve. En equipos lentos baja la resolución.
@@ -103,16 +108,17 @@ export default function Llama({ fuego = 0.5, monedas = 0.6, className = "" }) {
       if (!vivo || !ver || document.hidden) { id = 0; return; }
       id = requestAnimationFrame(paso);
       const d = ms - antes; if (d < 31) return;
-      if (antes && d > 70 && d < 1000) { if (++lentos > 12 && escala > 0.45) { escala *= 0.75; lentos = 0; medir(); } }
-      antes = ms; pintar(ms);
+      if (antes && d > 70 && d < 2000) { lentos += d > 180 ? 4 : 1; if (lentos > 12 && escala > 0.35) { escala *= 0.75; lentos = 0; medir(); } }
+      if (antes) reloj += Math.min(d, 120) / 1000 * (suave ? 0.5 : 1);
+      antes = ms; pintar();
     };
     const seguir = () => { if (!id && !quieto && vivo) { antes = 0; id = requestAnimationFrame(paso); } };
-    const ro = new ResizeObserver(() => { medir(); pintar(quieto ? 2400 : performance.now()); });
+    const ro = new ResizeObserver(() => { medir(); pintar(); });
     const io = new IntersectionObserver(([x]) => { ver = x.isIntersecting; if (ver) seguir(); });
     const perdido = (ev) => { ev.preventDefault(); vivo = false; setVa(false); };
-    medir(); pintar(2400); setVa(true); ro.observe(cv); io.observe(cv); seguir();
+    medir(); pintar(); setVa(true); ro.observe(cv); io.observe(cv); seguir();
     document.addEventListener("visibilitychange", seguir); cv.addEventListener("webglcontextlost", perdido);
-    cv.repintar = () => { if (quieto) { Object.assign(act, meta.current); pintar(2400); } };
+    cv.repintar = () => { if (quieto) { Object.assign(act, meta.current); pintar(); } };
     return () => { vivo = false; cancelAnimationFrame(id); ro.disconnect(); io.disconnect(); document.removeEventListener("visibilitychange", seguir); cv.removeEventListener("webglcontextlost", perdido); };
   }, []);
   useEffect(() => { ref.current?.repintar?.(); }, [fuego, monedas]);
