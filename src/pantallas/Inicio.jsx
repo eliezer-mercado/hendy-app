@@ -1,11 +1,12 @@
 import { useEffect, useRef, useState } from "react";
-import { ArrowDownToLine, Calculator, Check, CircleCheckBig, Eye, Flame, GraduationCap, PiggyBank, Plus, ThumbsUp, TriangleAlert } from "lucide-react";
+import { ArrowDownToLine, Calculator, CalendarCheck, Check, CircleCheckBig, Eye, Flame, GraduationCap, PiggyBank, Plus, ThumbsUp, TriangleAlert } from "lucide-react";
 import { useHendy } from "../ctx.js";
 import { Barra, Numero, IconoCat } from "../componentes.jsx";
 import Tablero, { Anillo } from "./Tablero.jsx";
-import { acumulado, avisos, limitesSugeridos, nivel, puntaje, resumenMes } from "../lib/calculos.js";
+import Cierre from "./Cierre.jsx";
+import { acumulado, avisos, cierre, leccionAbierta, semana, limitesSugeridos, nivel, puntaje, resumenMes } from "../lib/calculos.js";
 import { MONEDAS, plata } from "../lib/dinero.js";
-import { diaRelativo, nombreMes } from "../lib/fecha.js";
+import { diaRelativo, mesDe, nombreMes, sumarMeses } from "../lib/fecha.js";
 import { LECCIONES } from "../data/lecciones.js";
 import { cat } from "../data/categorias.js";
 
@@ -52,12 +53,15 @@ export function PedirIngreso() {
 const PARTES = { gastos: ["Gastos", "Gastos"], ahorro: ["Ahorro", "Poupança"], deudas: ["Deudas", "Dívidas"], aprende: ["Aprendizaje", "Aprendizado"], constancia: ["Constancia", "Constância"] };
 
 export default function Inicio() {
-  const { e, movs, t, ir, abrirMov, mision, hoy } = useHendy();
+  const { e, movs, t, ir, abrirMov, mision, hoy, pro, setBorrador } = useHendy();
+  const [cie, setCie] = useState(false), previo = sumarMeses(mesDe(hoy), -1);
   const r = resumenMes(e, movs, hoy);
   const $ = (n) => plata(n, e.moneda);
   const p = puntaje(e, movs, hoy), nv = nivel(p.total);
   const ins = avisos(e, movs, $, e.lang, hoy);
-  const sig = LECCIONES.find((l) => !e.lecciones.includes(l.id));
+  const sig = LECCIONES.find((l) => !e.lecciones.includes(l.id) && leccionAbierta(e, l.id, pro)), sem = semana(e, hoy);
+  const mal = r.presupuesto > 0 && r.gastos.length >= 3 && r.proyeccion > r.presupuesto;
+  const pedirPlan = () => { setBorrador(t(`A este ritmo me paso ${$(r.proyeccion - r.presupuesto)} este mes. Armame un plan de recorte con mis categorías para lo que queda.`, `Nesse ritmo passo ${$(r.proyeccion - r.presupuesto)} neste mês. Monte um plano de corte com minhas categorias para o que resta.`)); ir("coach"); };
   const ultimos = movs.filter((m) => !m.del && m.fecha <= hoy).sort((a, b) => b.fecha.localeCompare(a.fecha) || b.ts - a.ts).slice(0, 4);
   const floja = [...p.partes].sort((a, b) => b.max - b.pts - (a.max - a.pts))[0];
   const TIPS = {
@@ -112,7 +116,8 @@ export default function Inicio() {
         </section>}
         <div className="atajos">{atajos.map(([I, l, f]) => <button key={l} onClick={f}><span><I size={24} strokeWidth={1.8} /></span>{l}</button>)}</div>
 
-        {ins.length > 0 && <section className="todo"><h2>{t("Lo que Hendy ve en tus números", "O que a Hendy vê nos seus números")}</h2><ul className="avisos">{ins.map((a) => <li key={a.txt} className={a.tono}>{a.tono === "mal" ? <TriangleAlert size={20} /> : a.tono === "ojo" ? <Eye size={20} /> : <ThumbsUp size={20} />}<span>{a.txt}</span></li>)}</ul></section>}
+        {Number(hoy.slice(8)) <= 10 && cierre(e, movs, previo, hoy).vale && <button className="panel todo aviso-cierre" onClick={() => setCie(true)}><span className="icat"><CalendarCheck size={22} /></span><span><b>{t(`Ya está tu cierre de ${nombreMes(previo, e.lang)}`, `Já saiu seu fechamento de ${nombreMes(previo, e.lang)}`)}</b><small>{t("Cómo te fue y qué cambió", "Como foi e o que mudou")}</small></span></button>}
+        {ins.length > 0 && <section className="todo"><h2>{t("Lo que Hendy ve en tus números", "O que a Hendy vê nos seus números")}</h2><ul className="avisos">{ins.map((a) => <li key={a.txt} className={a.tono}>{a.tono === "mal" ? <TriangleAlert size={20} /> : a.tono === "ojo" ? <Eye size={20} /> : <ThumbsUp size={20} />}<span>{a.txt}</span></li>)}</ul>{mal && <button className="btn" onClick={pedirPlan}>{t("Armar plan de recorte", "Montar plano de corte")}</button>}</section>}
 
         {r.presupuesto > 0 && r.gastos.length > 0 && <section className="panel"><h2>{r.proyeccion > r.presupuesto ? t("A este ritmo, el mes no cierra", "Nesse ritmo, o mês não fecha") : t("A este ritmo, el mes cierra", "Nesse ritmo, o mês fecha")}</h2><Curva r={r} /></section>}
 
@@ -128,9 +133,11 @@ export default function Inicio() {
           <h2>{t("Tu paso de hoy", "Seu passo de hoje")}</h2>
           <button className={"fila accion" + (mision.hecha ? " hecha" : "")} onClick={mision.hecha ? undefined : mision.abrir}><span className="icat">{mision.hecha ? <Check size={20} /> : <Flame size={20} />}</span><span><b>{mision.txt}</b><small>{mision.hecha ? t("Misión cumplida", "Missão cumprida") : t(`Misión del día, +${mision.xp} XP`, `Missão do dia, +${mision.xp} XP`)}</small></span></button>
           {sig && <button className="fila accion" onClick={() => ir("academia", sig.id)}><span className="icat"><GraduationCap size={20} /></span><span><b>{sig[e.lang].titulo}</b><small>{t("Tu próxima lección, 2 minutos", "Sua próxima lição, 2 minutos")}</small></span></button>}
+          {!sig && !pro && e.lecciones.length < 21 && !sem.ganada && <button className="fila accion" onClick={() => ir("academia")}><span className="icat"><GraduationCap size={20} /></span><span><b>{t("Ganá la lección de la semana", "Ganhe a lição da semana")}</b><small>{t(`Anotaste ${Math.min(3, sem.n)} de 3 días`, `Você anotou ${Math.min(3, sem.n)} de 3 dias`)}</small></span></button>}
           {ultimos.length > 0 && <><h3 className="mt">{t("Últimos movimientos", "Últimos movimentos")}</h3>{ultimos.map((m) => <button key={m.id} className="fila" onClick={() => abrirMov(m)}><IconoCat id={m.cat} /><span><b>{m.nota || cat(m.cat)[e.lang]}</b><small>{diaRelativo(m.fecha, e.lang, hoy)}</small></span><strong>{m.tipo === "i" ? "+" : ""}{$(m.monto)}</strong></button>)}</>}
         </section>
       </div>
+      {cie && <Cierre mes={previo} onCerrar={() => setCie(false)} />}
     </>
   );
 }

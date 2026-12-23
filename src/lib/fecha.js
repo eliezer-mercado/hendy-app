@@ -5,6 +5,7 @@ export const deIso = (s) => { const [a, m, d] = s.split("-").map(Number); return
 export const mesDe = (s) => s.slice(0, 7);
 export const sumarDias = (s, n) => { const d = deIso(s); d.setDate(d.getDate() + n); return iso(d); };
 export const sumarMeses = (mes, n) => { const [a, m] = mes.split("-").map(Number); return iso(new Date(a, m - 1 + n, 1)).slice(0, 7); };
+export const lunesDe = (s) => sumarDias(s, -((deIso(s).getDay() + 6) % 7));
 export const diasDelMes = (mes) => { const [a, m] = mes.split("-").map(Number); return new Date(a, m, 0).getDate(); };
 const MESES = {
   es: ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"],

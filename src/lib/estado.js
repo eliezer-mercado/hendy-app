@@ -27,6 +27,7 @@ export const vacio = () => ({
   v: 6, ts: 0, lang: "es", moneda: "PYG", nombre: "", respuestas: null, ingreso: 0, ahorroPct: 10,
   limites: {}, metas: [], deudas: [], extraDeuda: 0, lecciones: [], dias: [], mision: "", xp: 0,
   proHasta: 0, coach: { mes: "", n: 0 }, chat: [], tasas: null, leccionIA: null,
+  diasGasto: [], premios: [], cierres: {},
 });
 
 // Trae los datos de la versión anterior sin borrarlos: hendy_v5 queda intacto como respaldo.
@@ -56,7 +57,11 @@ export function cargar() {
   const g = leer(clave());
   // El cupo del Coach es por teléfono, no por perfil.
   const cupo = leer("hendy_coach"), con = (d) => (cupo && cupo.mes && (cupo.mes !== d.e.coach.mes || cupo.n > d.e.coach.n) ? { ...d, e: { ...d.e, coach: cupo } } : d);
-  if (g && g.e) return con({ e: { ...vacio(), ...g.e }, movs: g.movs || [] });
+  if (g && g.e) {
+    // Quien ya usaba Hendy conserva para el premio semanal los días en que anotó.
+    const diasGasto = g.e.diasGasto || [...new Set((g.movs || []).filter((m) => m.tipo === "g" && !m.del && m.ts > 1e12).map((m) => iso(new Date(m.ts))))].sort();
+    return con({ e: { ...vacio(), ...g.e, diasGasto }, movs: g.movs || [] });
+  }
   if (activo) return con({ e: vacio(), movs: [] });
   const m = migrarV5(leer("hendy_v5"), { usd: Number(leer("hendy_tc_usd")), brl: Number(leer("hendy_tc_brl")) });
   return m || { e: vacio(), movs: [] };
@@ -92,6 +97,7 @@ export function validarRespaldo(txt) {
       metas: lista(e.metas).map((m) => ({ id: str(m.id) || nuevoId(), nombre: str(m.nombre), objetivo: num(m.objetivo) || 1, base: num(m.base), fecha: F.test(m.fecha) ? m.fecha : "", aportes: lista(m.aportes).map((a) => ({ f: str(a.f), m: num(a.m) })) })),
       deudas: lista(e.deudas).map((x) => ({ id: str(x.id) || nuevoId(), nombre: str(x.nombre), saldo: num(x.saldo), tasa: num(x.tasa), min: num(x.min), ultPago: str(x.ultPago) })),
       lecciones: lista(e.lecciones).map(num).filter((n) => n >= 1 && n <= 21), dias: lista(e.dias).filter((f) => F.test(f)),
+      diasGasto: lista(e.diasGasto).filter((f) => F.test(f)), premios: [...new Set(lista(e.premios).filter((f) => F.test(f)))].slice(0, 16),
     },
     movs: d.movs.filter((m) => m && F.test(m.fecha) && num(m.monto) > 0).map((m) => ({ id: str(m.id) || nuevoId(), tipo: m.tipo === "i" ? "i" : "g", monto: num(m.monto), cat: str(m.cat), fecha: m.fecha, nota: str(m.nota), ts: num(m.ts) || 1, ...(typeof m.aparte === "boolean" ? { aparte: m.aparte } : {}), ...(m.deuda ? { deuda: { id: str(m.deuda.id), capital: num(m.deuda.capital) } } : {}), ...(m.del ? { del: true } : {}) })),
   };

@@ -3,10 +3,11 @@ import { Bot, Flame, GraduationCap, House, ReceiptText, Target, UserRound } from
 import { Ctx, EN_ARTIFACT } from "./ctx.js";
 import { Marca } from "./componentes.jsx";
 import { cargar, conectarNube, ejemplo, guardar, nuevoId, perfilActivo, quitarPerfil, unir, vacio } from "./lib/estado.js";
-import { avanceMeta, esAparte, pagarCuota, planDeudas, puntaje, racha, resumenMes } from "./lib/calculos.js";
+import { abiertas, anotarDia, avanceMeta, esAparte, leccionAbierta, pagarCuota, planDeudas, puntaje, racha, resumenMes } from "./lib/calculos.js";
 import { iso, mesDe } from "./lib/fecha.js";
 import { MONEDAS, plata } from "./lib/dinero.js";
 import { cat } from "./data/categorias.js";
+import { LECCIONES } from "./data/lecciones.js";
 import { instrucciones } from "./lib/coach.js";
 import Inicio from "./pantallas/Inicio.jsx";
 import Gastos, { HojaMov } from "./pantallas/Gastos.jsx";
@@ -65,13 +66,16 @@ export default function App({ previo }) {
   const set = useCallback((x) => setD((d) => ({ ...d, e: { ...d.e, ...(typeof x === "function" ? x(d.e) : x), ts: Date.now() } })), [setD]);
   const ir = useCallback((a, b = "") => { const [x, y] = a.split("-"); const s = String(b || y || ""); history.pushState(null, "", "#" + x + (s ? "-" + s : "")); setRuta([x, s]); scrollTo(0, 0); }, []);
   const setSub = (s) => ir(tab, s);
-  const avisar = (txt, deshacer) => { clearTimeout(reloj.current); setToast({ txt, deshacer }); reloj.current = setTimeout(() => setToast(null), deshacer ? 7000 : 3500); };
+  const avisar = (txt, deshacer, accion) => { clearTimeout(reloj.current); setToast({ txt, deshacer, accion }); reloj.current = setTimeout(() => setToast(null), deshacer || accion ? 7000 : 3500); };
 
-  const posibles = MISIONES.filter((m) => (m[0] !== "leccion" || e.lecciones.length < 21) && (m[0] !== "ahorro" || e.metas.length > 0));
+  // En hendy.lat el ejemplo no regala Pro, y sus preguntas al Coach salen del cupo de la persona.
+  const pro = (demo && !EN_ARTIFACT ? real.e.proHasta : e.proHasta) > Date.now();
+  const hayLeccion = LECCIONES.some((l) => !e.lecciones.includes(l.id) && leccionAbierta(e, l.id, pro));
+  const posibles = MISIONES.filter((m) => (m[0] !== "leccion" || hayLeccion) && (m[0] !== "ahorro" || e.metas.length > 0));
   const M = posibles[Math.floor(Date.UTC(...hoy.split("-").map((n, i) => (i === 1 ? n - 1 : +n))) / 864e5) % posibles.length];
   const mision = { txt: t(M[2], M[3]), xp: M[1], hecha: e.mision === hoy, abrir: () => (M[4] === "mov" ? setMov({}) : ir(M[4])) };
   // Marca el día como activo, suma XP y cumple la misión si corresponde. Una sola vez por día y misión.
-  const actividad = (que, xp = 5) => set((s) => { const ok = M[0] === que && s.mision !== hoy; return { dias: s.dias.includes(hoy) ? s.dias : [...s.dias, hoy].slice(-400), xp: s.xp + xp + (ok ? M[1] : 0), mision: ok ? hoy : s.mision }; });
+  const actividad = (que, xp = 5) => set((s) => { const ok = M[0] === que && s.mision !== hoy; return { dias: s.dias.includes(hoy) ? s.dias : [...s.dias, hoy].slice(-400), xp: s.xp + xp + (ok ? M[1] : 0), mision: ok ? hoy : s.mision, ...(que === "gasto" ? (({ diasGasto, premios }) => ({ diasGasto, premios }))(anotarDia(s, hoy)) : {}) }; });
 
   const ponMov = (m) => setD((d) => ({ ...d, movs: d.movs.some((x) => x.id === m.id) ? d.movs.map((x) => (x.id === m.id ? m : x)) : [...d.movs, m] }));
   // Un pago de cuota y el saldo de su deuda se mueven siempre juntos.
@@ -83,7 +87,7 @@ export default function App({ previo }) {
     if (m) { ponMov(m); actividad("gasto"); }
     avisar(x.deuda.saldo > 0 ? t("Cuota pagada. Debés ", "Parcela paga. Você deve ") + plata(x.deuda.saldo, e.moneda) : t("¡Deuda saldada! Una menos.", "Dívida quitada! Uma a menos."), () => { set((s) => ({ deudas: s.deudas.map((d) => (d.id === deuda.id ? deuda : d)) })); if (m) ponMov({ ...m, del: true, ts: Date.now() }); });
   };
-  const guardarMov = (f) => { const nuevo = !f.id; ponMov({ id: f.id || nuevoId(), tipo: f.tipo, monto: f.monto, cat: f.cat, fecha: f.fecha, nota: f.nota.trim(), ts: Date.now(), ...(f.tipo === "i" ? { aparte: esAparte(f) } : {}), ...(f.deuda && f.tipo === "g" ? { deuda: { ...f.deuda, capital: f.deuda.capital + f.monto - movs.find((x) => x.id === f.id).monto } } : {}) }); if (f.deuda) { const v0 = movs.find((x) => x.id === f.id); moverSaldo(f.deuda.id, f.tipo === "g" ? v0.monto - f.monto : f.deuda.capital); } if (nuevo) actividad(f.tipo === "g" ? "gasto" : "ingreso"); avisar((f.tipo === "g" ? t("Gasto de ", "Gasto de ") : t("Ingreso de ", "Renda de ")) + plata(f.monto, e.moneda) + (nuevo ? (f.tipo === "i" && esAparte(f) ? t(" sumado a tu mes", " somada ao seu mês") : t(" anotado", " anotado")) : t(" actualizado", " atualizado"))); };
+  const guardarMov = (f) => { const nuevo = !f.id; ponMov({ id: f.id || nuevoId(), tipo: f.tipo, monto: f.monto, cat: f.cat, fecha: f.fecha, nota: f.nota.trim(), ts: Date.now(), ...(f.tipo === "i" ? { aparte: esAparte(f) } : {}), ...(f.deuda && f.tipo === "g" ? { deuda: { ...f.deuda, capital: f.deuda.capital + f.monto - movs.find((x) => x.id === f.id).monto } } : {}) }); if (f.deuda) { const v0 = movs.find((x) => x.id === f.id); moverSaldo(f.deuda.id, f.tipo === "g" ? v0.monto - f.monto : f.deuda.capital); } const gana = nuevo && f.tipo === "g" && !pro && abiertas(e) < 21 && anotarDia(e, hoy).gana; if (nuevo) actividad(f.tipo === "g" ? "gasto" : "ingreso"); if (gana) return avisar(t("Anotado. ¡Ganaste la lección de la semana!", "Anotado. Você ganhou a lição da semana!"), null, [t("Verla", "Ver"), () => ir("academia", LECCIONES[abiertas(e)].id)]); avisar((f.tipo === "g" ? t("Gasto de ", "Gasto de ") : t("Ingreso de ", "Renda de ")) + plata(f.monto, e.moneda) + (nuevo ? (f.tipo === "i" && esAparte(f) ? t(" sumado a tu mes", " somada ao seu mês") : t(" anotado", " anotado")) : t(" actualizado", " atualizado"))); };
   const borrarMov = (id) => { const m = movs.find((x) => x.id === id); ponMov({ ...m, del: true, ts: Date.now() }); if (m.deuda) moverSaldo(m.deuda.id, m.deuda.capital); avisar(m.deuda ? t("Pago borrado. El saldo de la deuda volvió a subir.", "Pagamento apagado. O saldo da dívida voltou a subir.") : t("Movimiento borrado", "Movimento apagado"), () => { ponMov({ ...m, ts: Date.now() }); if (m.deuda) moverSaldo(m.deuda.id, -m.deuda.capital); setToast(null); }); };
   const cambiarMoneda = (moneda, k) => setD((d) => { const dec = moneda === "PYG" ? 1 : 100, c = (n) => Math.round(n * k * dec) / dec, ts = Date.now(), s = d.e;
     return { e: { ...s, ts, moneda, ingreso: c(s.ingreso), extraDeuda: c(s.extraDeuda), limites: Object.fromEntries(Object.entries(s.limites).map(([a, b]) => [a, c(b)])), metas: s.metas.map((m) => ({ ...m, objetivo: c(m.objetivo), base: c(m.base), aportes: m.aportes.map((a) => ({ ...a, m: c(a.m) })) })), deudas: s.deudas.map((x) => ({ ...x, saldo: c(x.saldo), min: c(x.min) })) }, movs: d.movs.map((m) => (m.del ? m : { ...m, monto: c(m.monto), ts, ...(m.deuda ? { deuda: { ...m.deuda, capital: c(m.deuda.capital) } } : {}) })) }; });
@@ -101,8 +105,7 @@ export default function App({ previo }) {
   };
 
   const v = { e, movs, t, set, hoy, ir, sub, setSub, avisar, mision, actividad, guardarMov, borrarMov, pagarDeuda, cambiarMoneda, completar, preguntar, borrador, setBorrador, demo,
-    // En hendy.lat el ejemplo no regala Pro, y sus preguntas al Coach salen del cupo de la persona.
-    pro: (demo && !EN_ARTIFACT ? real.e.proHasta : e.proHasta) > Date.now(), coachUso: real.e.coach,
+    pro, coachUso: real.e.coach,
     sumarPregunta: () => setReal((d) => ({ ...d, e: { ...d.e, ts: Date.now(), coach: { mes: hoy.slice(0, 7), n: (d.e.coach.mes === hoy.slice(0, 7) ? d.e.coach.n : 0) + 1 } } })), abrirMov: (m) => setMov(m?.nativeEvent ? {} : m || {}), rehacer: () => setPreg(true),
     verDemo: () => { setEj(ejemplo(e.lang)); ir("inicio"); }, salirDemo: () => { setEj(null); ir("inicio"); },
     reemplazar: (d) => setReal((x) => ({ e: { ...d.e, proHasta: x.e.proHasta }, movs: unir({ e: vacio(), movs: d.movs.map((m) => ({ ...m, ts: Date.now() })) }, x).movs })),
@@ -123,6 +126,6 @@ export default function App({ previo }) {
       <main tabIndex={-1}><P key={tab} /></main>
     </div>}
     {mov && listo && <HojaMov mov={mov} onCerrar={() => setMov(null)} />}
-    <div className="toast" role="status">{toast && <div><span>{toast.txt}</span>{toast.deshacer && <button onClick={() => { toast.deshacer(); setToast(null); }}>{t("Deshacer", "Desfazer")}</button>}</div>}</div>
+    <div className="toast" role="status">{toast && <div><span>{toast.txt}</span>{toast.deshacer && <button onClick={() => { toast.deshacer(); setToast(null); }}>{t("Deshacer", "Desfazer")}</button>}{toast.accion && <button onClick={() => { toast.accion[1](); setToast(null); }}>{toast.accion[0]}</button>}</div>}</div>
   </Red></Ctx.Provider>;
 }

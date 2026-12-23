@@ -1,6 +1,6 @@
 // Toda la matemática de Hendy. Funciones puras, con pruebas en tests/calculos.test.js
 import { CATEGORIAS, cat } from "../data/categorias.js";
-import { iso, mesDe, diasDelMes, sumarDias, sumarMeses } from "./fecha.js";
+import { iso, mesDe, diasDelMes, lunesDe, sumarDias, sumarMeses } from "./fecha.js";
 
 const suma = (l, f = (x) => x.monto) => l.reduce((s, x) => s + (f(x) || 0), 0);
 const entre = (n, a, b) => Math.min(b, Math.max(a, n));
@@ -58,6 +58,26 @@ export function acumulado(r) {
   r.gastos.forEach((g) => { const d = Number(g.fecha.slice(8, 10)) - 1; if (d < v.length) v[d] += g.monto; });
   let s = 0;
   return v.map((x) => (s += x));
+}
+
+// Lección semanal: se gana anotando gastos en 3 días distintos de la misma semana (lunes a domingo).
+export const DIAS_PREMIO = 3;
+export const GRATIS = 5;
+export function anotarDia(e, hoy) {
+  const diasGasto = e.diasGasto.includes(hoy) ? e.diasGasto : [...e.diasGasto, hoy].slice(-60);
+  const l = lunesDe(hoy), n = diasGasto.filter((d) => lunesDe(d) === l).length;
+  const gana = n >= DIAS_PREMIO && !e.premios.includes(l);
+  return { diasGasto, premios: gana ? [...e.premios, l] : e.premios, gana };
+}
+export function semana(e, hoy) { const l = lunesDe(hoy); return { n: e.diasGasto.filter((d) => lunesDe(d) === l).length, ganada: e.premios.includes(l) }; }
+export const abiertas = (e) => Math.min(21, GRATIS + e.premios.length);
+export const leccionAbierta = (e, id, pro) => pro || id <= abiertas(e) || e.lecciones.includes(id);
+
+// Cierre de un mes ya terminado.
+export function cierre(e, movs, mes, hoy = iso()) {
+  const r = resumenMes(e, movs, hoy, mes), a = resumenMes(e, movs, hoy, sumarMeses(mes, -1));
+  const top = Object.entries(r.porCat).map(([id, x]) => ({ id, x, antes: a.porCat[id] || 0, limite: (e.limites || {})[id] || 0 })).sort((p, q) => q.x - p.x);
+  return { ...r, top, sobro: r.ingreso - r.gastado, antes: a.gastado, anotados: new Set(r.gastos.map((g) => g.fecha)).size, vale: r.gastos.length >= 5 };
 }
 
 export const limitesSugeridos = (presupuesto, redondeo = 1) =>

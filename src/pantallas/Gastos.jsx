@@ -3,7 +3,8 @@ import { ChevronLeft, ChevronRight, Plus, Search } from "lucide-react";
 import { useHendy } from "../ctx.js";
 import { Barra, Hoja, IconoCat, Numero, Segmentos, Texto, Vacio } from "../componentes.jsx";
 import { CATEGORIAS, INGRESOS, cat } from "../data/categorias.js";
-import { esAparte, limitesSugeridos, resumenMes, vivos } from "../lib/calculos.js";
+import Cierre from "./Cierre.jsx";
+import { cierre, esAparte, limitesSugeridos, resumenMes, vivos } from "../lib/calculos.js";
 import { MONEDAS, plata } from "../lib/dinero.js";
 import { diaRelativo, mesDe, nombreMes, sumarMeses } from "../lib/fecha.js";
 
@@ -50,7 +51,7 @@ function HojaLimites({ onCerrar }) {
 
 export default function Gastos() {
   const { e, movs, t, hoy, abrirMov } = useHendy();
-  const [mes, setMes] = useState(mesDe(hoy)), [q, setQ] = useState(""), [filtro, setFiltro] = useState(""), [lim, setLim] = useState(false);
+  const [mes, setMes] = useState(mesDe(hoy)), [q, setQ] = useState(""), [filtro, setFiltro] = useState(""), [lim, setLim] = useState(false), [cie, setCie] = useState(false);
   const $ = (n) => plata(n, e.moneda);
   const r = resumenMes(e, movs, hoy, mes), antes = resumenMes(e, movs, hoy, sumarMeses(mes, -1));
   const cats = CATEGORIAS.map((c) => ({ ...c, x: r.porCat[c.id] || 0, l: e.limites[c.id] || 0 })).filter((c) => c.x || c.l).sort((a, b) => b.x - a.x);
@@ -65,6 +66,7 @@ export default function Gastos() {
       <header className="cab"><h1>{t("Gastos", "Gastos")}</h1><button className="btn chico" onClick={() => abrirMov()}><Plus size={18} />{t("Anotar", "Anotar")}</button></header>
       <div className="mesnav"><button className="redondo" onClick={() => setMes(sumarMeses(mes, -1))} aria-label={t("Mes anterior", "Mês anterior")}><ChevronLeft size={20} /></button><b>{nombreMes(mes, e.lang)} {mes.slice(0, 4)}</b><button className="redondo" disabled={mes >= mesDe(hoy)} onClick={() => setMes(sumarMeses(mes, 1))} aria-label={t("Mes siguiente", "Próximo mês")}><ChevronRight size={20} /></button></div>
       <div className="tres"><div><span>{t("Salió", "Saiu")}</span><strong>{$(r.gastado)}</strong></div><div><span>{t("Entró", "Entrou")}</span><strong>{$(r.entro)}</strong></div><div><span>{t("Mes anterior", "Mês anterior")}</span><strong>{$(antes.gastado)}</strong></div></div>
+      {mes < mesDe(hoy) && cierre(e, movs, mes, hoy).vale && <button className="btn sec" onClick={() => setCie(true)}>{t("Ver el cierre de ", "Ver o fechamento de ")}{nombreMes(mes, e.lang)}</button>}
       {r.ingreso > 0 && <div className="cuenta"><div><span>{t("Ingreso del mes", "Renda do mês")}</span><b>{$(r.fijoMes)}</b></div>{r.aparte > 0 && <div><span>{t("Entró aparte", "Entrou à parte")}</span><b>+{$(r.aparte)}</b></div>}<div><span>{t("Para tu ahorro", "Para poupar")} ({e.ahorroPct}%)</span><b>−{$(r.apartar)}</b></div><div><span>{t("Gastaste", "Você gastou")}</span><b>−{$(r.gastado)}</b></div><div className="total"><span>{r.queda >= 0 ? t("Te queda", "Resta") : t("Te pasaste", "Você passou")}</span><b>{$(Math.abs(r.queda))}</b></div></div>}
       {!r.gastos.length && !r.entro ? <Vacio titulo={t("Este mes está en blanco", "Este mês está em branco")} texto={t("Anotá el primero. Con 5 gastos Hendy ya puede proyectar tu mes.", "Anote o primeiro. Com 5 gastos a Hendy já consegue projetar seu mês.")}><button className="btn" onClick={() => abrirMov()}>{t("Anotar un gasto", "Anotar um gasto")}</button></Vacio> : <div className="dos">
         <section>
@@ -81,6 +83,7 @@ export default function Gastos() {
           {dias.map((d) => <div key={d}><h3 className="dia"><span>{diaRelativo(d, e.lang, hoy)}</span><span>{$(lista.filter((m) => m.fecha === d && m.tipo === "g").reduce((s, m) => s + m.monto, 0))}</span></h3>{lista.filter((m) => m.fecha === d).map((m) => <button key={m.id} className="fila" onClick={() => abrirMov(m)}><IconoCat id={m.cat} /><span><b>{m.nota || cat(m.cat)[e.lang]}</b>{m.nota && <small>{cat(m.cat)[e.lang]}</small>}</span><strong className={m.tipo === "i" ? "entra" : ""}>{m.tipo === "i" ? "+" : ""}{$(m.monto)}</strong></button>)}</div>)}
         </section>
       </div>}
+      {cie && <Cierre mes={mes} onCerrar={() => setCie(false)} />}
       {lim && <HojaLimites onCerrar={() => setLim(false)} />}
     </div>
   );

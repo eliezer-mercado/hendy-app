@@ -92,3 +92,14 @@ test("pagar cuota: sin interés, con interés una vez por mes, y último pago", 
   const b = c.pagarCuota(a.deuda, 100, "2026-12", 2); assert.equal(b.interes, 0); assert.equal(b.deuda.saldo, 1012);
   const f = c.pagarCuota({ id: 1, saldo: 50, tasa: 0, min: 100 }, 100, "2026-12"); assert.equal(f.pago, 50); assert.equal(f.deuda.saldo, 0); assert.equal(c.planDeudas([f.deuda]), null);
 });
+test("lección semanal: 3 días distintos de la misma semana, una sola vez", () => {
+  let e = vacio(); const dia = (d) => { const x = c.anotarDia(e, d); e = { ...e, diasGasto: x.diasGasto, premios: x.premios }; return x.gana; };
+  assert.equal(dia("2026-12-21"), false); assert.equal(dia("2026-12-21"), false); assert.equal(dia("2026-12-23"), false); assert.equal(c.abiertas(e), 5);
+  assert.equal(dia("2026-12-27"), true); assert.equal(dia("2026-12-26"), false); assert.equal(c.abiertas(e), 6);
+  assert.equal(dia("2026-12-28"), false); assert.equal(c.semana(e, "2026-12-28").n, 1);
+  assert.equal(c.leccionAbierta(e, 6, false), true); assert.equal(c.leccionAbierta(e, 7, false), false); assert.equal(c.leccionAbierta(e, 21, true), true);
+});
+test("cierre de mes: totales, categorías y comparación", () => {
+  const e = { ...vacio(), ingreso: 1000 }, x = c.cierre(e, [g("2026-10-02", 100), g("2026-11-01", 300), g("2026-11-02", 100, "salidas"), g("2026-11-02", 50), g("2026-11-05", 1), g("2026-11-06", 1)], "2026-11", "2026-12-23");
+  assert.equal(x.gastado, 452); assert.equal(x.sobro, 548); assert.equal(x.top[0].id, "comida"); assert.equal(x.top[0].antes, 100); assert.equal(x.anotados, 4); assert.ok(x.vale); assert.equal(x.proyeccion, 452);
+});
