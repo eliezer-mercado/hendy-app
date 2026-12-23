@@ -4,10 +4,10 @@ import { useHendy, PRO } from "../ctx.js";
 import { mesDe } from "../lib/fecha.js";
 
 export default function Coach() {
-  const { e, t, hoy, pro, set, preguntar, actividad, ir, borrador, setBorrador } = useHendy();
+  const { e, t, hoy, pro, set, preguntar, actividad, ir, borrador, setBorrador, coachUso, sumarPregunta } = useHendy();
   const [c, setC] = useState(false), [err, setErr] = useState("");
   const fin = useRef(null);
-  const tope = pro ? PRO.coach : PRO.coachGratis, usadas = e.coach.mes === mesDe(hoy) ? e.coach.n : 0, quedan = Math.max(0, tope - usadas);
+  const tope = pro ? PRO.coach : PRO.coachGratis, usadas = coachUso.mes === mesDe(hoy) ? coachUso.n : 0, quedan = Math.max(0, tope - usadas);
   useEffect(() => { if (e.chat.length || c) fin.current?.scrollIntoView({ block: "end" }); }, [e.chat.length, c]);
   const enviar = async (q) => {
     q = q.trim(); if (!q || c || !quedan) return;
@@ -17,7 +17,8 @@ export default function Coach() {
     try {
       const r = await preguntar(charla);
       // Solo se descuenta una pregunta cuando hubo respuesta.
-      set((s) => ({ chat: [...charla, { role: "assistant", content: r }], coach: { mes: mesDe(hoy), n: (s.coach.mes === mesDe(hoy) ? s.coach.n : 0) + 1 } }));
+      set({ chat: [...charla, { role: "assistant", content: r }] });
+      sumarPregunta();
       actividad("coach");
     } catch { setErr(t("No pude responder. Tu pregunta no se descontó.", "Não consegui responder. Sua pergunta não foi descontada.")); setBorrador(q); }
     setC(false);

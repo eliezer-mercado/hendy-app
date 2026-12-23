@@ -92,7 +92,9 @@ export default function App({ previo }) {
   };
 
   const v = { e, movs, t, set, hoy, ir, sub, setSub, avisar, mision, actividad, guardarMov, borrarMov, cambiarMoneda, completar, preguntar, borrador, setBorrador, demo,
-    pro: e.proHasta > Date.now(), abrirMov: (m) => setMov(m || {}), rehacer: () => setPreg(true),
+    // En hendy.lat el ejemplo no regala Pro, y sus preguntas al Coach salen del cupo de la persona.
+    pro: (demo && !EN_ARTIFACT ? real.e.proHasta : e.proHasta) > Date.now(), coachUso: real.e.coach,
+    sumarPregunta: () => setReal((d) => ({ ...d, e: { ...d.e, ts: Date.now(), coach: { mes: hoy.slice(0, 7), n: (d.e.coach.mes === hoy.slice(0, 7) ? d.e.coach.n : 0) + 1 } } })), abrirMov: (m) => setMov(m || {}), rehacer: () => setPreg(true),
     verDemo: () => { setEj(ejemplo(e.lang)); ir("inicio"); }, salirDemo: () => { setEj(null); ir("inicio"); },
     reemplazar: (d) => setReal((x) => ({ e: { ...d.e, proHasta: x.e.proHasta }, movs: unir({ e: vacio(), movs: d.movs.map((m) => ({ ...m, ts: Date.now() })) }, x).movs })),
     borrarTodo: () => { setReal((d) => ({ e: { ...vacio(), ts: Date.now(), lang: d.e.lang, proHasta: d.e.proHasta }, movs: d.movs.map((m) => ({ id: m.id, del: true, ts: Date.now(), tipo: "g", monto: 0, cat: "otros", fecha: hoy, nota: "" })) })); try { localStorage.removeItem("hendy_v5"); } catch { /* sin acceso */ } ir("inicio"); } };
