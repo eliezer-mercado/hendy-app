@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from "react";
-import { ArrowRight, Check, TriangleAlert, Eye, ThumbsUp } from "lucide-react";
+import { ArrowDownToLine, Calculator, Check, CircleCheckBig, Eye, Flame, GraduationCap, PiggyBank, Plus, ThumbsUp, TriangleAlert } from "lucide-react";
 import { useHendy } from "../ctx.js";
-import { Barra, Llama, Numero, IconoCat } from "../componentes.jsx";
+import { Barra, Numero, IconoCat } from "../componentes.jsx";
+import Tablero, { Anillo } from "./Tablero.jsx";
 import { acumulado, avisos, limitesSugeridos, nivel, puntaje, resumenMes } from "../lib/calculos.js";
 import { MONEDAS, plata } from "../lib/dinero.js";
 import { diaRelativo, nombreMes } from "../lib/fecha.js";
@@ -26,7 +27,7 @@ function Curva({ r }) {
         <line x1={izq} x2={w - der} y1={base} y2={base} stroke="var(--linea)" />
         <line x1={izq} x2={w - der} y1={y(r.presupuesto)} y2={y(r.presupuesto)} stroke="var(--tinta)" strokeWidth="1.5" strokeDasharray="2 5" />
         <text x={izq} y={y(r.presupuesto) - 7}>{t("Tu límite", "Seu limite")} {plata(r.presupuesto, e.moneda)}</text>
-        <path d={linea + `L${x(r.dia)} ${base}L${x(0)} ${base}Z`} fill="var(--rojo)" opacity=".13" />
+        <defs><linearGradient id="gCurva" x2="0" y2="1"><stop stopColor="#ff5533" stopOpacity=".45" /><stop offset="1" stopColor="#ff5533" stopOpacity="0" /></linearGradient></defs><path d={linea + `L${x(r.dia)} ${base}L${x(0)} ${base}Z`} fill="url(#gCurva)" />
         <path d={linea} fill="none" stroke="var(--rojo)" strokeWidth="3" strokeLinejoin="round" />
         {r.dia < r.dias && <path d={`M${x(r.dia)} ${y(fin)}L${x(r.dias)} ${y(r.proyeccion)}`} stroke="var(--rojo)" strokeWidth="2.5" strokeDasharray="3 7" strokeLinecap="round" />}
         <circle cx={x(r.dia)} cy={y(fin)} r="5.5" fill="var(--rojo)" stroke="var(--fondo)" strokeWidth="2" />
@@ -77,48 +78,58 @@ export default function Inicio() {
     : r.hoyQueda >= 0 ? [t("Hoy podés gastar", "Hoje você pode gastar"), r.hoyQueda, FRASE[r.estado]]
     : r.diasQuedan > 1 ? [t("Desde mañana, por día", "A partir de amanhã, por dia"), r.desdeManana, t("Lo de hoy ya lo usaste. Con esto llegás a fin de mes.", "O de hoje você já usou. Com isso você chega ao fim do mês.")]
     : [t("Te queda del mes", "Resta do mês"), r.queda, t("Último día. Lo que no gastes, guardalo.", "Último dia. O que não gastar, guarde.")];
+  const sin = r.estado === "sin", usado = r.presupuesto > 0 ? r.gastado / r.presupuesto : 0;
+  const hora = new Date().getHours(), saludo = hora < 5 || hora >= 20 ? t("Buenas noches", "Boa noite") : hora < 13 ? t("Buen día", "Bom dia") : t("Buenas tardes", "Boa tarde");
+  const deuda = e.deudas.some((d) => d.saldo > 0);
+  const atajos = [[ArrowDownToLine, t("Me entró", "Recebi"), () => abrirMov({ tipo: "i", cat: "sueldo" })], [CircleCheckBig, deuda ? t("Pagar cuota", "Pagar parcela") : t("Deudas", "Dívidas"), () => ir("plan-deudas")], [PiggyBank, t("Ahorrar", "Poupar"), () => ir("plan-metas")], [Calculator, t("Simular", "Simular"), () => ir("plan-simular")]];
   return (
     <>
       <section className={"heroe " + r.estado}>
         <div className="ancho">
+          <Tablero usado={sin ? 0 : usado} dia={sin ? null : r.dia / r.dias} fuego={sin ? 0.55 : r.queda < 0 ? 1 : Math.max(0.16, Math.min(1, (r.ritmo - 0.6) / 0.5))} monedas={sin ? 0.6 : Math.max(0, 1 - usado)}
+            etiqueta={sin ? "" : t(`Usaste ${Math.round(usado * 100)}% de lo que podés gastar este mes y va ${Math.round((r.dia / r.dias) * 100)}% del mes.`, `Você usou ${Math.round(usado * 100)}% do que pode gastar neste mês e já passou ${Math.round((r.dia / r.dias) * 100)}% do mês.`)} />
           <div className="heroe-txt">
-            {r.estado === "sin" ? <><h1>{t("Descubrí cuánto podés gastar hoy", "Descubra quanto você pode gastar hoje")}</h1><PedirIngreso /></> : <>
+            <p className="saludo">{saludo}{e.nombre ? ", " + e.nombre.split(" ")[0] : ""}</p>
+            {sin ? <><h1>{t("Descubrí cuánto podés gastar hoy", "Descubra quanto você pode gastar hoje")}</h1><PedirIngreso /></> : <>
               <p className="sube">{H[0]}</p>
               <h1 className="cifra">{$(H[1])}</h1>
               <p className="frase">{H[2]}</p>
-              <dl>
-                <div><dt>{t("Te queda en", "Resta em")} {nombreMes(hoy, e.lang)}</dt><dd>{$(r.queda)}</dd></div>
-                {r.aparte > 0 && <div><dt>{t("Entró aparte", "Entrou à parte")}</dt><dd>+{$(r.aparte)}</dd></div>}
-                <div><dt>{t("Para tu ahorro", "Para poupar")}</dt><dd>{$(r.apartar)}</dd></div>
-                <div><dt>{t("Días que faltan", "Dias que faltam")}</dt><dd>{r.diasQuedan}</dd></div>
-              </dl>
-              <button className="btn claro" onClick={() => abrirMov()}>{t("Anotar gasto", "Anotar gasto")}</button>
+              <button className="btn" onClick={() => abrirMov()}><Plus size={20} />{t("Anotar gasto", "Anotar gasto")}</button>
             </>}
           </div>
-          <Llama fuego={r.estado === "sin" ? 0.6 : r.queda < 0 ? 1 : Math.max(0.12, Math.min(1, (r.ritmo - 0.72) / 0.38))} monedas={r.presupuesto ? Math.max(0, r.queda / r.presupuesto) : 0.6} />
         </div>
       </section>
 
-      <div className="ancho cuerpo">
-        {ins.length > 0 && <section><h2>{t("Lo que Hendy ve en tus números", "O que a Hendy vê nos seus números")}</h2><ul className="avisos">{ins.map((a) => <li key={a.txt} className={a.tono}>{a.tono === "mal" ? <TriangleAlert size={20} /> : a.tono === "ojo" ? <Eye size={20} /> : <ThumbsUp size={20} />}<span>{a.txt}</span></li>)}</ul></section>}
+      <div className="ancho cuerpo panelgrid">
+        {!sin && <section className="panel mes">
+          <p><b>{Math.round(usado * 100)}%</b> {t("de tu mes usado, y va el", "do seu mês usado, e já passou")} <b>{Math.round((r.dia / r.dias) * 100)}%</b> {t("de", "de")} {nombreMes(hoy, e.lang)}</p>
+          <dl>
+            <div><dt>{t("Te queda", "Resta")}</dt><dd>{$(r.queda)}</dd></div>
+            <div><dt>{t("Tu ahorro", "Poupança")}</dt><dd>{$(r.apartar)}</dd></div>
+            <div><dt>{t("Días", "Dias")}</dt><dd>{r.diasQuedan}</dd></div>
+            {r.aparte > 0 && <div><dt>{t("Entró aparte", "Entrou à parte")}</dt><dd>+{$(r.aparte)}</dd></div>}
+          </dl>
+        </section>}
+        <div className="atajos">{atajos.map(([I, l, f]) => <button key={l} onClick={f}><span><I size={24} strokeWidth={1.8} /></span>{l}</button>)}</div>
 
-        {r.presupuesto > 0 && r.gastos.length > 0 && <section><h2>{r.proyeccion > r.presupuesto ? t("A este ritmo, el mes no cierra", "Nesse ritmo, o mês não fecha") : t("A este ritmo, el mes cierra", "Nesse ritmo, o mês fecha")}</h2><Curva r={r} /></section>}
+        {ins.length > 0 && <section className="todo"><h2>{t("Lo que Hendy ve en tus números", "O que a Hendy vê nos seus números")}</h2><ul className="avisos">{ins.map((a) => <li key={a.txt} className={a.tono}>{a.tono === "mal" ? <TriangleAlert size={20} /> : a.tono === "ojo" ? <Eye size={20} /> : <ThumbsUp size={20} />}<span>{a.txt}</span></li>)}</ul></section>}
 
-        <div className="dos">
-          <section>
-            <h2>{t("Hoy", "Hoje")}</h2>
-            <button className={"fila accion" + (mision.hecha ? " hecha" : "")} onClick={mision.hecha ? undefined : mision.abrir}><span className="icat">{mision.hecha ? <Check size={20} /> : <ArrowRight size={20} />}</span><span><b>{mision.txt}</b><small>{mision.hecha ? t("Misión cumplida", "Missão cumprida") : t(`Misión del día, +${mision.xp} XP`, `Missão do dia, +${mision.xp} XP`)}</small></span></button>
-            {sig && <button className="fila accion" onClick={() => ir("academia", sig.id)}><span className="icat"><ArrowRight size={20} /></span><span><b>{sig[e.lang].titulo}</b><small>{t("Tu próxima lección, 2 minutos", "Sua próxima lição, 2 minutos")}</small></span></button>}
-            {ultimos.length > 0 && <><h3 className="mt">{t("Últimos movimientos", "Últimos movimentos")}</h3>{ultimos.map((m) => <button key={m.id} className="fila" onClick={() => abrirMov(m)}><IconoCat id={m.cat} /><span><b>{m.nota || cat(m.cat)[e.lang]}</b><small>{diaRelativo(m.fecha, e.lang, hoy)}</small></span><strong className={m.tipo === "i" ? "entra" : ""}>{m.tipo === "i" ? "+" : ""}{$(m.monto)}</strong></button>)}</>}
-          </section>
-          <section>
-            <h2>{t("Tu puntaje Hendy", "Sua pontuação Hendy")}</h2>
-            <div className="puntaje"><strong>{p.total}</strong><span>{t("de 100", "de 100")}<b>{nv[e.lang]}</b></span></div>
-            {p.partes.map((x) => <div className="parte" key={x.id}><span>{PARTES[x.id][e.lang === "pt" ? 1 : 0]}</span><Barra pct={x.f * 100} /><span>{x.pts}/{x.max}</span></div>)}
-            <button className="enlace" onClick={() => ir(TIPS[floja.id][1])}>{t("Para subir: ", "Para subir: ")}{TIPS[floja.id][0]}</button>
-            {p.partes.some((x) => !x.real) && <small className="nota">{t("Donde faltan tus datos usamos lo que respondiste en el diagnóstico.", "Onde faltam seus dados usamos o que você respondeu no diagnóstico.")}</small>}
-          </section>
-        </div>
+        {r.presupuesto > 0 && r.gastos.length > 0 && <section className="panel"><h2>{r.proyeccion > r.presupuesto ? t("A este ritmo, el mes no cierra", "Nesse ritmo, o mês não fecha") : t("A este ritmo, el mes cierra", "Nesse ritmo, o mês fecha")}</h2><Curva r={r} /></section>}
+
+        <section className="panel">
+          <h2>{t("Tu Hendy Score", "Seu Hendy Score")}</h2>
+          <div className="score"><Anillo n={p.total}><strong>{p.total}</strong><small>/100</small></Anillo>
+            <div><p className="niv">{nv[e.lang]}</p>{p.partes.map((x) => <div className="parte" key={x.id}><span>{PARTES[x.id][e.lang === "pt" ? 1 : 0]}</span><span>{x.pts}/{x.max}</span><Barra pct={x.f * 100} /></div>)}</div></div>
+          <button className="enlace" onClick={() => ir(TIPS[floja.id][1])}>{t("Para subir: ", "Para subir: ")}{TIPS[floja.id][0]}</button>
+          {p.partes.some((x) => !x.real) && <small className="nota">{t("Donde faltan tus datos usamos lo que respondiste en el diagnóstico.", "Onde faltam seus dados usamos o que você respondeu no diagnóstico.")}</small>}
+        </section>
+
+        <section className="panel todo">
+          <h2>{t("Tu paso de hoy", "Seu passo de hoje")}</h2>
+          <button className={"fila accion" + (mision.hecha ? " hecha" : "")} onClick={mision.hecha ? undefined : mision.abrir}><span className="icat">{mision.hecha ? <Check size={20} /> : <Flame size={20} />}</span><span><b>{mision.txt}</b><small>{mision.hecha ? t("Misión cumplida", "Missão cumprida") : t(`Misión del día, +${mision.xp} XP`, `Missão do dia, +${mision.xp} XP`)}</small></span></button>
+          {sig && <button className="fila accion" onClick={() => ir("academia", sig.id)}><span className="icat"><GraduationCap size={20} /></span><span><b>{sig[e.lang].titulo}</b><small>{t("Tu próxima lección, 2 minutos", "Sua próxima lição, 2 minutos")}</small></span></button>}
+          {ultimos.length > 0 && <><h3 className="mt">{t("Últimos movimientos", "Últimos movimentos")}</h3>{ultimos.map((m) => <button key={m.id} className="fila" onClick={() => abrirMov(m)}><IconoCat id={m.cat} /><span><b>{m.nota || cat(m.cat)[e.lang]}</b><small>{diaRelativo(m.fecha, e.lang, hoy)}</small></span><strong>{m.tipo === "i" ? "+" : ""}{$(m.monto)}</strong></button>)}</>}
+        </section>
       </div>
     </>
   );

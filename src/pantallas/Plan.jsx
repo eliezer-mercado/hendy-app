@@ -1,8 +1,8 @@
 import { useState } from "react";
-import { Plus, Pencil } from "lucide-react";
+import { Plus, Pencil, Check } from "lucide-react";
 import { useHendy, EN_ARTIFACT } from "../ctx.js";
 import { Barra, Hoja, Numero, Segmentos, Texto, Vacio } from "../componentes.jsx";
-import { ahorro, avanceMeta, credito, planDeudas, resumenMes } from "../lib/calculos.js";
+import { ahorro, avanceMeta, credito, pagarCuota, planDeudas, resumenMes } from "../lib/calculos.js";
 import { plata, numero, MONEDAS } from "../lib/dinero.js";
 import { nombreMes, sumarMeses, mesDe, fechaCorta } from "../lib/fecha.js";
 import { nuevoId } from "../lib/estado.js";
@@ -70,15 +70,29 @@ function HojaDeuda({ deuda, onCerrar }) {
     </form></Hoja>;
 }
 
+function HojaPago({ deuda, onCerrar }) {
+  const { e, t, hoy, pagarDeuda } = useHendy();
+  const dec = MONEDAS[e.moneda].dec, tope = pagarCuota(deuda, 0, mesDe(hoy), dec).debe;
+  const [n, setN] = useState(Math.min(deuda.min, tope)), [anotar, setAnotar] = useState(true);
+  const x = pagarCuota(deuda, n, mesDe(hoy), dec);
+  return <Hoja titulo={t("Pagué ", "Paguei ") + deuda.nombre} onCerrar={onCerrar}>
+    <form onSubmit={(ev) => { ev.preventDefault(); if (!n) return; pagarDeuda(deuda, n, anotar); onCerrar(); }}>
+      <Numero grande id="pago-monto" moneda autoFocus valor={n} onCambio={setN} etiqueta={t("¿Cuánto pagaste?", "Quanto você pagou?")} ayuda={n > tope ? t("Es más de lo que debés. Se toma solo lo que falta.", "É mais do que você deve. Conta só o que falta.") : ""} />
+      <div className="cuenta"><div><span>{t("Debías", "Você devia")}</span><b><Plata n={deuda.saldo} /></b></div>{x.interes > 0 && <div><span>{t("Interés del mes", "Juros do mês")}</span><b>+<Plata n={x.interes} /></b></div>}<div><span>{t("Pagaste", "Você pagou")}</span><b>−<Plata n={x.pago} /></b></div><div className="total"><span>{x.deuda.saldo ? t("Ahora debés", "Agora você deve") : t("Saldada", "Quitada")}</span><b><Plata n={x.deuda.saldo} /></b></div></div>
+      <span className="et mt">{t("¿La sumo a tus gastos del mes?", "Somo aos seus gastos do mês?")}</span><Segmentos etiqueta={t("Anotar en gastos", "Anotar nos gastos")} valor={anotar} onCambio={setAnotar} opciones={[[true, t("Sí, anotala", "Sim, anote")], [false, t("Ya la anoté", "Já anotei")]]} />
+      <button className="btn" disabled={!n}>{t("Descontar de la deuda", "Descontar da dívida")}</button>
+    </form></Hoja>;
+}
+
 function Deudas() {
   const { e, set, t, hoy } = useHendy();
-  const [ed, setEd] = useState(null), [orden, setOrden] = useState("avalancha");
+  const [ed, setEd] = useState(null), [pago, setPago] = useState(null), [orden, setOrden] = useState("avalancha");
   const total = e.deudas.reduce((s, d) => s + d.saldo, 0);
   const p = planDeudas(e.deudas, e.extraDeuda, orden), base = planDeudas(e.deudas, 0, orden);
   const cuando = (n) => { const m = sumarMeses(mesDe(hoy), n); return nombreMes(m, e.lang) + " " + m.slice(0, 4); };
   const ord = p && !p.nunca ? p.salida : [];
   return <>
-    {!e.deudas.length ? <Vacio titulo={t("Cargá lo que debés", "Cadastre o que você deve")} texto={t("Tarjeta, cuotas, fiado, lo que sea. Hendy te dice en qué orden pagar y cuándo terminás.", "Cartão, parcelas, fiado, o que for. A Hendy diz em que ordem pagar e quando você termina.")} /> : <>
+    {!e.deudas.length ? <Vacio titulo={t("Cargá lo que debés", "Cadastre o que você deve")} texto={t("Tarjeta, cuotas, fiado, lo que sea. Hendy te dice en qué orden pagar y cuándo terminás.", "Cartão, parcelas, fiado, o que for. A Hendy diz em que ordem pagar e quando você termina.")} /> : !p ? <><section className="salida"><div><p>{t("Sin deudas pendientes", "Sem dívidas pendentes")}</p><strong>{t("Dejaste de estar hendy", "Você saiu do aperto")}</strong><p>{t("Lo que pagabas de cuotas ahora puede ir a tus metas.", "O que você pagava de parcelas agora pode ir para suas metas.")}</p></div></section>{e.deudas.map((d) => <button key={d.id} className="fila" onClick={() => setEd(d)}><span className="icat"><Check size={20} /></span><span><b>{d.nombre}</b><small>{t("Saldada", "Quitada")}</small></span></button>)}</> : <>
       <section className="salida">
         <div><p>{p.nunca ? t("Con estas cuotas", "Com essas parcelas") : t("Quedás libre en", "Você fica livre em")}</p><strong>{p.nunca ? t("no terminás nunca", "você nunca termina") : cuando(p.meses)}</strong><p>{p.nunca ? t("La cuota no alcanza a cubrir los intereses. Subí el pago extra o negociá la tasa.", "A parcela não cobre os juros. Aumente o pagamento extra ou negocie a taxa.") : <>{t("Debés ", "Você deve ")}<Plata n={total} />{t(" y vas a pagar ", " e vai pagar ")}<Plata n={p.intereses} />{t(" de intereses.", " de juros.")}</>}</p>
           {e.extraDeuda > 0 && !p.nunca && !base.nunca && base.meses > p.meses && <p className="gana">{t("Tu pago extra te ahorra ", "Seu pagamento extra economiza ")}<b>{base.meses - p.meses} {t("meses", "meses")}</b>{t(" y ", " e ")}<b><Plata n={base.intereses - p.intereses} /></b>.</p>}</div>
@@ -86,10 +100,10 @@ function Deudas() {
       </section>
       <Segmentos etiqueta={t("Orden de pago", "Ordem de pagamento")} valor={orden} onCambio={setOrden} opciones={[["avalancha", t("Primero la más cara", "Primeiro a mais cara")], ["bola", t("Primero la más chica", "Primeiro a menor")]]} />
       <p className="nota">{orden === "avalancha" ? t("Atacás la tasa más alta. Es la forma de pagar menos intereses.", "Ataca a taxa mais alta. É a forma de pagar menos juros.") : t("Cerrás rápido la más chica y ganás impulso, aunque puede costar algo más.", "Fecha rápido a menor e ganha impulso, embora possa custar um pouco mais.")}</p>
-      {[...e.deudas].sort((a, b) => ord.findIndex((x) => x.id === a.id) - ord.findIndex((x) => x.id === b.id)).map((d) => { const s = ord.find((x) => x.id === d.id); return <button key={d.id} className="fila" onClick={() => setEd(d)}><span><b>{d.nombre}</b><small>{numero(d.tasa, 2).replace(/(,\d)0$/, "$1")}% {t("anual, cuota", "ao ano, parcela")} <Plata n={d.min} />{s ? t(", termina en ", ", termina em ") + cuando(s.mes) : ""}</small></span><strong><Plata n={d.saldo} /></strong></button>; })}
+      {[...e.deudas].sort((a, b) => ord.findIndex((x) => x.id === a.id) - ord.findIndex((x) => x.id === b.id)).map((d) => { const s = ord.find((x) => x.id === d.id); return <div key={d.id} className="deuda"><button className="fila" onClick={() => setEd(d)}><span><b>{d.nombre}</b><small>{!d.saldo ? t("Saldada", "Quitada") : <>{numero(d.tasa, 2).replace(/(,\d)0$/, "$1")}% {t("anual, cuota", "ao ano, parcela")} <Plata n={d.min} />{s ? t(", termina en ", ", termina em ") + cuando(s.mes) : ""}</>}</small></span><strong><Plata n={d.saldo} /></strong></button>{d.saldo > 0 && <button className="btn sec" onClick={() => setPago(d)}><Check size={18} />{d.ultPago === mesDe(hoy) ? t("Pagada este mes. Sumar otro pago", "Paga neste mês. Somar outro pagamento") : t("Pagué la cuota", "Paguei a parcela")}</button>}</div>; })}
       <small className="nota">{t("Estimación con interés mensual sobre saldo y cuotas fijas, sin comisiones ni mora. Tu contrato manda.", "Estimativa com juros mensais sobre o saldo e parcelas fixas, sem tarifas nem multa. Vale o seu contrato.")}</small></>}
     <button className="btn" onClick={() => setEd({})}><Plus size={18} />{t("Agregar deuda", "Adicionar dívida")}</button>
-    {ed && <HojaDeuda deuda={ed} onCerrar={() => setEd(null)} />}
+    {pago && <HojaPago deuda={pago} onCerrar={() => setPago(null)} />}{ed && <HojaDeuda deuda={ed} onCerrar={() => setEd(null)} />}
   </>;
 }
 

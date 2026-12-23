@@ -57,7 +57,7 @@ export function Segmentos({ opciones, valor, onCambio, etiqueta }) {
 export function Vacio({ titulo, texto, children }) { return <div className="vacio"><h3>{titulo}</h3><p>{texto}</p>{children}</div>; }
 
 // La llama vive sobre tus monedas: crece cuando gastás más rápido que tu presupuesto. Las monedas son lo que te queda.
-export function Llama({ fuego = 0.5, monedas = 0.6, className = "" }) {
+export function LlamaPlana({ fuego = 0.5, monedas = 0.6, className = "" }) {
   const n = Math.max(1, Math.round(monedas * 9));
   const pilas = [[150, n], [92, Math.max(1, Math.round(n * 0.66))], [208, Math.max(1, Math.round(n * 0.45))]];
   const tope = 300 - n * 13;
@@ -75,4 +75,7 @@ export function Llama({ fuego = 0.5, monedas = 0.6, className = "" }) {
   );
 }
 
-export function Marca({ size = 26 }) { return <svg width={size} height={size} viewBox="-100 -256 220 262" aria-hidden="true"><path fill="var(--rojo)" d="M0 0C-62 0-92-42-88-92c3-40 30-58 34-98 22 14 30 34 30 54 22-28 26-72 6-112 66 24 116 88 110 158C88-34 56 0 0 0Z" /><path fill="#FFC861" d="M4-8c-32 0-48-20-44-48 3-24 24-36 30-64 34 20 58 46 54 74C40-22 28-8 4-8Z" /></svg>; }
+export function Marca({ size = 28 }) {
+  const id = useId();
+  return <svg className="marca" width={size} height={size * 1.12} viewBox="-94 -262 206 266" aria-hidden="true"><defs><linearGradient id={id + "a"} x1="0" y1="1" x2=".35" y2="0"><stop stopColor="#ff8a2b" /><stop offset=".55" stopColor="#ff4a22" /><stop offset="1" stopColor="#d3200f" /></linearGradient><linearGradient id={id + "b"} x1="0" y1="1" x2=".2" y2="0"><stop stopColor="#fff0b0" /><stop offset="1" stopColor="#ff9a2e" /></linearGradient></defs><path fill={`url(#${id}a)`} d="M0 0C-62 0-92-42-88-92c3-40 30-58 34-98 22 14 30 34 30 54 22-28 26-72 6-112 66 24 116 88 110 158C88-34 56 0 0 0Z" /><path className="nucleo" fill={`url(#${id}b)`} d="M4-6c-34 0-52-21-48-50 3-24 24-38 32-70 34 22 62 50 58 80C42-20 30-6 4-6Z" /></svg>;
+}

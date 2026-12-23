@@ -86,3 +86,9 @@ test("si hoy se usó el cupo, dice cuánto queda por día desde mañana", () => 
   const r = c.resumenMes({ ...vacio(), ingreso: 3000, ahorroPct: 0 }, [g("2026-11-21", 2100)], "2026-11-21");
   assert.ok(r.hoyQueda < 0); assert.equal(r.desdeManana, 100);
 });
+test("pagar cuota: sin interés, con interés una vez por mes, y último pago", () => {
+  const j = c.pagarCuota({ id: 1, saldo: 2730000, tasa: 0, min: 546000 }, 546000, "2026-12"); assert.equal(j.deuda.saldo, 2184000); assert.equal(j.capital, 546000);
+  const a = c.pagarCuota({ id: 1, saldo: 1200, tasa: 12, min: 100 }, 100, "2026-12", 2); assert.equal(a.interes, 12); assert.equal(a.deuda.saldo, 1112); assert.equal(a.capital, 88);
+  const b = c.pagarCuota(a.deuda, 100, "2026-12", 2); assert.equal(b.interes, 0); assert.equal(b.deuda.saldo, 1012);
+  const f = c.pagarCuota({ id: 1, saldo: 50, tasa: 0, min: 100 }, 100, "2026-12"); assert.equal(f.pago, 50); assert.equal(f.deuda.saldo, 0); assert.equal(c.planDeudas([f.deuda]), null);
+});

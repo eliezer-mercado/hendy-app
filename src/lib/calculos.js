@@ -91,6 +91,14 @@ export function planDeudas(deudas, extra = 0, orden = "avalancha") {
   return { meses: mes, intereses, salida, pago };
 }
 
+// Paga una cuota: suma el interés del mes (una sola vez por mes) y descuenta lo pagado. capital es lo que bajó el saldo.
+export function pagarCuota(d, monto, mes, dec = 0) {
+  const k = 10 ** dec, red = (n) => Math.round(n * k) / k;
+  const interes = d.tasa > 0 && d.ultPago !== mes ? red((d.saldo * d.tasa) / 1200) : 0;
+  const debe = red(d.saldo + interes), pago = Math.min(monto, debe), saldo = red(debe - pago);
+  return { deuda: { ...d, saldo, ultPago: mes }, interes, pago, debe, capital: red(d.saldo - saldo) };
+}
+
 export function credito(P, anual, n) {
   if (!(P > 0 && n > 0)) return null;
   const r = (anual || 0) / 1200;

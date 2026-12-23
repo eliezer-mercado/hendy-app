@@ -1,22 +1,17 @@
 import { useState } from "react";
 import { ArrowLeft } from "lucide-react";
 import { useHendy } from "../ctx.js";
-import { Llama, Marca, Numero, Segmentos, Texto } from "../componentes.jsx";
+import { Numero, Segmentos, Texto } from "../componentes.jsx";
+import Portada from "./Portada.jsx";
 import { MONEDAS } from "../lib/dinero.js";
 import { limitesSugeridos } from "../lib/calculos.js";
 import { PREGUNTAS, diagnostico } from "../data/diagnosticos.js";
 
 export default function Bienvenida({ soloPreguntas, onFin }) {
-  const { e, t, set, verDemo } = useHendy();
+  const { e, t, set } = useHendy();
   const [paso, setPaso] = useState(soloPreguntas ? 2 : 0), [nombre, setNombre] = useState(e.nombre), [ing, setIng] = useState(e.ingreso), [r, setR] = useState({});
   const qs = PREGUNTAS[e.lang], q = qs[paso - 2];
-  if (paso === 0) return <main className="portada"><div className="ancho"><div>
-    <p className="logo"><Marca size={34} />hendy</p>
-    <h1>{t("Dejá de estarlo.", "Saia do aperto.")}</h1>
-    <p>{t("Sabé cuánto podés gastar hoy, en qué se te va la plata y en qué mes terminás de pagar tus deudas.", "Saiba quanto pode gastar hoje, para onde vai seu dinheiro e em que mês termina de pagar suas dívidas.")}</p>
-    <div className="acc"><button className="btn claro" onClick={() => setPaso(1)}>{t("Empezar gratis", "Começar grátis")}</button><button className="btn borde" onClick={verDemo}>{t("Ver con datos de ejemplo", "Ver com dados de exemplo")}</button></div>
-    <Segmentos etiqueta="Idioma" valor={e.lang} onCambio={(lang) => set({ lang, moneda: lang === "pt" ? "BRL" : "PYG" })} opciones={[["es", "Español"], ["pt", "Português"]]} />
-  </div><Llama fuego={0.95} monedas={0.5} /></div></main>;
+  if (paso === 0) return <Portada empezar={() => { setPaso(1); scrollTo(0, 0); }} />;
   const atras = () => (soloPreguntas && paso === 2 ? onFin() : setPaso(paso - 1));
   if (paso === 1) return <main className="ancho lectura"><button className="enlace" onClick={atras}><ArrowLeft size={18} />{t("Volver", "Voltar")}</button><h1>{t("Empecemos por lo básico", "Vamos começar pelo básico")}</h1>
     <form onSubmit={(ev) => { ev.preventDefault(); if (nombre.trim()) setPaso(2); }}><Texto id="bv-nombre" etiqueta={t("¿Cómo te llamás?", "Qual é o seu nome?")} valor={nombre} onCambio={setNombre} maxLength={40} autoComplete="given-name" />

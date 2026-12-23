@@ -1,7 +1,26 @@
 // Estado de la app: se guarda en el dispositivo y, si la plataforma ofrece base de datos, también ahí.
 import { iso } from "./fecha.js";
 
+const leer = (k) => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } };
 const CLAVE = "hendy_v6";
+// Varias personas en un mismo teléfono: cada una con su propia clave. "" es el primer perfil de siempre.
+const txt = (k) => { try { return localStorage.getItem(k) || ""; } catch { return ""; } };
+const activo = txt("hendy_perfil");
+const clave = (id = activo) => (id ? CLAVE + "_" + id : CLAVE);
+export const perfilActivo = activo;
+export function perfiles() {
+  let ids = []; try { ids = JSON.parse(txt("hendy_perfiles")) || []; } catch { /* vacío */ }
+  return ["", ...ids].map((id) => ({ id, nombre: leer(clave(id))?.e?.nombre || "", activo: id === activo })).filter((p) => p.nombre || p.activo);
+}
+export function irAPerfil(id) { localStorage.setItem("hendy_perfil", id); location.hash = "inicio"; location.reload(); }
+export function nuevoPerfil() {
+  const id = nuevoId(); let ids = []; try { ids = JSON.parse(txt("hendy_perfiles")) || []; } catch { /* vacío */ }
+  localStorage.setItem("hendy_perfiles", JSON.stringify([...ids, id])); irAPerfil(id);
+}
+export function quitarPerfil(id) {
+  const ids = (JSON.parse(txt("hendy_perfiles") || "[]")).filter((x) => x !== id);
+  localStorage.setItem("hendy_perfiles", JSON.stringify(ids)); localStorage.removeItem(clave(id)); irAPerfil("");
+}
 export const nuevoId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
 
 export const vacio = () => ({
@@ -32,17 +51,19 @@ export function migrarV5(v5, extra = {}) {
   return { e, movs };
 }
 
-const leer = (k) => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } };
 
 export function cargar() {
-  const g = leer(CLAVE);
-  if (g && g.e) return { e: { ...vacio(), ...g.e }, movs: g.movs || [] };
+  const g = leer(clave());
+  // El cupo del Coach es por teléfono, no por perfil.
+  const cupo = leer("hendy_coach"), con = (d) => (cupo && cupo.mes && (cupo.mes !== d.e.coach.mes || cupo.n > d.e.coach.n) ? { ...d, e: { ...d.e, coach: cupo } } : d);
+  if (g && g.e) return con({ e: { ...vacio(), ...g.e }, movs: g.movs || [] });
+  if (activo) return con({ e: vacio(), movs: [] });
   const m = migrarV5(leer("hendy_v5"), { usd: Number(leer("hendy_tc_usd")), brl: Number(leer("hendy_tc_brl")) });
   return m || { e: vacio(), movs: [] };
 }
 
 export function guardar(d) {
-  try { localStorage.setItem(CLAVE, JSON.stringify(d)); return true; } catch { return false; }
+  try { localStorage.setItem(clave(), JSON.stringify(d)); if (d.e.coach?.mes) localStorage.setItem("hendy_coach", JSON.stringify(d.e.coach)); return true; } catch { return false; }
 }
 
 // Une dos copias (dos dispositivos): el perfil más nuevo gana, y cada movimiento se resuelve por separado.
@@ -69,10 +90,10 @@ export function validarRespaldo(txt) {
       ingreso: num(e.ingreso), ahorroPct: Math.min(80, Math.max(0, num(e.ahorroPct))), extraDeuda: num(e.extraDeuda), xp: num(e.xp),
       limites: Object.fromEntries(Object.entries(e.limites || {}).map(([k, v]) => [str(k), num(v)])),
       metas: lista(e.metas).map((m) => ({ id: str(m.id) || nuevoId(), nombre: str(m.nombre), objetivo: num(m.objetivo) || 1, base: num(m.base), fecha: F.test(m.fecha) ? m.fecha : "", aportes: lista(m.aportes).map((a) => ({ f: str(a.f), m: num(a.m) })) })),
-      deudas: lista(e.deudas).map((x) => ({ id: str(x.id) || nuevoId(), nombre: str(x.nombre), saldo: num(x.saldo), tasa: num(x.tasa), min: num(x.min) })),
+      deudas: lista(e.deudas).map((x) => ({ id: str(x.id) || nuevoId(), nombre: str(x.nombre), saldo: num(x.saldo), tasa: num(x.tasa), min: num(x.min), ultPago: str(x.ultPago) })),
       lecciones: lista(e.lecciones).map(num).filter((n) => n >= 1 && n <= 21), dias: lista(e.dias).filter((f) => F.test(f)),
     },
-    movs: d.movs.filter((m) => m && F.test(m.fecha) && num(m.monto) > 0).map((m) => ({ id: str(m.id) || nuevoId(), tipo: m.tipo === "i" ? "i" : "g", monto: num(m.monto), cat: str(m.cat), fecha: m.fecha, nota: str(m.nota), ts: num(m.ts) || 1, ...(typeof m.aparte === "boolean" ? { aparte: m.aparte } : {}), ...(m.del ? { del: true } : {}) })),
+    movs: d.movs.filter((m) => m && F.test(m.fecha) && num(m.monto) > 0).map((m) => ({ id: str(m.id) || nuevoId(), tipo: m.tipo === "i" ? "i" : "g", monto: num(m.monto), cat: str(m.cat), fecha: m.fecha, nota: str(m.nota), ts: num(m.ts) || 1, ...(typeof m.aparte === "boolean" ? { aparte: m.aparte } : {}), ...(m.deuda ? { deuda: { id: str(m.deuda.id), capital: num(m.deuda.capital) } } : {}), ...(m.del ? { del: true } : {}) })),
   };
 }
 

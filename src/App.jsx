@@ -2,10 +2,10 @@ import { Component, useCallback, useEffect, useMemo, useRef, useState } from "re
 import { Bot, Flame, GraduationCap, House, ReceiptText, Target, UserRound } from "lucide-react";
 import { Ctx, EN_ARTIFACT } from "./ctx.js";
 import { Marca } from "./componentes.jsx";
-import { cargar, conectarNube, ejemplo, guardar, nuevoId, unir, vacio } from "./lib/estado.js";
-import { avanceMeta, esAparte, planDeudas, puntaje, racha, resumenMes } from "./lib/calculos.js";
-import { iso } from "./lib/fecha.js";
-import { plata } from "./lib/dinero.js";
+import { cargar, conectarNube, ejemplo, guardar, nuevoId, perfilActivo, quitarPerfil, unir, vacio } from "./lib/estado.js";
+import { avanceMeta, esAparte, pagarCuota, planDeudas, puntaje, racha, resumenMes } from "./lib/calculos.js";
+import { iso, mesDe } from "./lib/fecha.js";
+import { MONEDAS, plata } from "./lib/dinero.js";
 import { cat } from "./data/categorias.js";
 import { instrucciones } from "./lib/coach.js";
 import Inicio from "./pantallas/Inicio.jsx";
@@ -74,10 +74,19 @@ export default function App({ previo }) {
   const actividad = (que, xp = 5) => set((s) => { const ok = M[0] === que && s.mision !== hoy; return { dias: s.dias.includes(hoy) ? s.dias : [...s.dias, hoy].slice(-400), xp: s.xp + xp + (ok ? M[1] : 0), mision: ok ? hoy : s.mision }; });
 
   const ponMov = (m) => setD((d) => ({ ...d, movs: d.movs.some((x) => x.id === m.id) ? d.movs.map((x) => (x.id === m.id ? m : x)) : [...d.movs, m] }));
-  const guardarMov = (f) => { const nuevo = !f.id; ponMov({ id: f.id || nuevoId(), tipo: f.tipo, monto: f.monto, cat: f.cat, fecha: f.fecha, nota: f.nota.trim(), ts: Date.now(), ...(f.tipo === "i" ? { aparte: esAparte(f) } : {}) }); if (nuevo) actividad(f.tipo === "g" ? "gasto" : "ingreso"); avisar((f.tipo === "g" ? t("Gasto de ", "Gasto de ") : t("Ingreso de ", "Renda de ")) + plata(f.monto, e.moneda) + (nuevo ? (f.tipo === "i" && esAparte(f) ? t(" sumado a tu mes", " somada ao seu mês") : t(" anotado", " anotado")) : t(" actualizado", " atualizado"))); };
-  const borrarMov = (id) => { const m = movs.find((x) => x.id === id); ponMov({ ...m, del: true, ts: Date.now() }); avisar(t("Movimiento borrado", "Movimento apagado"), () => { ponMov({ ...m, ts: Date.now() }); setToast(null); }); };
+  // Un pago de cuota y el saldo de su deuda se mueven siempre juntos.
+  const moverSaldo = (id, n) => set((s) => ({ deudas: s.deudas.map((d) => (d.id === id ? { ...d, saldo: Math.max(0, d.saldo + n) } : d)) }));
+  const pagarDeuda = (deuda, monto, anotar) => {
+    const x = pagarCuota(deuda, monto, mesDe(hoy), MONEDAS[e.moneda].dec);
+    const m = anotar && { id: nuevoId(), tipo: "g", monto: x.pago, cat: "deudas", fecha: hoy, nota: deuda.nombre, ts: Date.now(), deuda: { id: deuda.id, capital: x.capital } };
+    set((s) => ({ deudas: s.deudas.map((d) => (d.id === deuda.id ? x.deuda : d)) }));
+    if (m) { ponMov(m); actividad("gasto"); }
+    avisar(x.deuda.saldo > 0 ? t("Cuota pagada. Debés ", "Parcela paga. Você deve ") + plata(x.deuda.saldo, e.moneda) : t("¡Deuda saldada! Una menos.", "Dívida quitada! Uma a menos."), () => { set((s) => ({ deudas: s.deudas.map((d) => (d.id === deuda.id ? deuda : d)) })); if (m) ponMov({ ...m, del: true, ts: Date.now() }); });
+  };
+  const guardarMov = (f) => { const nuevo = !f.id; ponMov({ id: f.id || nuevoId(), tipo: f.tipo, monto: f.monto, cat: f.cat, fecha: f.fecha, nota: f.nota.trim(), ts: Date.now(), ...(f.tipo === "i" ? { aparte: esAparte(f) } : {}), ...(f.deuda && f.tipo === "g" ? { deuda: { ...f.deuda, capital: f.deuda.capital + f.monto - movs.find((x) => x.id === f.id).monto } } : {}) }); if (f.deuda) { const v0 = movs.find((x) => x.id === f.id); moverSaldo(f.deuda.id, f.tipo === "g" ? v0.monto - f.monto : f.deuda.capital); } if (nuevo) actividad(f.tipo === "g" ? "gasto" : "ingreso"); avisar((f.tipo === "g" ? t("Gasto de ", "Gasto de ") : t("Ingreso de ", "Renda de ")) + plata(f.monto, e.moneda) + (nuevo ? (f.tipo === "i" && esAparte(f) ? t(" sumado a tu mes", " somada ao seu mês") : t(" anotado", " anotado")) : t(" actualizado", " atualizado"))); };
+  const borrarMov = (id) => { const m = movs.find((x) => x.id === id); ponMov({ ...m, del: true, ts: Date.now() }); if (m.deuda) moverSaldo(m.deuda.id, m.deuda.capital); avisar(m.deuda ? t("Pago borrado. El saldo de la deuda volvió a subir.", "Pagamento apagado. O saldo da dívida voltou a subir.") : t("Movimiento borrado", "Movimento apagado"), () => { ponMov({ ...m, ts: Date.now() }); if (m.deuda) moverSaldo(m.deuda.id, -m.deuda.capital); setToast(null); }); };
   const cambiarMoneda = (moneda, k) => setD((d) => { const dec = moneda === "PYG" ? 1 : 100, c = (n) => Math.round(n * k * dec) / dec, ts = Date.now(), s = d.e;
-    return { e: { ...s, ts, moneda, ingreso: c(s.ingreso), extraDeuda: c(s.extraDeuda), limites: Object.fromEntries(Object.entries(s.limites).map(([a, b]) => [a, c(b)])), metas: s.metas.map((m) => ({ ...m, objetivo: c(m.objetivo), base: c(m.base), aportes: m.aportes.map((a) => ({ ...a, m: c(a.m) })) })), deudas: s.deudas.map((x) => ({ ...x, saldo: c(x.saldo), min: c(x.min) })) }, movs: d.movs.map((m) => (m.del ? m : { ...m, monto: c(m.monto), ts })) }; });
+    return { e: { ...s, ts, moneda, ingreso: c(s.ingreso), extraDeuda: c(s.extraDeuda), limites: Object.fromEntries(Object.entries(s.limites).map(([a, b]) => [a, c(b)])), metas: s.metas.map((m) => ({ ...m, objetivo: c(m.objetivo), base: c(m.base), aportes: m.aportes.map((a) => ({ ...a, m: c(a.m) })) })), deudas: s.deudas.map((x) => ({ ...x, saldo: c(x.saldo), min: c(x.min) })) }, movs: d.movs.map((m) => (m.del ? m : { ...m, monto: c(m.monto), ts, ...(m.deuda ? { deuda: { ...m.deuda, capital: c(m.deuda.capital) } } : {}) })) }; });
   const completar = (id) => { set((s) => ({ lecciones: s.lecciones.includes(id) ? s.lecciones : [...s.lecciones, id] })); actividad("leccion", 20); };
 
   const preguntar = async (charla) => {
@@ -91,13 +100,13 @@ export default function App({ previo }) {
     const d = await r.json(); const txt = d.content?.[0]?.text; if (!r.ok || !txt) throw new Error("sin respuesta"); return txt;
   };
 
-  const v = { e, movs, t, set, hoy, ir, sub, setSub, avisar, mision, actividad, guardarMov, borrarMov, cambiarMoneda, completar, preguntar, borrador, setBorrador, demo,
+  const v = { e, movs, t, set, hoy, ir, sub, setSub, avisar, mision, actividad, guardarMov, borrarMov, pagarDeuda, cambiarMoneda, completar, preguntar, borrador, setBorrador, demo,
     // En hendy.lat el ejemplo no regala Pro, y sus preguntas al Coach salen del cupo de la persona.
     pro: (demo && !EN_ARTIFACT ? real.e.proHasta : e.proHasta) > Date.now(), coachUso: real.e.coach,
-    sumarPregunta: () => setReal((d) => ({ ...d, e: { ...d.e, ts: Date.now(), coach: { mes: hoy.slice(0, 7), n: (d.e.coach.mes === hoy.slice(0, 7) ? d.e.coach.n : 0) + 1 } } })), abrirMov: (m) => setMov(m || {}), rehacer: () => setPreg(true),
+    sumarPregunta: () => setReal((d) => ({ ...d, e: { ...d.e, ts: Date.now(), coach: { mes: hoy.slice(0, 7), n: (d.e.coach.mes === hoy.slice(0, 7) ? d.e.coach.n : 0) + 1 } } })), abrirMov: (m) => setMov(m?.nativeEvent ? {} : m || {}), rehacer: () => setPreg(true),
     verDemo: () => { setEj(ejemplo(e.lang)); ir("inicio"); }, salirDemo: () => { setEj(null); ir("inicio"); },
     reemplazar: (d) => setReal((x) => ({ e: { ...d.e, proHasta: x.e.proHasta }, movs: unir({ e: vacio(), movs: d.movs.map((m) => ({ ...m, ts: Date.now() })) }, x).movs })),
-    borrarTodo: () => { setReal((d) => ({ e: { ...vacio(), ts: Date.now(), lang: d.e.lang, proHasta: d.e.proHasta }, movs: d.movs.map((m) => ({ id: m.id, del: true, ts: Date.now(), tipo: "g", monto: 0, cat: "otros", fecha: hoy, nota: "" })) })); try { localStorage.removeItem("hendy_v5"); } catch { /* sin acceso */ } ir("inicio"); } };
+    borrarTodo: () => { if (perfilActivo && !EN_ARTIFACT) return quitarPerfil(perfilActivo); setReal((d) => ({ e: { ...vacio(), ts: Date.now(), lang: d.e.lang, proHasta: d.e.proHasta }, movs: d.movs.map((m) => ({ id: m.id, del: true, ts: Date.now(), tipo: "g", monto: 0, cat: "otros", fecha: hoy, nota: "" })) })); try { localStorage.removeItem("hendy_v5"); } catch { /* sin acceso */ } ir("inicio"); } };
 
   const listo = demo || !!e.nombre;
   const n = racha(e.dias, hoy);
@@ -107,7 +116,7 @@ export default function App({ previo }) {
     {!listo || preg ? <Bienvenida soloPreguntas={preg} onFin={() => { setPreg(false); scrollTo(0, 0); }} /> : <div className="app">
       <a className="salto" href="#inicio" onClick={(ev) => { ev.preventDefault(); document.querySelector("main").focus(); }}>{t("Ir al contenido", "Ir ao conteúdo")}</a>
       <header className="barra-top"><button className="logo" onClick={() => ir("inicio")}><Marca />hendy</button>
-        <nav aria-label={t("Secciones", "Seções")}>{NAV.map(([id, I, l]) => <button key={id} aria-current={tab === id ? "page" : undefined} onClick={() => ir(id)}><I size={22} strokeWidth={1.9} /><span>{l}</span></button>)}</nav>
+        <nav aria-label={t("Secciones", "Seções")}>{NAV.map(([id, I, l]) => <button key={id} aria-current={tab === id ? "page" : undefined} onClick={() => ir(id)}><i><I size={22} strokeWidth={1.9} /></i><span>{l}</span></button>)}</nav>
         <span className="racha" title={t("Días seguidos usando Hendy", "Dias seguidos usando a Hendy")}><Flame size={17} />{n}<span className="oculto"> {t("días seguidos", "dias seguidos")}</span></span>
         <button className="redondo" aria-label={t("Perfil", "Perfil")} aria-current={tab === "perfil" ? "page" : undefined} onClick={() => ir("perfil")}><UserRound size={20} /></button></header>
       {demo && <div className="demo"><span>{t("Datos de ejemplo, no se guardan", "Dados de exemplo, não são salvos")}</span><button onClick={v.salirDemo}>{t("Usar los míos", "Usar os meus")}</button></div>}

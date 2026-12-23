@@ -1,11 +1,11 @@
 import { useRef, useState } from "react";
-import { Check, Lock } from "lucide-react";
+import { Check, Lock, Share2, UserPlus, UserRound } from "lucide-react";
 import { useHendy, EN_ARTIFACT, PRO } from "../ctx.js";
 import { Hoja, Numero, Segmentos, Texto } from "../componentes.jsx";
 import { MONEDAS } from "../lib/dinero.js";
 import { racha, vivos, ahorradoEn } from "../lib/calculos.js";
 import { cat } from "../data/categorias.js";
-import { validarRespaldo } from "../lib/estado.js";
+import { irAPerfil, nuevoPerfil, perfilActivo, perfiles, validarRespaldo } from "../lib/estado.js";
 import { diagnostico } from "../data/diagnosticos.js";
 
 async function bajar(nombre, data, tipo) {
@@ -25,6 +25,19 @@ function CambiarMoneda({ onCerrar }) {
     <button className="btn" disabled={!factor} onClick={() => { cambiarMoneda(a, factor); onCerrar(); }}>{t("Convertir todos mis montos", "Converter todos os meus valores")}</button>
     <button className="btn sec" onClick={() => { cambiarMoneda(a, 1); onCerrar(); }}>{t("Solo cambiar el símbolo", "Só mudar o símbolo")}</button>
     <p className="nota">{t("Usá «solo el símbolo» si tus montos ya estaban en esa moneda.", "Use «só o símbolo» se seus valores já estavam nessa moeda.")}</p></Hoja>;
+}
+
+export function Compartir() {
+  const { t } = useHendy();
+  const txt = t("Estoy usando Hendy para saber cuánto puedo gastar cada día. Es gratis y se usa desde el celular: https://hendy.lat", "Estou usando a Hendy para saber quanto posso gastar por dia. É grátis e funciona no celular: https://hendy.lat");
+  return <section className="panel compartir"><h2>{t("¿Conocés a alguien que está hendy?", "Conhece alguém no aperto?")}</h2><p>{t("Pasale el enlace. Empieza con su propio perfil y no ve nada tuyo.", "Mande o link. A pessoa começa com o próprio perfil e não vê nada seu.")}</p><a className="btn" target="_blank" rel="noreferrer" href={"https://wa.me/?text=" + encodeURIComponent(txt)}><Share2 size={18} />{t("Compartir por WhatsApp", "Compartilhar no WhatsApp")}</a></section>;
+}
+
+function Personas() {
+  const { t } = useHendy();
+  return <><h3 className="mt">{t("Personas en este teléfono", "Pessoas neste celular")}</h3><p className="nota">{t("Cada una con sus datos. No tiene contraseña: quien use este teléfono puede abrir cualquiera.", "Cada uma com seus dados. Não tem senha: quem usar este celular pode abrir qualquer um.")}</p>
+    {perfiles().map((p) => <button key={p.id} className="fila" disabled={p.activo} onClick={() => irAPerfil(p.id)}><span className="icat"><UserRound size={20} /></span><span><b>{p.nombre}</b><small>{p.activo ? t("Estás acá", "Você está aqui") : t("Entrar", "Entrar")}</small></span>{p.activo && <Check size={20} />}</button>)}
+    <button className="btn sec" onClick={nuevoPerfil}><UserPlus size={18} />{t("Agregar otra persona", "Adicionar outra pessoa")}</button></>;
 }
 
 export default function Perfil() {
@@ -51,6 +64,7 @@ export default function Perfil() {
         <Texto id="perfil-nombre" etiqueta={t("Nombre", "Nome")} valor={e.nombre} maxLength={40} onCambio={(nombre) => set({ nombre })} />
         <span className="et">{t("Idioma", "Idioma")}</span><Segmentos etiqueta={t("Idioma", "Idioma")} valor={e.lang} onCambio={(lang) => set({ lang })} opciones={[["es", "Español"], ["pt", "Português"]]} />
         <button className="fila" onClick={() => setMon(true)}><span><b>{t("Moneda", "Moeda")}: {MONEDAS[e.moneda].nombre}</b><small>{t("Cambiar o convertir", "Mudar ou converter")}</small></span><strong>{MONEDAS[e.moneda].simbolo}</strong></button>
+        {!EN_ARTIFACT && !demo && <Personas />}
         <h3 className="mt">{t("Recordatorio diario", "Lembrete diário")}</h3><p className="nota">{t("Se agrega a tu calendario y suena aunque Hendy esté cerrada.", "Entra no seu calendário e toca mesmo com a Hendy fechada.")}</p>
         <div className="par"><Texto id="perfil-hora" type="time" etiqueta={t("Hora", "Hora")} valor={hora} onCambio={setHora} /><button className="btn sec abajo" disabled={!hora} onClick={() => intento(() => bajar("hendy-recordatorio.ics", ics(hora, t("Anotá tus gastos en Hendy", "Anote seus gastos na Hendy")), "text/calendar"))}>{t("Agregar", "Adicionar")}</button></div>
         <h3 className="mt">{t("Tus datos", "Seus dados")}</h3><p className="nota">{EN_ARTIFACT ? t("Se guardan en tu espacio privado de esta app.", "Ficam no seu espaço privado deste app.") : t("Se guardan solo en este teléfono. Si lo cambiás o borrás el navegador, se pierden: hacé un respaldo.", "Ficam só neste celular. Se trocar de aparelho ou limpar o navegador, perdem-se: faça um backup.")}</p>
@@ -58,9 +72,10 @@ export default function Perfil() {
         {demo ? <button className="btn" onClick={salirDemo}>{t("Empezar con mis datos", "Começar com meus dados")}</button> : <>
           <button className="btn sec" onClick={() => intento(() => bajar("hendy-respaldo-" + hoy + ".json", JSON.stringify({ app: "hendy", e: { ...e, chat: [], proHasta: 0 }, movs }), "application/json"))}>{t("Hacer respaldo", "Fazer backup")}</button>
           <button className="btn sec" onClick={() => file.current.click()}>{t("Restaurar respaldo", "Restaurar backup")}</button><input ref={file} type="file" id="restaurar-file" accept=".json,application/json" hidden onChange={async (ev) => { const x = ev.target.files[0]; ev.target.value = ""; if (!x) return; try { reemplazar(validarRespaldo(await x.text())); avisar(t("Respaldo restaurado", "Backup restaurado")); } catch { avisar(t("Ese archivo no es un respaldo de Hendy.", "Esse arquivo não é um backup da Hendy.")); } }} />
-          <button className="btn sec peligro" onClick={() => setSeguro(true)}>{t("Borrar todos mis datos", "Apagar todos os meus dados")}</button></>}
+          <button className="btn sec peligro" onClick={() => setSeguro(true)}>{perfilActivo && !EN_ARTIFACT ? t("Quitar este perfil", "Remover este perfil") : t("Borrar todos mis datos", "Apagar todos os meus dados")}</button></>}
       </section>
     </div>
+    <Compartir />
     <footer className="pie"><p>{t("Hendy es un proyecto independiente de Eliezer Mercado, empresa unipersonal, RUC 2403667-6. No vende productos financieros.", "Hendy é um projeto independente de Eliezer Mercado, empresa individual, RUC 2403667-6. Não vende produtos financeiros.")}</p><p>{t(`La versión gratis incluye todo el control de gastos, metas y deudas, ${PRO.leccionesGratis} lecciones y ${PRO.coachGratis} preguntas al Coach por mes. Pro cuesta Gs. ${PRO.precio} por 30 días, sin renovación automática.`, `A versão grátis inclui todo o controle de gastos, metas e dívidas, ${PRO.leccionesGratis} lições e ${PRO.coachGratis} perguntas ao Coach por mês. O Pro custa Gs. ${PRO.precio} por 30 dias, sem renovação automática.`)}</p><p>contacto@hendy.lat</p></footer>
     {mon && <CambiarMoneda onCerrar={() => setMon(false)} />}
     {seguro && <Hoja titulo={t("¿Borrar todo?", "Apagar tudo?")} onCerrar={() => setSeguro(false)}><p>{t("Se borran gastos, metas, deudas y avance. No se puede deshacer.", "Apaga gastos, metas, dívidas e progresso. Não dá para desfazer.")}</p><button className="btn peligro" onClick={borrarTodo}>{t("Sí, borrar todo", "Sim, apagar tudo")}</button><button className="btn sec" onClick={() => setSeguro(false)}>{t("Cancelar", "Cancelar")}</button></Hoja>}
