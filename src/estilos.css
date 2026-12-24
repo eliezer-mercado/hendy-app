@@ -74,3 +74,6 @@ nav{position:fixed;z-index:20;left:12px;right:12px;bottom:calc(10px + env(safe-a
 .teclado{display:grid;grid-template-columns:repeat(3,72px);gap:14px 22px;justify-content:center}.teclado button{width:72px;height:72px;border-radius:50%;background:var(--sup);border:1px solid var(--linea);display:grid;place-items:center;font:700 26px var(--tit)}.teclado button:active{background:var(--rojo)}.teclado button:disabled{opacity:.4}
 .ahorra{color:var(--rojo);font-weight:600}
 .nota+.logros,.ahorra+.logros{margin-top:14px}
+
+/* Android pinta la barra del sistema con el color del borde inferior: que sea siempre negro. */
+html{background:var(--fondo)}body::after{content:"";position:fixed;z-index:19;left:0;right:0;bottom:0;height:calc(4px + env(safe-area-inset-bottom));background:var(--fondo);pointer-events:none}.junto{display:inline-block;white-space:nowrap}

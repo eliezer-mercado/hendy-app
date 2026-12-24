@@ -160,6 +160,16 @@ export function avanceMeta(meta, hoy = iso()) {
   return { tiene, falta, pct: entre(Math.floor((tiene / meta.objetivo) * 100), 0, 100), porMes, vencida: !!meta.fecha && meta.fecha < hoy && falta > 0 };
 }
 
+// Lo que se aparta por mes se reparte entre las metas sin terminar. Dice si la fecha elegida es alcanzable y, si no, cuál sí.
+export function ritmoMeta(meta, e, movs, hoy = iso()) {
+  const a = avanceMeta(meta, hoy);
+  const otras = e.metas.filter((m) => m.id !== meta.id && avanceMeta(m, hoy).falta > 0).length;
+  const puede = resumenMes(e, movs, hoy).apartar / (otras + 1);
+  const meses = a.falta > 0 && puede > 0 ? Math.ceil(a.falta / puede) : null;
+  const mes = meses && meses <= 120 ? sumarMeses(mesDe(hoy), meses) : null;
+  return { ...a, puede, meses, metas: otras + 1, esteMes: !!meta.fecha && mesDe(meta.fecha) === mesDe(hoy), alcanza: a.porMes === null || puede <= 0 || a.porMes <= puede * 1.05, posible: mes ? `${mes}-${String(diasDelMes(mes)).padStart(2, "0")}` : null };
+}
+
 const GASTO_Q = { hendy_total: 0.15, ajustado: 0.42, estable: 0.68, creciendo: 0.9 };
 const DEUDA_Q = { deudas_criticas: 0.18, deudas_manejables: 0.5, deuda_chica: 0.75, sin_deudas: 1 };
 

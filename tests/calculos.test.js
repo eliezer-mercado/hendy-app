@@ -127,3 +127,13 @@ test("otra moneda: dólares y reales a guaraníes, y al revés", () => {
   const T = { USD: 6000, BRL: 1200 };
   assert.equal(cambio(T, "USD", "PYG"), 6000); assert.equal(cambio(T, "USD", "BRL"), 5); assert.equal(redondear(32.5 * cambio(T, "USD", "PYG"), "PYG"), 195000); assert.equal(redondear(1000 * cambio(T, "PYG", "BRL"), "BRL"), 0.83); assert.equal(cambio(T, "ARS", "PYG"), 0);
 });
+
+test("meta con fecha imposible: propone una fecha que entra en el ingreso", () => {
+  const m = { id: "a", nombre: "Fondo", objetivo: 58500000, base: 1178000, fecha: "2026-12-31", aportes: [] };
+  const e = { ...vacio(), ingreso: 10000000, ahorroPct: 10, metas: [m] }, r = c.ritmoMeta(m, e, [], "2026-12-24");
+  assert.equal(r.alcanza, false); assert.equal(r.esteMes, true); assert.equal(r.meses, 58); assert.equal(r.posible, "2031-10-31");
+  assert.equal(c.ritmoMeta({ ...m, fecha: r.posible }, e, [], "2026-12-24").alcanza, true);
+  const dos = { ...e, metas: [m, { ...m, id: "b" }] }; assert.equal(c.ritmoMeta(m, dos, [], "2026-12-24").puede, 500000);
+  assert.equal(c.ritmoMeta(m, { ...e, ingreso: 0 }, [], "2026-12-24").posible, null);
+  assert.equal(c.ritmoMeta(m, { ...e, ingreso: 1000000 }, [], "2026-12-24").posible, null);
+});
