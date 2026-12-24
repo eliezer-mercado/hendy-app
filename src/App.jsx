@@ -67,6 +67,17 @@ export default function App({ previo }) {
   useEffect(() => { const f = () => setHoy(iso()); const id = setInterval(f, 30000); document.addEventListener("visibilitychange", f); return () => { clearInterval(id); document.removeEventListener("visibilitychange", f); }; }, []);
   useEffect(() => { if (real.e.ts) guardar(real); nube.current?.(real); }, [real]);
   useEffect(() => { if (EN_ARTIFACT) conectarNube((x) => x && setReal((d) => unir(d, x))).then((f) => { nube.current = f; if (f) f(dRef.current); }).catch(() => {}); }, []);
+  // Versión nueva: si la app está en segundo plano se recarga sola; si la estás usando, avisa y espera tu toque.
+  const avisarRef = useRef(); avisarRef.current = () => setToast({ txt: t("Hay una versión nueva de Hendy", "Há uma versão nova da Hendy"), accion: [t("Actualizar", "Atualizar"), () => location.reload()] });
+  useEffect(() => {
+    const sw = !EN_ARTIFACT && navigator.serviceWorker; if (!sw) return;
+    let habia = !!sw.controller, nueva = false;
+    const recargar = () => { if (nueva && document.hidden && !document.querySelector("dialog[open]")) location.reload(); };
+    const cambio = () => { if (!habia) { habia = true; return; } nueva = true; clearTimeout(reloj.current); document.hidden ? recargar() : avisarRef.current(); };
+    const mirar = () => { if (document.hidden) recargar(); else sw.getRegistration().then((r) => r && r.update()).catch(() => {}); };
+    sw.addEventListener("controllerchange", cambio); document.addEventListener("visibilitychange", mirar); const id = setInterval(mirar, 3600000);
+    return () => { sw.removeEventListener("controllerchange", cambio); document.removeEventListener("visibilitychange", mirar); clearInterval(id); };
+  }, []);
   // Con PIN, se vuelve a pedir si la app estuvo más de un minuto en segundo plano.
   useEffect(() => { let desde = 0; const f = () => { if (document.hidden) desde = Date.now(); else if (desde && Date.now() - desde > 60000 && !EN_ARTIFACT && leerPin()) setCerrado(true); }; document.addEventListener("visibilitychange", f); return () => document.removeEventListener("visibilitychange", f); }, []);
   // Cuenta: trae lo nuevo al abrir y al volver a la app; sube los cambios unos segundos después de hacerlos.

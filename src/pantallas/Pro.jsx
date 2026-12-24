@@ -16,7 +16,7 @@ export default function Pro() {
       const d = await rpc("activar_codigo", { p_codigo: cod });
       if (!d.error) { setCuenta(d); avisar(t("Hendy Pro activado", "Hendy Pro ativado")); ir("academia"); }
       else setErr({ vencido: t("Este código venció. Pedí uno nuevo por WhatsApp.", "Este código venceu. Peça um novo pelo WhatsApp."), usado: t("Este código ya se usó. Cada uno sirve una sola vez.", "Este código já foi usado. Cada um vale uma única vez.") }[d.error] || t("Código inválido. Revisá que esté bien escrito.", "Código inválido. Confira se está certo."));
-    } catch (x) { setErr(x.codigo === "sesion_vencida" || x.codigo === "sin_sesion" ? t("Tu sesión terminó. Volvé a entrar desde Perfil.", "Sua sessão terminou. Entre de novo pelo Perfil.") : t("Sin conexión. Probá de nuevo.", "Sem conexão. Tente de novo.")); }
+    } catch (x) { setErr(x.codigo === "sesion_vencida" || x.codigo === "sin_sesion" ? t("Tu sesión terminó. Volvé a entrar desde Perfil.", "Sua sessão terminou. Entre de novo pelo Perfil.") : x.codigo === "sin_conexion" ? t("Sin conexión. Probá de nuevo.", "Sem conexão. Tente de novo.") : t("No se pudo activar y tu código sigue sin usar. Cerrá Hendy, abrila de nuevo y probá otra vez. Si sigue igual, escribinos.", "Não foi possível ativar e seu código continua sem uso. Feche a Hendy, abra de novo e tente outra vez. Se continuar, escreva para nós.")); }
     setC(false);
   };
   const v = iso(new Date(proHasta)).split("-").reverse().join("/");
