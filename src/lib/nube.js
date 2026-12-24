@@ -12,7 +12,7 @@ async function pedir(ruta, cuerpo, token) {
   let r;
   try { r = await fetch(NUBE + ruta, { method: "POST", headers: { "Content-Type": "application/json", apikey: CLAVE_PUBLICA, ...(token ? { Authorization: "Bearer " + token } : {}) }, body: JSON.stringify(cuerpo || {}) }); } catch { throw fallo("sin_conexion"); }
   const d = await r.json().catch(() => null);
-  if (!r.ok) throw Object.assign(fallo(r.status === 429 ? "espera" : "rechazado"), { estado: r.status, detalle: d && (d.error_code || d.code || d.msg) });
+  if (!r.ok) throw Object.assign(fallo(r.status === 429 ? "espera" : r.status >= 500 ? "servicio" : "rechazado"), { estado: r.status, detalle: d && (d.error_code || d.code || d.msg) });
   return d;
 }
 

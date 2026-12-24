@@ -26,7 +26,7 @@ export default function Bloqueo({ alAbrir }) {
   useEffect(() => { if (!resta) return; const id = setTimeout(() => setResta(resta - 1), 1000); return () => clearTimeout(id); }, [resta]);
   const probar = async (pin) => { const r = await probarPin(pin); if (r.ok) { alAbrir(); return true; } setErr(r.espera ? "" : t("Ese no es tu PIN.", "Esse não é seu PIN.")); setResta(r.espera || 0); };
   const huella = () => probarHuella().then(alAbrir).catch(() => setErr(t("No se reconoció. Usá tu PIN.", "Não foi reconhecido. Use seu PIN.")));
-  const conCorreo = async (f, mal) => { setC(true); setErr(""); try { await f(); } catch (x) { setErr(x.codigo === "sin_conexion" ? t("Sin conexión. Probá de nuevo.", "Sem conexão. Tente de novo.") : x.codigo === "espera" ? t("Esperá un minuto y probá de nuevo.", "Espere um minuto e tente de novo.") : mal); } setC(false); };
+  const conCorreo = async (f, mal) => { setC(true); setErr(""); try { await f(); } catch (x) { setErr(x.codigo === "sin_conexion" ? t("Sin conexión. Probá de nuevo.", "Sem conexão. Tente de novo.") : x.codigo === "servicio" ? t("El servicio de correos está demorado. Probá en unos minutos.", "O serviço de e-mails está lento. Tente em alguns minutos.") : x.codigo === "espera" ? t("Esperá un minuto y probá de nuevo.", "Espere um minuto e tente de novo.") : mal); } setC(false); };
   return <main className="bloqueo"><Marca size={52} />
     {!olvido ? <><h1>{t("Hola", "Olá")}{e.nombre ? ", " + e.nombre.split(" ")[0] : ""}</h1><p>{t("Escribí tu PIN", "Digite seu PIN")}</p><Teclado alCompletar={probar} ocupado={resta > 0} huella={conHuella ? huella : null} />
       <p className="alerta" role="alert">{resta > 0 ? t(`Muchos intentos. Esperá ${resta} s.`, `Muitas tentativas. Espere ${resta} s.`) : err}</p>

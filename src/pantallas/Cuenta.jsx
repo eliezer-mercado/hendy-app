@@ -8,6 +8,7 @@ export default function Cuenta({ onCerrar }) {
   const [correo, setCorreo] = useState(""), [cod, setCod] = useState(""), [enviado, setEnviado] = useState(false), [c, setC] = useState(false), [err, setErr] = useState(""), [seguro, setSeguro] = useState(false);
   const TXT = {
     sin_conexion: t("Sin conexión. Probá de nuevo.", "Sem conexão. Tente de novo."), espera: t("Ya te mandamos uno hace poco. Esperá un minuto y probá de nuevo.", "Já enviamos um há pouco. Espere um minuto e tente de novo."),
+    servicio: enviado ? t("El servicio está demorado. Probá de nuevo en unos minutos.", "O serviço está lento. Tente de novo em alguns minutos.") : t("El servicio de correos está demorado. No es tu correo: probá de nuevo en unos minutos. Tus datos siguen en este teléfono.", "O serviço de e-mails está lento. Não é o seu e-mail: tente de novo em alguns minutos. Seus dados continuam neste celular."),
     otra_cuenta: t("Los datos de este perfil son de otra cuenta. Entrá con ese correo, o agregá otra persona desde Perfil.", "Os dados deste perfil são de outra conta. Entre com aquele e-mail, ou adicione outra pessoa no Perfil."),
     sesion_vencida: t("Tu sesión terminó. Volvé a entrar.", "Sua sessão terminou. Entre de novo."),
   };
