@@ -1,31 +1,46 @@
-import { useState } from "react";
-import { ChevronLeft, ChevronRight, Plus, Search } from "lucide-react";
-import { useHendy } from "../ctx.js";
+import { useEffect, useState } from "react";
+import { ChevronLeft, ChevronRight, Coins, Plus, Search } from "lucide-react";
+import { useHendy, EN_ARTIFACT } from "../ctx.js";
 import { Barra, Hoja, IconoCat, Numero, Segmentos, Texto, Vacio } from "../componentes.jsx";
 import { CATEGORIAS, INGRESOS, cat } from "../data/categorias.js";
 import Cierre from "./Cierre.jsx";
 import { cierre, esAparte, limitesSugeridos, resumenMes, vivos } from "../lib/calculos.js";
-import { MONEDAS, plata } from "../lib/dinero.js";
-import { diaRelativo, mesDe, nombreMes, sumarMeses } from "../lib/fecha.js";
+import { MONEDAS, TASAS_REF, cambio, plata, redondear } from "../lib/dinero.js";
+import { diaRelativo, fechaCorta, mesDe, nombreMes, sumarMeses } from "../lib/fecha.js";
+
+const CORTO = { PYG: "G", USD: "US$", BRL: "R$", ARS: "AR$", UYU: "UY$" };
+// Pagaste en otra moneda: se convierte a la tuya con la cotización que veas, y queda anotado lo que pagaste de verdad.
+function OtraMoneda({ base, x, setX }) {
+  const { e, t } = useHendy();
+  const T = cambio(e.tasas, x.mon, base), k = x.tasa || T, alReves = k > 0 && k < 1;
+  return <div className="otra"><Segmentos etiqueta={t("Moneda en que pagaste", "Moeda em que pagou")} valor={x.mon} onCambio={(mon) => setX({ ...x, mon, tasa: 0 })} opciones={Object.keys(CORTO).filter((m) => m !== base).map((m) => [m, CORTO[m]])} />
+    <div className="par"><Numero key={x.mon} id="mov-orig" moneda={x.mon} autoFocus valor={x.n} onCambio={(n) => setX({ ...x, n })} etiqueta={t("Pagaste", "Você pagou")} />
+      <Numero key={x.mon + (e.tasas?.fecha || "") + alReves} id="mov-tasa" dec={2} valor={!k ? 0 : alReves ? redondear(1 / k, "USD") : redondear(k, "USD")} onCambio={(n) => setX({ ...x, tasa: n ? (alReves ? 1 / n : n) : 0 })} etiqueta={alReves ? `1 ${CORTO[base]} = ? ${CORTO[x.mon]}` : `1 ${CORTO[x.mon]} = ? ${CORTO[base]}`} /></div>
+    <small className="nota">{!k ? t("No tenemos la cotización de esa moneda. Escribila vos.", "Não temos a cotação dessa moeda. Digite você.") : t(`Referencia del ${fechaCorta((e.tasas || TASAS_REF).fecha || TASAS_REF.fecha)}. Si te cobraron otra, cambiala.`, `Referência de ${fechaCorta((e.tasas || TASAS_REF).fecha || TASAS_REF.fecha)}. Se cobraram outra, mude.`)}</small></div>;
+}
 
 export function HojaMov({ mov, onCerrar }) {
-  const { e, t, hoy, guardarMov, borrarMov } = useHendy();
+  const { e, t, hoy, guardarMov, borrarMov, traerTasas } = useHendy();
   const [f, setF] = useState(() => ({ tipo: "g", monto: 0, cat: "comida", fecha: hoy, nota: "", ...mov }));
   const editar = !!mov?.id;
+  const [x, setX] = useState(() => (mov?.orig ? { mon: mov.orig.mon, n: mov.orig.n, tasa: mov.orig.t || mov.monto / mov.orig.n } : null));
+  const monto = x ? redondear(x.n * (x.tasa || cambio(e.tasas, x.mon, e.moneda)), e.moneda) : f.monto;
+  useEffect(() => { if (x && !mov?.orig && !EN_ARTIFACT && e.tasas?.fecha !== hoy) traerTasas().catch(() => {}); }, [!x]);
   const lista = f.tipo === "g" ? CATEGORIAS : INGRESOS;
   const pon = (x) => setF((v) => ({ ...v, ...x }));
   return (
     <Hoja titulo={editar ? t("Editar movimiento", "Editar movimento") : f.tipo === "g" ? t("Anotar gasto", "Anotar gasto") : t("Anotar ingreso", "Anotar renda")} onCerrar={onCerrar}>
-      <form onSubmit={(ev) => { ev.preventDefault(); if (f.monto > 0 && f.fecha) { guardarMov(f); onCerrar(); } }}>
+      <form onSubmit={(ev) => { ev.preventDefault(); if (monto > 0 && f.fecha) { guardarMov({ ...f, monto, orig: x ? { mon: x.mon, n: x.n, t: x.tasa || cambio(e.tasas, x.mon, e.moneda) } : undefined }); onCerrar(); } }}>
         <Segmentos etiqueta={t("Tipo", "Tipo")} valor={f.tipo} onCambio={(v) => pon({ tipo: v, cat: v === "g" ? "comida" : "sueldo", aparte: undefined })} opciones={[["g", t("Gasté", "Gastei")], ["i", t("Me entró", "Recebi")]]} />
-        <Numero grande id="mov-monto" moneda autoFocus valor={f.monto} onCambio={(monto) => pon({ monto })} etiqueta={t("Monto", "Valor")} />
+        {x ? <><p className="convertido" role="status">{t("Son", "São")} <strong>{plata(monto, e.moneda)}</strong></p><OtraMoneda base={e.moneda} x={x} setX={setX} /></> : <Numero grande id="mov-monto" moneda autoFocus valor={f.monto} onCambio={(monto) => pon({ monto })} etiqueta={t("Monto", "Valor")} />}
+        <button type="button" className="enlace moneda-otra" onClick={() => setX(x ? null : { mon: e.moneda === "PYG" ? "BRL" : "PYG", n: 0, tasa: 0 })}><Coins size={18} />{x ? t("Cargar en ", "Usar ") + CORTO[e.moneda] : t("Pagué en otra moneda", "Paguei em outra moeda")}</button>
         <div className="cats" role="group" aria-label={t("Categoría", "Categoria")}>{lista.map((c) => <button type="button" key={c.id} aria-pressed={f.cat === c.id} onClick={() => pon({ cat: c.id, aparte: undefined })}><IconoCat id={c.id} />{c[e.lang]}</button>)}</div>
         {f.tipo === "i" && e.ingreso > 0 && <><span className="et">{t("¿Ya estaba en tus ", "Já estava nos seus ")}{plata(e.ingreso, e.moneda)}{t(" del mes?", " do mês?")}</span><Segmentos etiqueta={t("Cómo contarlo", "Como contar")} valor={esAparte(f)} onCambio={(aparte) => pon({ aparte })} opciones={[[true, t("No, es aparte", "Não, é à parte")], [false, t("Sí, ya estaba", "Sim, já estava")]]} /></>}
         <div className="par">
           <Texto id="mov-nota" etiqueta={t("Nota (opcional)", "Nota (opcional)")} valor={f.nota} onCambio={(nota) => pon({ nota })} maxLength={60} placeholder={t("Ej.: súper", "Ex.: mercado")} />
           <Texto id="mov-fecha" type="date" etiqueta={t("Fecha", "Data")} valor={f.fecha} max={hoy} onCambio={(fecha) => pon({ fecha })} />
         </div>
-        <button className="btn" disabled={!f.monto || !f.fecha}>{editar ? t("Guardar cambios", "Salvar mudanças") : t("Guardar", "Salvar")}</button>
+        <button className="btn" disabled={!monto || !f.fecha}>{editar ? t("Guardar cambios", "Salvar mudanças") : t("Guardar", "Salvar")}</button>
         {editar && <button type="button" className="btn sec peligro" onClick={() => { borrarMov(f.id); onCerrar(); }}>{t("Borrar movimiento", "Apagar movimento")}</button>}
       </form>
     </Hoja>
@@ -80,7 +95,7 @@ export default function Gastos() {
           <label className="buscar" htmlFor="buscar"><Search size={18} /><input id="buscar" value={q} onChange={(ev) => setQ(ev.target.value)} placeholder={t("Buscar por nota o categoría", "Buscar por nota ou categoria")} /></label>
           {filtro && <button className="enlace" onClick={() => setFiltro("")}>{t("Ver todos", "Ver todos")}</button>}
           {!dias.length && <p className="nota">{t("No hay movimientos con ese filtro.", "Não há movimentos com esse filtro.")}</p>}
-          {dias.map((d) => <div key={d}><h3 className="dia"><span>{diaRelativo(d, e.lang, hoy)}</span><span>{$(lista.filter((m) => m.fecha === d && m.tipo === "g").reduce((s, m) => s + m.monto, 0))}</span></h3>{lista.filter((m) => m.fecha === d).map((m) => <button key={m.id} className="fila" onClick={() => abrirMov(m)}><IconoCat id={m.cat} /><span><b>{m.nota || cat(m.cat)[e.lang]}</b>{m.nota && <small>{cat(m.cat)[e.lang]}</small>}</span><strong className={m.tipo === "i" ? "entra" : ""}>{m.tipo === "i" ? "+" : ""}{$(m.monto)}</strong></button>)}</div>)}
+          {dias.map((d) => <div key={d}><h3 className="dia"><span>{diaRelativo(d, e.lang, hoy)}</span><span>{$(lista.filter((m) => m.fecha === d && m.tipo === "g").reduce((s, m) => s + m.monto, 0))}</span></h3>{lista.filter((m) => m.fecha === d).map((m) => <button key={m.id} className="fila" onClick={() => abrirMov(m)}><IconoCat id={m.cat} /><span><b>{m.nota || cat(m.cat)[e.lang]}</b>{(m.nota || m.orig) && <small>{[m.nota && cat(m.cat)[e.lang], m.orig && plata(m.orig.n, m.orig.mon)].filter(Boolean).join(", ")}</small>}</span><strong className={m.tipo === "i" ? "entra" : ""}>{m.tipo === "i" ? "+" : ""}{$(m.monto)}</strong></button>)}</div>)}
         </section>
       </div>}
       {cie && <Cierre mes={mes} onCerrar={() => setCie(false)} />}

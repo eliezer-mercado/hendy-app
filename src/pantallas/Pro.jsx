@@ -1,14 +1,15 @@
 import { useState } from "react";
 import { ArrowLeft, Check } from "lucide-react";
 import { useHendy, EN_ARTIFACT, PRO } from "../ctx.js";
-import { Texto } from "../componentes.jsx";
+import { Segmentos, Texto } from "../componentes.jsx";
 import { rpc } from "../lib/nube.js";
 import { iso } from "../lib/fecha.js";
 
 export default function Pro() {
   const { e, t, ir, pro, proHasta, cuenta, setCuenta, abrirCuenta, avisar } = useHendy();
-  const [cod, setCod] = useState(""), [err, setErr] = useState(""), [c, setC] = useState(false);
-  const msg = t(`¡Hola! Quiero activar Hendy Pro (Gs. ${PRO.precio}) y pagar por transferencia. ¿Me pasás los datos? Mi nombre en la app es ${e.nombre}.`, `Olá! Quero ativar o Hendy Pro (Gs. ${PRO.precio}) e pagar por transferência. Pode me passar os dados? Meu nome no app é ${e.nombre}.`);
+  const [cod, setCod] = useState(""), [err, setErr] = useState(""), [c, setC] = useState(false), [plan, setPlan] = useState("mes");
+  const precio = plan === "anual" ? PRO.anual : PRO.precio, [dura, duraPt] = plan === "anual" ? ["por un año", "por um ano"] : ["por 30 días", "por 30 dias"];
+  const msg = t(`¡Hola! Quiero activar Hendy Pro ${dura} (Gs. ${precio}) y pagar por transferencia. ¿Me pasás los datos? Mi nombre en la app es ${e.nombre}.`, `Olá! Quero ativar o Hendy Pro ${duraPt} (Gs. ${precio}) e pagar por transferência. Pode me passar os dados? Meu nome no app é ${e.nombre}.`);
   const activar = async (ev) => {
     ev.preventDefault(); if (!cod.trim() || c) return; setC(true); setErr("");
     try {
@@ -21,7 +22,9 @@ export default function Pro() {
   const v = iso(new Date(proHasta)).split("-").reverse().join("/");
   return <div className="ancho lectura"><button className="enlace" onClick={() => ir("perfil")}><ArrowLeft size={18} />{t("Perfil", "Perfil")}</button><h1>Hendy Pro</h1>
     {pro && <p className="gancho">{cuenta && !(cuenta.pro_hasta > Date.now()) && cuenta.regalo_hasta > Date.now() ? t("Lo estás probando gratis hasta el ", "Você está testando grátis até ") : t("Activo hasta el ", "Ativo até ")}{v}.</p>}
-    <p className="grandote">Gs. {PRO.precio} <small>{t("por 30 días, sin renovación automática", "por 30 dias, sem renovação automática")}</small></p>
+    <Segmentos etiqueta={t("Plan", "Plano")} valor={plan} onCambio={setPlan} opciones={[["mes", t("30 días", "30 dias")], ["anual", t("Un año", "Um ano")]]} />
+    <p className="grandote">Gs. {precio} <small>{t(dura + ", sin renovación automática", duraPt + ", sem renovação automática")}</small></p>
+    <p className={plan === "anual" ? "ahorra" : "nota"}>{plan === "anual" ? t(`Ahorrás Gs. ${PRO.ahorroAnual} frente a pagar 12 veces.`, `Você economiza Gs. ${PRO.ahorroAnual} em relação a pagar 12 vezes.`) : t(`El de un año sale Gs. ${PRO.anual}. Ahorrás Gs. ${PRO.ahorroAnual}.`, `O de um ano sai por Gs. ${PRO.anual}. Você economiza Gs. ${PRO.ahorroAnual}.`)}</p>
     <ul className="logros">{[t("Las 21 lecciones abiertas desde hoy", "As 21 lições abertas desde hoje"), t(`${PRO.coach} preguntas al Coach por mes`, `${PRO.coach} perguntas ao Coach por mês`), t("El análisis de cada cierre de mes y el plan del siguiente", "A análise de cada fechamento de mês e o plano do seguinte"), t("Una lección a medida cada mes, con tus números", "Uma lição sob medida por mês, com seus números")].map((x) => <li className="ok" key={x}><Check size={18} />{x}</li>)}</ul>
     <h2>{t("1. Pagá por transferencia", "1. Pague por transferência")}</h2><p>{t("Escribime y te paso los datos para transferir. Cuando mandes el comprobante, te envío tu código.", "Escreva e eu passo os dados para transferir. Quando mandar o comprovante, envio seu código.")}</p><a className="btn" target="_blank" rel="noreferrer" href={"https://wa.me/" + PRO.whatsapp + "?text=" + encodeURIComponent(msg)}>{t("Pedir los datos por WhatsApp", "Pedir os dados no WhatsApp")}</a>
     <h2>{t("2. Ingresá tu código", "2. Digite seu código")}</h2>

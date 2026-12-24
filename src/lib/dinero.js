@@ -42,3 +42,11 @@ export function alEscribir(texto, dec = 0) {
   const entero = agrupar(e.replace(/^0+(?=\d)/, ""));
   return r.length ? (entero || "0") + "," + r.join("").slice(0, dec) : entero;
 }
+
+// Cuántas unidades de moneda `a` vale una de `de`. Las cotizaciones guardadas están en guaraníes por unidad.
+export const TASAS_REF = { USD: 6243, BRL: 1103, fecha: "2026-12-23" };
+export function cambio(tasas, de, a) {
+  const g = { ...TASAS_REF, ...(tasas || {}), PYG: 1 };
+  return g[de] > 0 && g[a] > 0 ? g[de] / g[a] : 0;
+}
+export const redondear = (n, moneda) => { const k = 10 ** (MONEDAS[moneda] || MONEDAS.PYG).dec; return Math.round(n * k) / k; };

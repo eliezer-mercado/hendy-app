@@ -10,6 +10,16 @@ export const vivos = (movs) => movs.filter((m) => !m.del);
 
 export const esAparte = (m) => m.aparte ?? m.cat !== "sueldo";
 
+// Gastos fijos del mes y cuotas con día de pago. Un fijo está pagado si hay un movimiento suyo este mes, o si se marcó a mano.
+export function vencimientos(e, movs, hoy = iso()) {
+  const mes = mesDe(hoy), tope = diasDelMes(mes), pagos = new Set(vivos(movs).filter((m) => m.fijo && mesDe(m.fecha) === mes).map((m) => m.fijo));
+  const de = (x, tipo, resto) => { const dia = Math.min(x.dia, tope); return { id: x.id, tipo, nombre: x.nombre, dia, fecha: mes + "-" + String(dia).padStart(2, "0"), faltan: dia - Number(hoy.slice(8, 10)), origen: x, ...resto }; };
+  return [
+    ...(e.fijos || []).map((f) => de(f, "fijo", { monto: f.monto, cat: f.cat, pagado: pagos.has(f.id) || f.listo === mes })),
+    ...e.deudas.filter((d) => d.dia > 0 && (d.saldo > 0 || d.ultPago === mes)).map((d) => de(d, "deuda", { monto: d.saldo > 0 ? Math.min(d.min, d.saldo) : d.min, cat: "deudas", pagado: d.ultPago === mes })),
+  ].sort((a, b) => a.pagado - b.pagado || a.dia - b.dia);
+}
+
 export function resumenMes(e, movs, hoy = iso(), mes = mesDe(hoy)) {
   const delMes = vivos(movs).filter((m) => mesDe(m.fecha) === mes);
   const gastos = delMes.filter((m) => m.tipo === "g");
@@ -30,19 +40,25 @@ export function resumenMes(e, movs, hoy = iso(), mes = mesDe(hoy)) {
 
   // Proyección: lo variable sigue al ritmo actual; lo fijo no se multiplica, solo se completa hasta su límite.
   const limites = e.limites || {};
+  // En las categorías donde cargaste gastos fijos se reserva justo lo que falta pagar; en las demás, lo que queda del límite.
+  const venc = esActual ? vencimientos(e, movs, hoy) : [], falta = {}, conFijos = new Set(venc.map((v) => v.cat));
+  venc.forEach((v) => { if (!v.pagado) falta[v.cat] = (falta[v.cat] || 0) + v.monto; });
+  const pagadoFijo = {};
+  if (esActual) gastos.forEach((g) => { if (g.fijo) pagadoFijo[g.cat] = (pagadoFijo[g.cat] || 0) + g.monto; });
+  const reserva = (c, x) => (conFijos.has(c.id) ? falta[c.id] || 0 : c.tipo === "fijo" ? Math.max(0, (limites[c.id] || 0) - x) : 0);
   let fijo = 0, variable = 0;
   CATEGORIAS.forEach((c) => {
     const x = porCat[c.id] || 0;
-    if (c.tipo === "fijo") fijo += esActual ? Math.max(x, limites[c.id] || 0) : x;
-    else variable += x;
+    if (c.tipo === "fijo") fijo += esActual ? x + reserva(c, x) : x;
+    else { const p = pagadoFijo[c.id] || 0; variable += x - p; fijo += p + (esActual ? reserva(c, x) : 0); }
   });
   // Los primeros días casi no hay datos: se divide por al menos 5 para no asustar por una compra grande.
   const proyeccion = esActual ? Math.max(gastado, fijo + variable + (variable / Math.max(dia, 5)) * (dias - dia)) : gastado;
 
   // El cupo del día es para gastos variables: pagar el alquiler hoy no te deja sin plata para hoy.
-  const gastadoHoy = suma(gastos.filter((g) => g.fecha === hoy && cat(g.cat).tipo !== "fijo"));
+  const gastadoHoy = suma(gastos.filter((g) => g.fecha === hoy && !g.fijo && cat(g.cat).tipo !== "fijo"));
   const queda = presupuesto - gastado;
-  const fijoPendiente = esActual ? suma(CATEGORIAS.filter((c) => c.tipo === "fijo"), (c) => Math.max(0, (limites[c.id] || 0) - (porCat[c.id] || 0))) : 0;
+  const fijoPendiente = esActual ? suma(CATEGORIAS, (c) => reserva(c, porCat[c.id] || 0)) : 0;
   const diasQuedan = dias - dia + 1;
   const cupoDia = Math.max(0, (queda - fijoPendiente + gastadoHoy) / diasQuedan);
   // Si hoy ya se usó el cupo, lo útil es saber cuánto queda por día desde mañana.
@@ -185,6 +201,8 @@ export function avisos(e, movs, plata, lang, hoy = iso()) {
   const t = (a, b) => (lang === "pt" ? b : a);
   const r = resumenMes(e, movs, hoy);
   const out = [];
+  const vencidos = vencimientos(e, movs, hoy).filter((v) => !v.pagado && v.faltan < 0);
+  if (vencidos.length) out.push({ tono: "mal", txt: vencidos.length === 1 ? t(`${vencidos[0].nombre} venció el ${vencidos[0].dia} y sigue sin pagar.`, `${vencidos[0].nombre} venceu dia ${vencidos[0].dia} e ainda não foi pago.`) : t(`Tenés ${vencidos.length} pagos vencidos por ${plata(suma(vencidos))}.`, `Você tem ${vencidos.length} pagamentos vencidos: ${plata(suma(vencidos))}.`) });
   const nom = (id) => cat(id)[lang];
   if (r.presupuesto > 0 && r.gastos.length >= 3 && r.proyeccion > r.presupuesto)
     out.push({ tono: "mal", txt: t(`A este ritmo cerrás el mes ${plata(r.proyeccion - r.presupuesto)} por encima de tu presupuesto.`, `Nesse ritmo você fecha o mês ${plata(r.proyeccion - r.presupuesto)} acima do orçamento.`) });

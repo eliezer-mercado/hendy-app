@@ -3,7 +3,8 @@ export function calcular(d) {
   const g = d && d.rates && d.rates.PYG, b = d && d.rates && d.rates.BRL;
   if (!(g > 0 && b > 0)) return null;
   const f = new Date((d.time_last_update_unix || 0) * 1000);
-  return { USD: Math.round(g), BRL: Math.round(g / b), fecha: f.toISOString().slice(0, 10) };
+  const de = (m) => (d.rates[m] > 0 ? { [m]: Math.round((g / d.rates[m]) * 100) / 100 } : {});
+  return { USD: Math.round(g), BRL: Math.round(g / b), ...de("ARS"), ...de("UYU"), fecha: f.toISOString().slice(0, 10) };
 }
 export default async function handler(req, res) {
   if (req.method !== "GET") return res.status(405).json({ error: "metodo_no_permitido" });

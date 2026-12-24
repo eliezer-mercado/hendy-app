@@ -3,7 +3,7 @@ import { Bot, Flame, GraduationCap, House, ReceiptText, Target, UserRound } from
 import { Ctx, EN_ARTIFACT } from "./ctx.js";
 import { Marca } from "./componentes.jsx";
 import { cargar, conectarNube, ejemplo, guardar, nuevoId, perfilActivo, quitarPerfil, unir, vacio } from "./lib/estado.js";
-import { abiertas, anotarDia, avanceMeta, esAparte, leccionAbierta, pagarCuota, planDeudas, puntaje, racha, resumenMes } from "./lib/calculos.js";
+import { abiertas, anotarDia, avanceMeta, esAparte, leccionAbierta, pagarCuota, planDeudas, puntaje, racha, resumenMes, vencimientos } from "./lib/calculos.js";
 import { iso, mesDe } from "./lib/fecha.js";
 import { MONEDAS, plata } from "./lib/dinero.js";
 import { cat } from "./data/categorias.js";
@@ -19,6 +19,8 @@ import Pro from "./pantallas/Pro.jsx";
 import Codigos from "./pantallas/Codigos.jsx";
 import Cuenta from "./pantallas/Cuenta.jsx";
 import { acceso, recordarCuenta, rpc, sesion, sincronizar } from "./lib/nube.js";
+import Bloqueo from "./pantallas/Bloqueo.jsx";
+import { leerPin, quitarPin } from "./lib/pin.js";
 import Bienvenida from "./pantallas/Bienvenida.jsx";
 
 // Si algo falla, se muestra una salida en vez de una pantalla en blanco.
@@ -42,6 +44,7 @@ function resumenCoach(e, movs, hoy) {
   return [`fecha ${hoy}; moneda ${e.moneda}`, r.ingreso ? `ingreso mensual ${$(r.ingreso)}, quiere ahorrar ${e.ahorroPct}%, gastado este mes ${$(r.gastado)}, proyección ${$(r.proyeccion)}, límite ${$(r.presupuesto)}` : "sin ingreso cargado",
     "por categoría: " + (Object.entries(r.porCat).map(([k, v]) => `${cat(k).es} ${$(v)}${e.limites[k] ? " de " + $(e.limites[k]) : ""}`).join(", ") || "sin gastos"),
     "metas: " + (e.metas.slice(0, 6).map((m, i) => { const a = avanceMeta(m, hoy); return `meta ${i + 1}: ${$(a.tiene)} de ${$(m.objetivo)}`; }).join("; ") || "ninguna"),
+    "gastos fijos sin pagar este mes: " + (vencimientos(e, movs, hoy).filter((x) => !x.pagado).slice(0, 10).map((x) => `${cat(x.cat).es} ${$(x.monto)} el ${x.dia}`).join(", ") || "ninguno cargado"),
     "deudas: " + (e.deudas.slice(0, 8).map((d, i) => `deuda ${i + 1}: saldo ${$(d.saldo)} al ${d.tasa}% anual, cuota ${$(d.min)}`).join("; ") || "ninguna cargada") + (p && !p.nunca ? `; termina en ${p.meses} meses` : p ? "; las cuotas no cubren los intereses" : ""),
     `diagnóstico: situación ${q.situacion || "-"}, deudas ${q.deuda || "-"}, objetivo ${q.meta || "-"}; puntaje Hendy ${puntaje(e, movs, hoy).total}/100`].join(". ");
 }
@@ -52,6 +55,7 @@ export default function App({ previo }) {
   const [[tab, sub], setRuta] = useState(deHash);
   const [mov, setMov] = useState(previo?.mov || null), [toast, setToast] = useState(null), [borrador, setBorrador] = useState(previo?.borrador || ""), [preg, setPreg] = useState(false);
   const [cuenta, setCuentaE] = useState(() => { const s = !EN_ARTIFACT && sesion(); return s ? { correo: s.correo, ...s.cuenta } : null; }), [verCuenta, setVerCuenta] = useState(false), [sync, setSync] = useState("");
+  const [cerrado, setCerrado] = useState(() => !EN_ARTIFACT && !!leerPin());
   const [hoy, setHoy] = useState(iso);
   const demo = !!ej, { e, movs } = ej || real;
   const setD = demo ? setEj : setReal;
@@ -63,6 +67,8 @@ export default function App({ previo }) {
   useEffect(() => { const f = () => setHoy(iso()); const id = setInterval(f, 30000); document.addEventListener("visibilitychange", f); return () => { clearInterval(id); document.removeEventListener("visibilitychange", f); }; }, []);
   useEffect(() => { if (real.e.ts) guardar(real); nube.current?.(real); }, [real]);
   useEffect(() => { if (EN_ARTIFACT) conectarNube((x) => x && setReal((d) => unir(d, x))).then((f) => { nube.current = f; if (f) f(dRef.current); }).catch(() => {}); }, []);
+  // Con PIN, se vuelve a pedir si la app estuvo más de un minuto en segundo plano.
+  useEffect(() => { let desde = 0; const f = () => { if (document.hidden) desde = Date.now(); else if (desde && Date.now() - desde > 60000 && !EN_ARTIFACT && leerPin()) setCerrado(true); }; document.addEventListener("visibilitychange", f); return () => document.removeEventListener("visibilitychange", f); }, []);
   // Cuenta: trae lo nuevo al abrir y al volver a la app; sube los cambios unos segundos después de hacerlos.
   const setCuenta = useCallback((c) => { const s = sesion(); if (!s) return setCuentaE(null); if (c) recordarCuenta(c); setCuentaE({ correo: s.correo, ...(c || s.cuenta) }); }, []);
   const sincro = useCallback(async (bajar = true) => {
@@ -103,10 +109,16 @@ export default function App({ previo }) {
     if (m) { ponMov(m); actividad("gasto"); }
     avisar(x.deuda.saldo > 0 ? t("Cuota pagada. Debés ", "Parcela paga. Você deve ") + plata(x.deuda.saldo, e.moneda) : t("¡Deuda saldada! Una menos.", "Dívida quitada! Uma a menos."), () => { set((s) => ({ deudas: s.deudas.map((d) => (d.id === deuda.id ? deuda : d)) })); if (m) ponMov({ ...m, del: true, ts: Date.now() }); });
   };
-  const guardarMov = (f) => { const nuevo = !f.id; ponMov({ id: f.id || nuevoId(), tipo: f.tipo, monto: f.monto, cat: f.cat, fecha: f.fecha, nota: f.nota.trim(), ts: Date.now(), ...(f.tipo === "i" ? { aparte: esAparte(f) } : {}), ...(f.deuda && f.tipo === "g" ? { deuda: { ...f.deuda, capital: f.deuda.capital + f.monto - movs.find((x) => x.id === f.id).monto } } : {}) }); if (f.deuda) { const v0 = movs.find((x) => x.id === f.id); moverSaldo(f.deuda.id, f.tipo === "g" ? v0.monto - f.monto : f.deuda.capital); } const gana = nuevo && f.tipo === "g" && !pro && abiertas(e) < 21 && anotarDia(e, hoy).gana; if (nuevo) actividad(f.tipo === "g" ? "gasto" : "ingreso"); if (gana) return avisar(t("Anotado. ¡Ganaste la lección de la semana!", "Anotado. Você ganhou a lição da semana!"), null, [t("Verla", "Ver"), () => ir("academia", LECCIONES[abiertas(e)].id)]); avisar((f.tipo === "g" ? t("Gasto de ", "Gasto de ") : t("Ingreso de ", "Renda de ")) + plata(f.monto, e.moneda) + (nuevo ? (f.tipo === "i" && esAparte(f) ? t(" sumado a tu mes", " somada ao seu mês") : t(" anotado", " anotado")) : t(" actualizado", " atualizado"))); };
+  const pagarFijo = (fijo, monto, anotar) => {
+    const m = anotar && { id: nuevoId(), tipo: "g", monto, cat: fijo.cat, fecha: hoy, nota: fijo.nombre, ts: Date.now(), fijo: fijo.id };
+    if (m) { ponMov(m); actividad("gasto"); } else set((s) => ({ fijos: s.fijos.map((x) => (x.id === fijo.id ? { ...x, listo: mesDe(hoy) } : x)) }));
+    avisar(fijo.nombre + t(": pagado", ": pago"), () => (m ? ponMov({ ...m, del: true, ts: Date.now() }) : set((s) => ({ fijos: s.fijos.map((x) => (x.id === fijo.id ? fijo : x)) }))));
+  };
+  const traerTasas = async () => { const d = await (await fetch("/api/cotizacion")).json(); if (!d.USD || !d.BRL) throw new Error("sin cotización"); set({ tasas: d }); return d; };
+  const guardarMov = (f) => { const nuevo = !f.id; ponMov({ id: f.id || nuevoId(), tipo: f.tipo, monto: f.monto, cat: f.cat, fecha: f.fecha, nota: f.nota.trim(), ts: Date.now(), ...(f.orig ? { orig: f.orig } : {}), ...(f.fijo && f.tipo === "g" ? { fijo: f.fijo } : {}), ...(f.tipo === "i" ? { aparte: esAparte(f) } : {}), ...(f.deuda && f.tipo === "g" ? { deuda: { ...f.deuda, capital: f.deuda.capital + f.monto - movs.find((x) => x.id === f.id).monto } } : {}) }); if (f.deuda) { const v0 = movs.find((x) => x.id === f.id); moverSaldo(f.deuda.id, f.tipo === "g" ? v0.monto - f.monto : f.deuda.capital); } const gana = nuevo && f.tipo === "g" && !pro && abiertas(e) < 21 && anotarDia(e, hoy).gana; if (nuevo) actividad(f.tipo === "g" ? "gasto" : "ingreso"); if (gana) return avisar(t("Anotado. ¡Ganaste la lección de la semana!", "Anotado. Você ganhou a lição da semana!"), null, [t("Verla", "Ver"), () => ir("academia", LECCIONES[abiertas(e)].id)]); avisar((f.tipo === "g" ? t("Gasto de ", "Gasto de ") : t("Ingreso de ", "Renda de ")) + plata(f.monto, e.moneda) + (nuevo ? (f.tipo === "i" && esAparte(f) ? t(" sumado a tu mes", " somada ao seu mês") : t(" anotado", " anotado")) : t(" actualizado", " atualizado"))); };
   const borrarMov = (id) => { const m = movs.find((x) => x.id === id); ponMov({ ...m, del: true, ts: Date.now() }); if (m.deuda) moverSaldo(m.deuda.id, m.deuda.capital); avisar(m.deuda ? t("Pago borrado. El saldo de la deuda volvió a subir.", "Pagamento apagado. O saldo da dívida voltou a subir.") : t("Movimiento borrado", "Movimento apagado"), () => { ponMov({ ...m, ts: Date.now() }); if (m.deuda) moverSaldo(m.deuda.id, -m.deuda.capital); setToast(null); }); };
   const cambiarMoneda = (moneda, k) => setD((d) => { const dec = moneda === "PYG" ? 1 : 100, c = (n) => Math.round(n * k * dec) / dec, ts = Date.now(), s = d.e;
-    return { e: { ...s, ts, moneda, ingreso: c(s.ingreso), extraDeuda: c(s.extraDeuda), limites: Object.fromEntries(Object.entries(s.limites).map(([a, b]) => [a, c(b)])), metas: s.metas.map((m) => ({ ...m, objetivo: c(m.objetivo), base: c(m.base), aportes: m.aportes.map((a) => ({ ...a, m: c(a.m) })) })), deudas: s.deudas.map((x) => ({ ...x, saldo: c(x.saldo), min: c(x.min) })) }, movs: d.movs.map((m) => (m.del ? m : { ...m, monto: c(m.monto), ts, ...(m.deuda ? { deuda: { ...m.deuda, capital: c(m.deuda.capital) } } : {}) })) }; });
+    return { e: { ...s, ts, moneda, ingreso: c(s.ingreso), extraDeuda: c(s.extraDeuda), limites: Object.fromEntries(Object.entries(s.limites).map(([a, b]) => [a, c(b)])), metas: s.metas.map((m) => ({ ...m, objetivo: c(m.objetivo), base: c(m.base), aportes: m.aportes.map((a) => ({ ...a, m: c(a.m) })) })), deudas: s.deudas.map((x) => ({ ...x, saldo: c(x.saldo), min: c(x.min) })), fijos: s.fijos.map((x) => ({ ...x, monto: c(x.monto) })) }, movs: d.movs.map((m) => (m.del ? m : { ...m, monto: c(m.monto), ts, ...(m.orig ? { orig: { ...m.orig, t: 0 } } : {}), ...(m.deuda ? { deuda: { ...m.deuda, capital: c(m.deuda.capital) } } : {}) })) }; });
   const completar = (id) => { set((s) => ({ lecciones: s.lecciones.includes(id) ? s.lecciones : [...s.lecciones, id] })); actividad("leccion", 20); };
 
   const preguntar = async (charla) => {
@@ -121,17 +133,18 @@ export default function App({ previo }) {
     const d = await r.json(); if (d.cuenta) setCuenta(d.cuenta); const txt = d.content?.[0]?.text; if (!r.ok || !txt) throw new Error("sin respuesta"); return txt;
   };
 
-  const v = { e, movs, t, set, hoy, ir, sub, setSub, avisar, mision, actividad, guardarMov, borrarMov, pagarDeuda, cambiarMoneda, completar, preguntar, borrador, setBorrador, demo,
+  const v = { e, movs, t, set, hoy, ir, sub, setSub, avisar, mision, actividad, guardarMov, borrarMov, pagarDeuda, pagarFijo, traerTasas, cambiarMoneda, completar, preguntar, borrador, setBorrador, demo,
     pro, proHasta, cuenta, setCuenta, sync, sincro, abrirCuenta: () => setVerCuenta(true), coachUso: cuenta?.tope ? { mes: cuenta.mes, n: cuenta.coach, tope: cuenta.tope } : real.e.coach,
     sumarPregunta: () => setReal((d) => ({ ...d, e: { ...d.e, ts: Date.now(), coach: { mes: hoy.slice(0, 7), n: (d.e.coach.mes === hoy.slice(0, 7) ? d.e.coach.n : 0) + 1 } } })), abrirMov: (m) => setMov(m?.nativeEvent ? {} : m || {}), rehacer: () => setPreg(true),
     verDemo: () => { setEj(ejemplo(e.lang)); ir("inicio"); }, salirDemo: () => { setEj(null); ir("inicio"); },
     reemplazar: (d) => setReal((x) => ({ e: { ...d.e, proHasta: x.e.proHasta }, movs: unir({ e: vacio(), movs: d.movs.map((m) => ({ ...m, ts: Date.now() })) }, x).movs })),
-    borrarTodo: () => { if (perfilActivo && !EN_ARTIFACT) return quitarPerfil(perfilActivo); setReal((d) => ({ e: { ...vacio(), ts: Date.now(), lang: d.e.lang, proHasta: d.e.proHasta }, movs: d.movs.map((m) => ({ id: m.id, del: true, ts: Date.now(), tipo: "g", monto: 0, cat: "otros", fecha: hoy, nota: "" })) })); try { localStorage.removeItem("hendy_v5"); } catch { /* sin acceso */ } ir("inicio"); } };
+    borrarTodo: () => { if (perfilActivo && !EN_ARTIFACT) return quitarPerfil(perfilActivo); setReal((d) => ({ e: { ...vacio(), ts: Date.now(), lang: d.e.lang, proHasta: d.e.proHasta }, movs: d.movs.map((m) => ({ id: m.id, del: true, ts: Date.now(), tipo: "g", monto: 0, cat: "otros", fecha: hoy, nota: "" })) })); quitarPin(); try { localStorage.removeItem("hendy_v5"); } catch { /* sin acceso */ } ir("inicio"); } };
 
   const listo = demo || !!e.nombre;
   const n = racha(e.dias, hoy);
   const NAV = useMemo(() => [["inicio", House, t("Inicio", "Início")], ["gastos", ReceiptText, "Gastos"], ["plan", Target, t("Plan", "Plano")], ["academia", GraduationCap, "Academia"], ["coach", Bot, "Coach"]], [t]);
   const P = { inicio: Inicio, gastos: Gastos, plan: Plan, academia: Academia, coach: Coach, perfil: Perfil, pro: Pro, codigos: Codigos }[tab];
+  if (cerrado) return <Ctx.Provider value={v}><Red><Bloqueo alAbrir={() => setCerrado(false)} /></Red></Ctx.Provider>;
   return <Ctx.Provider value={v}><Red>
     {!listo || preg ? <Bienvenida soloPreguntas={preg} onFin={() => { setPreg(false); scrollTo(0, 0); }} /> : <div className="app">
       <a className="salto" href="#inicio" onClick={(ev) => { ev.preventDefault(); document.querySelector("main").focus(); }}>{t("Ir al contenido", "Ir ao conteúdo")}</a>

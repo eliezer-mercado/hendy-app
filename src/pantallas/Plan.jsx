@@ -3,9 +3,10 @@ import { Plus, Pencil, Check } from "lucide-react";
 import { useHendy, EN_ARTIFACT } from "../ctx.js";
 import { Barra, Hoja, Numero, Segmentos, Texto, Vacio } from "../componentes.jsx";
 import { ahorro, avanceMeta, credito, pagarCuota, planDeudas, resumenMes } from "../lib/calculos.js";
-import { plata, numero, MONEDAS } from "../lib/dinero.js";
+import { plata, numero, MONEDAS, TASAS_REF as REF } from "../lib/dinero.js";
 import { nombreMes, sumarMeses, mesDe, fechaCorta } from "../lib/fecha.js";
 import { nuevoId } from "../lib/estado.js";
+import Fijos from "./Fijos.jsx";
 
 function HojaMeta({ meta, onCerrar }) {
   const { e, set, t, hoy, avisar } = useHendy();
@@ -56,21 +57,22 @@ function Metas() {
 
 function HojaDeuda({ deuda, onCerrar }) {
   const { e, set, t, avisar } = useHendy();
-  const [f, setF] = useState(() => ({ nombre: "", saldo: 0, tasa: 0, min: 0, ...deuda }));
+  const [f, setF] = useState(() => ({ nombre: "", saldo: 0, tasa: 0, min: 0, dia: 0, ...deuda }));
   const pon = (x) => setF((v) => ({ ...v, ...x }));
   const corto = f.min > 0 && f.saldo > 0 && f.min <= (f.saldo * f.tasa) / 1200;
   return <Hoja titulo={deuda?.id ? t("Editar deuda", "Editar dívida") : t("Nueva deuda", "Nova dívida")} onCerrar={onCerrar}>
-    <form onSubmit={(ev) => { ev.preventDefault(); if (!f.nombre.trim() || !f.min) return; set((s) => ({ deudas: f.id ? s.deudas.map((d) => (d.id === f.id ? f : d)) : [...s.deudas, { ...f, id: nuevoId() }] })); onCerrar(); }}>
+    <form onSubmit={(ev) => { ev.preventDefault(); if (!f.nombre.trim() || !f.min || f.dia > 31) return; set((s) => ({ deudas: f.id ? s.deudas.map((d) => (d.id === f.id ? f : d)) : [...s.deudas, { ...f, id: nuevoId() }] })); onCerrar(); }}>
       <Texto id="deuda-nombre" etiqueta={t("¿A quién o de qué?", "Para quem ou de quê?")} valor={f.nombre} onCambio={(nombre) => pon({ nombre })} maxLength={50} placeholder={t("Ej.: tarjeta", "Ex.: cartão")} />
       <Numero id="deuda-saldo" moneda valor={f.saldo} onCambio={(saldo) => pon({ saldo })} etiqueta={t("Cuánto debés hoy", "Quanto deve hoje")} />
       <div className="par"><Numero id="deuda-min" moneda valor={f.min} onCambio={(min) => pon({ min })} etiqueta={t("Cuota por mes", "Parcela por mês")} /><Numero id="deuda-tasa" dec={2} sufijo="%" valor={f.tasa} onCambio={(tasa) => pon({ tasa })} etiqueta={t("Tasa anual", "Taxa anual")} ayuda={t("Fiado sin interés: 0", "Fiado sem juros: 0")} /></div>
+      <Numero id="deuda-dia" valor={f.dia} onCambio={(dia) => pon({ dia })} etiqueta={t("Día de pago (opcional)", "Dia de pagamento (opcional)")} ayuda={f.dia > 31 ? t("Entre 1 y 31", "Entre 1 e 31") : t("Para avisarte antes de que venza.", "Para avisar antes do vencimento.")} />
       {corto && <p className="alerta">{t("Esa cuota no cubre ni el interés: la deuda crece aunque pagues.", "Essa parcela não cobre nem os juros: a dívida cresce mesmo pagando.")}</p>}
-      <button className="btn" disabled={!f.nombre.trim() || !f.min}>{t("Guardar deuda", "Salvar dívida")}</button>
+      <button className="btn" disabled={!f.nombre.trim() || !f.min || f.dia > 31}>{t("Guardar deuda", "Salvar dívida")}</button>
       {f.id && <button type="button" className="btn sec peligro" onClick={() => { const antes = e.deudas; set({ deudas: e.deudas.filter((d) => d.id !== f.id) }); avisar(t("Deuda borrada", "Dívida apagada"), () => set({ deudas: antes })); onCerrar(); }}>{t("Borrar deuda", "Apagar dívida")}</button>}
     </form></Hoja>;
 }
 
-function HojaPago({ deuda, onCerrar }) {
+export function HojaPago({ deuda, onCerrar }) {
   const { e, t, hoy, pagarDeuda } = useHendy();
   const dec = MONEDAS[e.moneda].dec, tope = pagarCuota(deuda, 0, mesDe(hoy), dec).debe;
   const [n, setN] = useState(Math.min(deuda.min, tope)), [anotar, setAnotar] = useState(true);
@@ -107,15 +109,14 @@ function Deudas() {
   </>;
 }
 
-const REF = { USD: 5922, BRL: 1138, fecha: "2026-08-28" };
 function Simular() {
-  const { e, set, t, hoy } = useHendy();
+  const { e, set, t, hoy, traerTasas } = useHendy();
   const [que, setQue] = useState("credito");
   const [c, setC] = useState({ p: 0, r: 24, n: 12 }), [a, setA] = useState({ p: 0, r: 6, n: 24 });
   const [x, setX] = useState({ de: "BRL", n: 100 }), [trae, setTrae] = useState("");
   const $ = (n) => plata(n, e.moneda), cr = credito(c.p, c.r, c.n), ah = ahorro(a.p, a.r, a.n), r = resumenMes(e, [], hoy);
   const T = e.tasas || REF, enG = { PYG: 1, USD: T.USD, BRL: T.BRL };
-  const traer = async () => { setTrae("..."); try { const d = await (await fetch("/api/cotizacion")).json(); if (!d.USD || !d.BRL) throw 0; set({ tasas: { USD: d.USD, BRL: d.BRL, fecha: d.fecha } }); setTrae(""); } catch { setTrae(t("No se pudo traer. Cargala a mano.", "Não foi possível buscar. Digite à mão.")); } };
+  const traer = async () => { setTrae("..."); try { await traerTasas(); setTrae(""); } catch { setTrae(t("No se pudo traer. Cargala a mano.", "Não foi possível buscar. Digite à mão.")); } };
   return <>
     <Segmentos etiqueta={t("Simulador", "Simulador")} valor={que} onCambio={setQue} opciones={[["credito", t("Crédito", "Crédito")], ["ahorro", t("Ahorro", "Poupança")], ["cambio", t("Cambio", "Câmbio")]]} />
     {que === "credito" && <div className="dos"><section><Numero id="cr-p" moneda valor={c.p} onCambio={(p) => setC({ ...c, p })} etiqueta={t("Cuánto pedís", "Quanto você pede")} /><div className="par"><Numero id="cr-r" dec={2} sufijo="%" valor={c.r} onCambio={(r) => setC({ ...c, r })} etiqueta={t("Tasa anual", "Taxa anual")} /><Numero id="cr-n" valor={c.n} onCambio={(n) => setC({ ...c, n })} etiqueta={t("Meses", "Meses")} /></div></section>
@@ -131,8 +132,8 @@ function Simular() {
 
 export default function Plan() {
   const { t, sub, setSub } = useHendy();
-  const v = ["metas", "deudas", "simular"].includes(sub) ? sub : "metas";
+  const v = ["metas", "fijos", "deudas", "simular"].includes(sub) ? sub : "metas";
   return <div className="ancho cuerpo"><header className="cab"><h1>{t("Tu plan", "Seu plano")}</h1></header>
-    <Segmentos etiqueta={t("Sección", "Seção")} valor={v} onCambio={setSub} opciones={[["metas", t("Metas", "Metas")], ["deudas", t("Deudas", "Dívidas")], ["simular", t("Simular", "Simular")]]} />
-    <div className="pila">{v === "metas" ? <Metas /> : v === "deudas" ? <Deudas /> : <Simular />}</div></div>;
+    <Segmentos etiqueta={t("Sección", "Seção")} valor={v} onCambio={setSub} opciones={[["metas", t("Metas", "Metas")], ["fijos", t("Fijos", "Fixos")], ["deudas", t("Deudas", "Dívidas")], ["simular", t("Simular", "Simular")]]} />
+    <div className="pila">{v === "metas" ? <Metas /> : v === "fijos" ? <Fijos /> : v === "deudas" ? <Deudas /> : <Simular />}</div></div>;
 }

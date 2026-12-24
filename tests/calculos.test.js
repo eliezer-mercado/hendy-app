@@ -1,7 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import * as c from "../src/lib/calculos.js";
-import { leer, alEscribir, plata, numero } from "../src/lib/dinero.js";
+const { resumenMes, vencimientos } = c;
+import { leer, alEscribir, plata, numero, cambio, redondear } from "../src/lib/dinero.js";
 import { iso, sumarDias, sumarMeses, diasDelMes } from "../src/lib/fecha.js";
 import { vacio, migrarV5, unir, ejemplo, validarRespaldo } from "../src/lib/estado.js";
 import { LECCIONES } from "../src/data/lecciones.js";
@@ -102,4 +103,27 @@ test("lección semanal: 3 días distintos de la misma semana, una sola vez", () 
 test("cierre de mes: totales, categorías y comparación", () => {
   const e = { ...vacio(), ingreso: 1000 }, x = c.cierre(e, [g("2026-10-02", 100), g("2026-11-01", 300), g("2026-11-02", 100, "salidas"), g("2026-11-02", 50), g("2026-11-05", 1), g("2026-11-06", 1)], "2026-11", "2026-12-23");
   assert.equal(x.gastado, 452); assert.equal(x.sobro, 548); assert.equal(x.top[0].id, "comida"); assert.equal(x.top[0].antes, 100); assert.equal(x.anotados, 4); assert.ok(x.vale); assert.equal(x.proyeccion, 452);
+});
+test("gastos fijos: se reservan hasta pagarlos y no consumen el cupo de hoy", () => {
+  const e = { ...vacio(), ingreso: 4000000, ahorroPct: 0, limites: { casa: 1500000 }, fijos: [{ id: "a", nombre: "Alquiler", monto: 1000000, cat: "casa", dia: 5 }, { id: "g", nombre: "Gimnasio", monto: 200000, cat: "salud", dia: 31 }] };
+  const antes = resumenMes(e, [], "2026-11-10");
+  assert.equal(antes.fijoPendiente, 1200000);
+  const pago = { id: "m", tipo: "g", monto: 1000000, cat: "casa", fecha: "2026-11-10", fijo: "a", ts: 1 };
+  const r = resumenMes(e, [pago], "2026-11-10");
+  assert.equal(r.fijoPendiente, 200000); assert.equal(r.gastadoHoy, 0); assert.equal(Math.round(r.cupoDia), Math.round(antes.cupoDia)); assert.equal(r.proyeccion, 1200000);
+  const gim = resumenMes(e, [pago, { ...pago, id: "n", monto: 200000, cat: "salud", fijo: "g" }], "2026-11-10");
+  assert.equal(gim.proyeccion, 1200000); assert.equal(gim.gastadoHoy, 0);
+});
+test("vencimientos: día 31 en meses cortos, vencido, pagado, borrado y mes nuevo", () => {
+  const e = { ...vacio(), fijos: [{ id: "a", nombre: "Luz", monto: 10, cat: "servicios", dia: 31 }, { id: "b", nombre: "Agua", monto: 5, cat: "servicios", dia: 3, listo: "2026-11" }], deudas: [{ id: "d", nombre: "Moto", saldo: 50, min: 100, tasa: 0, dia: 8 }, { id: "x", nombre: "Fiado", saldo: 50, min: 10, tasa: 0 }] };
+  const v = vencimientos(e, [], "2026-11-10"), de = (id) => v.find((x) => x.id === id);
+  assert.equal(v.length, 3); assert.equal(de("a").fecha, "2026-11-30"); assert.equal(de("b").pagado, true); assert.equal(de("d").faltan, -2); assert.equal(de("d").monto, 50);
+  const m = { id: "m", tipo: "g", monto: 10, cat: "servicios", fecha: "2026-11-09", fijo: "a", ts: 1 };
+  assert.equal(vencimientos(e, [m], "2026-11-10").find((x) => x.id === "a").pagado, true);
+  assert.equal(vencimientos(e, [{ ...m, del: true }], "2026-11-10").find((x) => x.id === "a").pagado, false);
+  assert.equal(vencimientos(e, [m], "2026-12-01").find((x) => x.id === "a").pagado, false); assert.equal(vencimientos(e, [], "2026-12-01").find((x) => x.id === "b").pagado, false);
+});
+test("otra moneda: dólares y reales a guaraníes, y al revés", () => {
+  const T = { USD: 6000, BRL: 1200 };
+  assert.equal(cambio(T, "USD", "PYG"), 6000); assert.equal(cambio(T, "USD", "BRL"), 5); assert.equal(redondear(32.5 * cambio(T, "USD", "PYG"), "PYG"), 195000); assert.equal(redondear(1000 * cambio(T, "PYG", "BRL"), "BRL"), 0.83); assert.equal(cambio(T, "ARS", "PYG"), 0);
 });

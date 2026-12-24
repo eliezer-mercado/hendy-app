@@ -6,6 +6,8 @@ create function auth.uid() returns uuid language sql stable as $$ select nullif(
 grant usage on schema auth to anon, authenticated;
 \i base/001_cuentas.sql
 \i base/001_cuentas.sql
+\i base/002_codigos_anuales.sql
+\i base/002_codigos_anuales.sql
 insert into public.duenos values ('dueno@x.com');
 insert into auth.users values ('00000000-0000-0000-0000-00000000000a','dueno@x.com',now()),('00000000-0000-0000-0000-00000000000b','b@x.com',now()),('00000000-0000-0000-0000-00000000000c','dueno@x.com',null);
 create function public.falla(q text) returns text language plpgsql as $$ begin execute q; return 'PASO'; exception when others then return sqlstate; end $$;
@@ -21,6 +23,9 @@ set t.uid='00000000-0000-0000-0000-00000000000a'; select traer_datos() as "nulo:
 select crear_codigo('Ana')->>'codigo' as k \gset
 set t.uid='00000000-0000-0000-0000-00000000000b';
 select round(((activar_codigo(lower(:'k'))->>'pro_hasta')::bigint/1000 - extract(epoch from now()))/86400) as "37", activar_codigo(:'k') as usado, activar_codigo('HND-1') as invalido;
+set t.uid='00000000-0000-0000-0000-00000000000a'; select crear_codigo('Beto',365)->>'codigo' as k2 \gset
+select falla('select public.crear_codigo(''x'',9999)') as "22023";
+set t.uid='00000000-0000-0000-0000-00000000000b'; select falla('select public.crear_codigo(''x'',365)') as "42501", round(((activar_codigo(:'k2')->>'pro_hasta')::bigint/1000 - extract(epoch from now()))/86400) as "402";
 select coach_sumar()->>'coach' as "1", mi_cuenta()->>'tope' as "100";
 set t.uid='00000000-0000-0000-0000-00000000000a'; select panel();
 set t.uid='00000000-0000-0000-0000-00000000000b'; select borrar_cuenta(); reset role; select count(*) as "0" from datos;
