@@ -94,36 +94,36 @@ export const TEMAS = [
      "titulo": "Cuánto cuesta de verdad empezar el año",
      "cat": "Básicos",
      "gancho": "La matrícula es lo que se ve. Lo demás aparece después.",
-     "cuerpo": "Cuando pensás en la vuelta a clases, pensás en la matrícula y los útiles. Falta sumar el uniforme, el calzado, el pasaje, la merienda y la cuota de todos los meses.\n\nHacé dos listas. En una poné lo que pagás una sola vez: matrícula, útiles, uniforme. En la otra, lo que vuelve cada mes: cuota, pasaje, merienda.\n\nLa segunda parece más chica y por eso se olvida, pero se repite todo el año.\n\nSirve igual si el que estudia sos vos: facultad, instituto o un curso corto.",
-     "dato": "Una vez: matrícula G 400.000, útiles G 250.000 y uniforme G 350.000, son G 1.000.000. Por mes: cuota G 300.000, pasaje G 120.000 y merienda G 80.000, son G 500.000. En 10 meses, G 5.000.000.",
+     "cuerpo": "Cuando pensás en la vuelta a clases, pensás en la matrícula y los útiles. Falta sumar el uniforme, el calzado, el transporte, la merienda y la cuota de todos los meses.\n\nHacé dos listas. En una poné lo que pagás una sola vez: matrícula, útiles, uniforme. En la otra, lo que vuelve cada mes: cuota, transporte, merienda.\n\nLa segunda parece más chica y por eso se olvida, pero se repite todo el año.\n\nSirve igual si el que estudia sos vos: facultad, instituto o un curso corto.",
+     "dato": "Una vez: matrícula G 400.000, útiles G 250.000 y uniforme G 350.000, son G 1.000.000. Por mes: cuota G 300.000, transporte G 250.000 y merienda G 350.000, son G 900.000. En 10 meses, G 9.000.000.",
      "accion": "Este mes hacé las dos listas y cargá en Plan, Fijos, lo que se repite cada mes.",
      "quiz": {
       "p": "¿Cuál de estos gastos vuelve todos los meses?",
       "o": [
        "El uniforme nuevo",
        "La matrícula",
-       "El pasaje para ir a clases"
+       "El transporte para ir a clases"
       ],
       "r": 2,
-      "e": "El pasaje se repite todo el año. La matrícula y el uniforme se pagan una vez."
+      "e": "El transporte se repite todo el año. La matrícula y el uniforme se pagan una vez."
      }
     },
     "pt": {
      "titulo": "Quanto custa de verdade começar o ano",
      "cat": "Básicos",
      "gancho": "A matrícula é o que se vê. O resto aparece depois.",
-     "cuerpo": "Quando você pensa na volta às aulas, pensa na matrícula e no material. Falta somar o uniforme, o calçado, a passagem, o lanche e a mensalidade.\n\nFaça duas listas. Em uma, coloque o que paga uma vez só: matrícula, material, uniforme. Na outra, o que volta todo mês: mensalidade, passagem, lanche.\n\nA segunda parece menor e por isso é esquecida, mas se repete o ano todo.\n\nVale também se quem estuda é você: faculdade, curso técnico ou um curso rápido.",
-     "dato": "Uma vez: matrícula R$ 400, material R$ 250 e uniforme R$ 350, são R$ 1.000. Por mês: mensalidade R$ 300, passagem R$ 120 e lanche R$ 80, são R$ 500. Em 10 meses, R$ 5.000.",
+     "cuerpo": "Quando você pensa na volta às aulas, pensa na matrícula e no material. Falta somar o uniforme, o calçado, o transporte, o lanche e a mensalidade.\n\nFaça duas listas. Em uma, coloque o que paga uma vez só: matrícula, material, uniforme. Na outra, o que volta todo mês: mensalidade, transporte, lanche.\n\nA segunda parece menor e por isso é esquecida, mas se repete o ano todo.\n\nVale também se quem estuda é você: faculdade, curso técnico ou um curso rápido.",
+     "dato": "Uma vez: matrícula R$ 400, material R$ 250 e uniforme R$ 350, são R$ 1.000. Por mês: mensalidade R$ 300, transporte R$ 250 e lanche R$ 350, são R$ 900. Em 10 meses, R$ 9.000.",
      "accion": "Este mês faça as duas listas e cadastre em Plano, Fixos, o que se repete todo mês.",
      "quiz": {
       "p": "Qual destes gastos volta todo mês?",
       "o": [
        "O uniforme novo",
        "A matrícula",
-       "A passagem para ir às aulas"
+       "O transporte para ir às aulas"
       ],
       "r": 2,
-      "e": "A passagem se repete o ano todo. A matrícula e o uniforme são pagos uma vez."
+      "e": "O transporte se repete o ano todo. A matrícula e o uniforme são pagos uma vez."
      }
     }
    },
@@ -132,7 +132,7 @@ export const TEMAS = [
     "es": {
      "titulo": "Qué comprar ahora y qué puede esperar",
      "cat": "Ahorro",
-     "gancho": "La lista de útiles no se compra toda el mismo día.",
+     "gancho": "Los útiles no se compran todos el mismo día.",
      "cuerpo": "La lista del colegio viene entera, pero no hace falta comprarla entera antes del primer día.\n\nSeparala en tres: lo que ya tenés en casa de otro año, lo que se usa la primera semana y lo que se va a usar más adelante. Revisá primero lo que tenés en casa.\n\nSi no sabés para cuándo es algo, preguntá en el colegio. Muchas cosas pueden esperar unas semanas, cuando ya pasó el apuro.\n\nY andá a la librería con la lista escrita y un monto máximo. Con los chicos al lado, la plata se va sola.",
      "dato": "Lista completa: G 450.000. En casa ya tenés G 90.000 y otros G 160.000 pueden esperar. Ahora gastás G 200.000.",
      "accion": "Este mes marcá en la lista lo que piden para la primera semana y comprá solo eso.",
@@ -150,7 +150,7 @@ export const TEMAS = [
     "pt": {
      "titulo": "O que comprar agora e o que pode esperar",
      "cat": "Poupança",
-     "gancho": "A lista de material não se compra toda no mesmo dia.",
+     "gancho": "O material não se compra todo no mesmo dia.",
      "cuerpo": "A lista da escola vem inteira, mas não precisa comprar tudo antes do primeiro dia.\n\nSepare em três: o que você já tem em casa de outro ano, o que se usa na primeira semana e o que vai ser usado mais para a frente. Olhe primeiro o que tem em casa.\n\nSe não souber para quando é alguma coisa, pergunte na escola. Muita coisa pode esperar algumas semanas, quando a correria já passou.\n\nE vá à papelaria com a lista escrita e um valor máximo. Com as crianças do lado, o dinheiro some.",
      "dato": "Lista completa: R$ 450. Em casa você já tem R$ 90 e outros R$ 160 podem esperar. Agora gasta R$ 200.",
      "accion": "Este mês marque na lista o que pedem para a primeira semana e compre só isso.",
@@ -258,7 +258,7 @@ export const TEMAS = [
      "cat": "Básicos",
      "gancho": "Si no decidís cuánto va para el gusto, el gusto se lleva todo.",
      "cuerpo": "Cobraste por primera vez y dan ganas de gastarlo todo. Darte un gusto está bien: te lo ganaste.\n\nLo que conviene es ponerle un número a ese gusto antes de salir a comprar.\n\nUna forma simple es dividir la plata en tres el mismo día: lo que necesitás hasta el próximo cobro, lo que guardás y lo que disfrutás.\n\nNo importa si el monto es chico. Estás armando la costumbre, y esa te va a servir cuando ganes más.",
-     "dato": "Cobraste G 800.000. Necesitás G 500.000 para el mes, guardás G 80.000 y te quedan G 220.000 para disfrutar.",
+     "dato": "El salario mínimo es de G 3.044.000 desde julio de 2026. Con el 9% de IPS descontado, cobrás unos G 2.770.000. Si necesitás G 1.900.000 para el mes y guardás G 270.000, te quedan G 600.000 para disfrutar.",
      "accion": "Este mes, el día que cobres, dividí la plata en tres antes de gastar.",
      "quiz": {
       "p": "Cobrás tu primer sueldo. ¿Cuándo decidís cuánto guardar?",
@@ -276,7 +276,7 @@ export const TEMAS = [
      "cat": "Básicos",
      "gancho": "Se você não decide quanto vai para o lazer, o lazer leva tudo.",
      "cuerpo": "Você recebeu pela primeira vez e dá vontade de gastar tudo. Dar um presente a si mesmo está certo: você mereceu.\n\nO que compensa é colocar um número nesse presente antes de sair para comprar.\n\nUm jeito simples é dividir o dinheiro em três no mesmo dia: o que precisa até o próximo pagamento, o que guarda e o que aproveita.\n\nNão importa se o valor é pequeno. Você está criando o costume, e ele vai servir quando ganhar mais.",
-     "dato": "Você recebeu R$ 800. Precisa de R$ 500 para o mês, guarda R$ 80 e sobram R$ 220 para aproveitar.",
+     "dato": "O salário mínimo é de R$ 1.743 em 2027. Com cerca de R$ 130 de INSS descontados, você recebe uns R$ 1.610. Se precisa de R$ 1.100 para o mês e guarda R$ 160, sobram R$ 350 para aproveitar.",
      "accion": "Este mês, no dia em que receber, divida o dinheiro em três antes de gastar.",
      "quiz": {
       "p": "Você recebe seu primeiro salário. Quando decide quanto guardar?",
@@ -296,36 +296,36 @@ export const TEMAS = [
      "titulo": "Cuánto cobrar por tu trabajo",
      "cat": "Emprender",
      "gancho": "Cobrar muy barato para que te elijan te puede salir caro.",
-     "cuerpo": "Cuando empezás, la duda es siempre la misma: cuánto pido. Y por miedo a que digan que no, a veces pedís menos de lo que te cuesta.\n\nAntes de dar un precio, sumá lo que gastás en materiales y pasaje. Después contá las horas, incluido el viaje, y multiplicalas por lo que querés ganar por hora.\n\nPreguntá también cuánto cobran otros por lo mismo en tu zona. Así sabés si estás muy abajo o muy arriba.\n\nDejá claro qué incluye el precio y cuándo te pagan. Con un mensaje de WhatsApp ya queda escrito.",
-     "dato": "4 horas a G 25.000 son G 100.000. Sumale G 30.000 de materiales y G 10.000 de pasaje: tenés que cobrar G 140.000.",
+     "cuerpo": "Cuando empezás, la duda es siempre la misma: cuánto pido. Y por miedo a que digan que no, a veces pedís menos de lo que te cuesta.\n\nAntes de dar un precio, sumá lo que gastás en materiales y traslado. Después contá las horas, incluido el viaje, y multiplicalas por lo que querés ganar por hora.\n\nPreguntá también cuánto cobran otros por lo mismo en tu zona. Así sabés si estás muy abajo o muy arriba.\n\nDejá claro qué incluye el precio y cuándo te pagan. Con un mensaje de WhatsApp ya queda escrito.",
+     "dato": "4 horas a G 25.000 son G 100.000. Sumale G 30.000 de materiales y G 10.000 de traslado: tenés que cobrar G 140.000.",
      "accion": "Este mes hacé esta cuenta con un trabajo que ya hiciste y fijate si cobraste bien.",
      "quiz": {
-      "p": "Es un trabajo de 3 horas. Querés ganar G 20.000 por hora y gastás G 15.000 en materiales. ¿Cuánto cobrás?",
+      "p": "Es un trabajo de 3 horas. Querés ganar G 20.000 por hora y gastás G 100.000 en materiales. ¿Cuánto cobrás?",
       "o": [
-       "G 75.000",
+       "G 160.000",
        "G 60.000",
-       "G 35.000"
+       "G 120.000"
       ],
       "r": 0,
-      "e": "3 horas por G 20.000 son G 60.000, más G 15.000 de materiales."
+      "e": "3 horas por G 20.000 son G 60.000, más G 100.000 de materiales."
      }
     },
     "pt": {
      "titulo": "Quanto cobrar pelo seu trabalho",
      "cat": "Empreender",
      "gancho": "Cobrar muito barato para ser escolhido pode sair caro.",
-     "cuerpo": "Quando você começa, a dúvida é sempre a mesma: quanto eu peço. E por medo de ouvir não, às vezes pede menos do que custa.\n\nAntes de dar um preço, some o que gasta em material e passagem. Depois conte as horas, incluindo o trajeto, e multiplique pelo que quer ganhar por hora.\n\nPergunte também quanto outros cobram pela mesma coisa na sua região. Assim você sabe se está muito abaixo ou muito acima.\n\nDeixe claro o que o preço inclui e quando pagam. Uma mensagem de WhatsApp já deixa por escrito.",
-     "dato": "4 horas a R$ 25 são R$ 100. Some R$ 30 de material e R$ 10 de passagem: você tem que cobrar R$ 140.",
+     "cuerpo": "Quando você começa, a dúvida é sempre a mesma: quanto eu peço. E por medo de ouvir não, às vezes pede menos do que custa.\n\nAntes de dar um preço, some o que gasta em material e deslocamento. Depois conte as horas, incluindo o trajeto, e multiplique pelo que quer ganhar por hora.\n\nPergunte também quanto outros cobram pela mesma coisa na sua região. Assim você sabe se está muito abaixo ou muito acima.\n\nDeixe claro o que o preço inclui e quando pagam. Uma mensagem de WhatsApp já deixa por escrito.",
+     "dato": "4 horas a R$ 25 são R$ 100. Some R$ 30 de material e R$ 10 de deslocamento: você tem que cobrar R$ 140.",
      "accion": "Este mês faça esta conta com um trabalho que você já fez e veja se cobrou bem.",
      "quiz": {
-      "p": "É um trabalho de 3 horas. Você quer ganhar R$ 20 por hora e gasta R$ 15 em material. Quanto cobra?",
+      "p": "É um trabalho de 3 horas. Você quer ganhar R$ 20 por hora e gasta R$ 100 em material. Quanto cobra?",
       "o": [
-       "R$ 75",
+       "R$ 160",
        "R$ 60",
-       "R$ 35"
+       "R$ 120"
       ],
       "r": 0,
-      "e": "3 horas a R$ 20 são R$ 60, mais R$ 15 de material."
+      "e": "3 horas a R$ 20 são R$ 60, mais R$ 100 de material."
      }
     }
    },
@@ -335,8 +335,8 @@ export const TEMAS = [
      "titulo": "Aportar en tu casa sin quedarte en cero",
      "cat": "Básicos",
      "gancho": "Podés ayudar en tu casa y también guardar algo para vos.",
-     "cuerpo": "Cuando empezás a ganar, es normal que en tu casa esperen una ayuda. En muchas familias esa plata hace falta de verdad.\n\nLos problemas vienen cuando no se habla. Un mes das mucho, otro mes nada, y todos terminan molestos.\n\nProponé un monto fijo, o hacete cargo de una cuenta, como internet o la garrafa. Así en tu casa saben con qué cuentan y vos sabés cuánto te queda.\n\nSi te piden más de lo que podés, mostrá tus números. Con la cuenta a la vista se conversa mejor.",
-     "dato": "Ganás G 1.500.000. Aportás G 450.000, gastás G 600.000 en pasaje, comida y estudio, y guardás G 150.000. Te quedan G 300.000 para vos.",
+     "cuerpo": "Cuando empezás a ganar, es normal que en tu casa esperen una ayuda. En muchas familias esa plata hace falta de verdad.\n\nLos problemas vienen cuando no se habla. Un mes das mucho, otro mes nada, y todos terminan molestos.\n\nProponé un monto fijo, o hacete cargo de una cuenta, como internet o el gas. Así en tu casa saben con qué cuentan y vos sabés cuánto te queda.\n\nSi te piden más de lo que podés, mostrá tus números. Con la cuenta a la vista se conversa mejor.",
+     "dato": "Ganás G 3.000.000. Aportás G 450.000, gastás G 600.000 en transporte, comida y estudio, y guardás G 300.000. Te quedan G 1.650.000 para vos.",
      "accion": "Este mes hablá en tu casa y acordá un monto, o una cuenta, que puedas pagar siempre.",
      "quiz": {
       "p": "¿Qué ayuda más a evitar problemas en casa?",
@@ -354,7 +354,7 @@ export const TEMAS = [
      "cat": "Básicos",
      "gancho": "Você pode ajudar em casa e também guardar algo para você.",
      "cuerpo": "Quando você começa a ganhar, é normal que em casa esperem uma ajuda. Em muitas famílias esse dinheiro faz falta de verdade.\n\nOs problemas vêm quando não se conversa. Um mês você dá muito, no outro nada, e todos acabam chateados.\n\nProponha um valor fixo, ou assuma uma conta, como a internet ou o gás. Assim em casa sabem com o que contar e você sabe quanto sobra.\n\nSe pedirem mais do que você pode, mostre seus números. Com a conta à vista fica mais fácil conversar.",
-     "dato": "Você ganha R$ 1.500. Contribui com R$ 450, gasta R$ 600 em passagem, comida e estudo, e guarda R$ 150. Sobram R$ 300 para você.",
+     "dato": "Você ganha R$ 3.000. Contribui com R$ 450, gasta R$ 600 em transporte, comida e estudo, e guarda R$ 300. Sobram R$ 1.650 para você.",
      "accion": "Este mês converse em casa e combine um valor, ou uma conta, que você possa pagar sempre.",
      "quiz": {
       "p": "O que mais ajuda a evitar problemas em casa?",
