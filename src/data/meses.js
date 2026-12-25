@@ -83,4 +83,330 @@ export const TEMAS = [
    },
   ],
  },
+ {
+  "mes": "2027-02",
+  "es": "La vuelta a clases sin endeudarte",
+  "pt": "Volta às aulas sem se endividar",
+  "lecciones": [
+   {
+    "id": 201,
+    "es": {
+     "titulo": "Cuánto cuesta de verdad empezar el año",
+     "cat": "Básicos",
+     "gancho": "La matrícula es lo que se ve. Lo demás aparece después.",
+     "cuerpo": "Cuando pensás en la vuelta a clases, pensás en la matrícula y los útiles. Falta sumar el uniforme, el calzado, el pasaje, la merienda y la cuota de todos los meses.\n\nHacé dos listas. En una poné lo que pagás una sola vez: matrícula, útiles, uniforme. En la otra, lo que vuelve cada mes: cuota, pasaje, merienda.\n\nLa segunda parece más chica y por eso se olvida, pero se repite todo el año.\n\nSirve igual si el que estudia sos vos: facultad, instituto o un curso corto.",
+     "dato": "Una vez: matrícula G 400.000, útiles G 250.000 y uniforme G 350.000, son G 1.000.000. Por mes: cuota G 300.000, pasaje G 120.000 y merienda G 80.000, son G 500.000. En 10 meses, G 5.000.000.",
+     "accion": "Este mes hacé las dos listas y cargá en Plan, Fijos, lo que se repite cada mes.",
+     "quiz": {
+      "p": "¿Cuál de estos gastos vuelve todos los meses?",
+      "o": [
+       "El uniforme nuevo",
+       "La matrícula",
+       "El pasaje para ir a clases"
+      ],
+      "r": 2,
+      "e": "El pasaje se repite todo el año. La matrícula y el uniforme se pagan una vez."
+     }
+    },
+    "pt": {
+     "titulo": "Quanto custa de verdade começar o ano",
+     "cat": "Básicos",
+     "gancho": "A matrícula é o que se vê. O resto aparece depois.",
+     "cuerpo": "Quando você pensa na volta às aulas, pensa na matrícula e no material. Falta somar o uniforme, o calçado, a passagem, o lanche e a mensalidade.\n\nFaça duas listas. Em uma, coloque o que paga uma vez só: matrícula, material, uniforme. Na outra, o que volta todo mês: mensalidade, passagem, lanche.\n\nA segunda parece menor e por isso é esquecida, mas se repete o ano todo.\n\nVale também se quem estuda é você: faculdade, curso técnico ou um curso rápido.",
+     "dato": "Uma vez: matrícula R$ 400, material R$ 250 e uniforme R$ 350, são R$ 1.000. Por mês: mensalidade R$ 300, passagem R$ 120 e lanche R$ 80, são R$ 500. Em 10 meses, R$ 5.000.",
+     "accion": "Este mês faça as duas listas e cadastre em Plano, Fixos, o que se repete todo mês.",
+     "quiz": {
+      "p": "Qual destes gastos volta todo mês?",
+      "o": [
+       "O uniforme novo",
+       "A matrícula",
+       "A passagem para ir às aulas"
+      ],
+      "r": 2,
+      "e": "A passagem se repete o ano todo. A matrícula e o uniforme são pagos uma vez."
+     }
+    }
+   },
+   {
+    "id": 202,
+    "es": {
+     "titulo": "Qué comprar ahora y qué puede esperar",
+     "cat": "Ahorro",
+     "gancho": "La lista de útiles no se compra toda el mismo día.",
+     "cuerpo": "La lista del colegio viene entera, pero no hace falta comprarla entera antes del primer día.\n\nSeparala en tres: lo que ya tenés en casa de otro año, lo que se usa la primera semana y lo que se va a usar más adelante. Revisá primero lo que tenés en casa.\n\nSi no sabés para cuándo es algo, preguntá en el colegio. Muchas cosas pueden esperar unas semanas, cuando ya pasó el apuro.\n\nY andá a la librería con la lista escrita y un monto máximo. Con los chicos al lado, la plata se va sola.",
+     "dato": "Lista completa: G 450.000. En casa ya tenés G 90.000 y otros G 160.000 pueden esperar. Ahora gastás G 200.000.",
+     "accion": "Este mes marcá en la lista lo que piden para la primera semana y comprá solo eso.",
+     "quiz": {
+      "p": "Tenés la lista de útiles en la mano. ¿Por dónde empezás?",
+      "o": [
+       "Compro todo junto, así ya está",
+       "Reviso qué quedó del año pasado",
+       "Busco primero la mochila nueva"
+      ],
+      "r": 1,
+      "e": "Lo que ya tenés en casa es lo único que no te cuesta nada."
+     }
+    },
+    "pt": {
+     "titulo": "O que comprar agora e o que pode esperar",
+     "cat": "Poupança",
+     "gancho": "A lista de material não se compra toda no mesmo dia.",
+     "cuerpo": "A lista da escola vem inteira, mas não precisa comprar tudo antes do primeiro dia.\n\nSepare em três: o que você já tem em casa de outro ano, o que se usa na primeira semana e o que vai ser usado mais para a frente. Olhe primeiro o que tem em casa.\n\nSe não souber para quando é alguma coisa, pergunte na escola. Muita coisa pode esperar algumas semanas, quando a correria já passou.\n\nE vá à papelaria com a lista escrita e um valor máximo. Com as crianças do lado, o dinheiro some.",
+     "dato": "Lista completa: R$ 450. Em casa você já tem R$ 90 e outros R$ 160 podem esperar. Agora gasta R$ 200.",
+     "accion": "Este mês marque na lista o que pedem para a primeira semana e compre só isso.",
+     "quiz": {
+      "p": "Você está com a lista de material na mão. Por onde começa?",
+      "o": [
+       "Compro tudo junto e pronto",
+       "Olho o que sobrou do ano passado",
+       "Procuro primeiro a mochila nova"
+      ],
+      "r": 1,
+      "e": "O que você já tem em casa é a única coisa que não custa nada."
+     }
+    }
+   },
+   {
+    "id": 203,
+    "es": {
+     "titulo": "Uniformes y útiles usados, sin vergüenza",
+     "cat": "Ahorro",
+     "gancho": "Los chicos crecen más rápido de lo que se gasta un uniforme.",
+     "cuerpo": "Un uniforme en buen estado le puede servir a más de un chico. Con los libros y las mochilas pasa lo mismo.\n\nPreguntá en el grupo de padres, a tus primos o a los vecinos. Siempre hay alguien que quiere vender y no se anima a ofrecer.\n\nAntes de comprar, mirá las costuras, el cierre y el talle. Si es un libro, fijate que sea la edición que pide el colegio.\n\nHacelo también al revés: lo que ya no les queda a los tuyos, vendelo o cambialo por algo que necesites.",
+     "dato": "Uniforme nuevo: G 350.000. Usado y en buen estado: G 150.000. Con dos hijos te ahorrás G 400.000.",
+     "accion": "Este mes ofrecé en un grupo algo que en tu casa ya no usen y preguntá por algo que te haga falta.",
+     "quiz": {
+      "p": "Vas a comprar un libro usado. ¿Qué mirás primero?",
+      "o": [
+       "Que sea la edición que pide el colegio",
+       "Que la tapa esté como nueva",
+       "Que no tenga nombre escrito"
+      ],
+      "r": 0,
+      "e": "Si no es la edición que piden, lo barato no te sirve."
+     }
+    },
+    "pt": {
+     "titulo": "Uniforme e material usados, sem vergonha",
+     "cat": "Poupança",
+     "gancho": "As crianças crescem mais rápido do que o uniforme se gasta.",
+     "cuerpo": "Um uniforme em bom estado pode servir para mais de uma criança. Com os livros e as mochilas é igual.\n\nPergunte no grupo de pais, aos primos ou aos vizinhos. Sempre tem alguém que quer vender e não tem coragem de oferecer.\n\nAntes de comprar, olhe as costuras, o zíper e o tamanho. Se for um livro, veja se é a edição que a escola pede.\n\nFaça também o contrário: o que já não serve nos seus, venda ou troque por algo de que precise.",
+     "dato": "Uniforme novo: R$ 350. Usado e em bom estado: R$ 150. Com dois filhos você economiza R$ 400.",
+     "accion": "Este mês ofereça em um grupo algo que na sua casa já não usam e pergunte por algo que esteja faltando.",
+     "quiz": {
+      "p": "Você vai comprar um livro usado. O que olha primeiro?",
+      "o": [
+       "Se é a edição que a escola pede",
+       "Se a capa está como nova",
+       "Se não tem nome escrito"
+      ],
+      "r": 0,
+      "e": "Se não for a edição pedida, o barato não serve."
+     }
+    }
+   },
+   {
+    "id": 204,
+    "es": {
+     "titulo": "Cuotas del colegio: cómo no atrasarte",
+     "cat": "Deudas",
+     "gancho": "La cuota tiene fecha. Se puede preparar.",
+     "cuerpo": "La cuota vence todos los meses el mismo día. El problema empieza cuando se paga con lo que sobra, porque casi nunca sobra.\n\nSeparala el día que cobrás. Si cobrás por semana o por día, dividila: es más fácil guardar un poco cada vez que juntar todo al final.\n\nPreguntá tres cosas en la administración: si hay descuento por pagar antes, cuánto cobran por atraso y si pueden pasar el vencimiento para después de tu día de cobro.\n\nSi un mes no vas a llegar, avisá antes de que venza.",
+     "dato": "Una cuota de G 300.000 son G 75.000 por semana, durante 4 semanas. Si el recargo es de G 20.000, atrasarte 5 veces te cuesta G 100.000.",
+     "accion": "Este mes cargá la cuota en Plan, Fijos, con su día de vencimiento, así Hendy te la recuerda.",
+     "quiz": {
+      "p": "Cobrás por semana y la cuota es de G 300.000. ¿Qué te conviene?",
+      "o": [
+       "Esperar a la última semana del mes",
+       "Pagarla cuando sobre algo",
+       "Separar G 75.000 cada semana"
+      ],
+      "r": 2,
+      "e": "En cuatro semanas la tenés completa y sin apuro."
+     }
+    },
+    "pt": {
+     "titulo": "Mensalidade da escola: como não atrasar",
+     "cat": "Dívidas",
+     "gancho": "A mensalidade tem data. Dá para se preparar.",
+     "cuerpo": "A mensalidade vence todo mês no mesmo dia. O problema começa quando se paga com o que sobra, porque quase nunca sobra.\n\nSepare no dia em que recebe. Se você recebe por semana ou por dia, divida: é mais fácil guardar um pouco de cada vez do que juntar tudo no fim.\n\nPergunte três coisas na secretaria: se há desconto para pagar antes, quanto cobram por atraso e se podem passar o vencimento para depois do dia em que você recebe.\n\nSe em algum mês não vai dar, avise antes de vencer.",
+     "dato": "Uma mensalidade de R$ 300 são R$ 75 por semana, durante 4 semanas. Se a multa é de R$ 20, atrasar 5 vezes custa R$ 100.",
+     "accion": "Este mês cadastre a mensalidade em Plano, Fixos, com o dia do vencimento, assim a Hendy lembra você.",
+     "quiz": {
+      "p": "Você recebe por semana e a mensalidade é de R$ 300. O que compensa?",
+      "o": [
+       "Esperar a última semana do mês",
+       "Pagar quando sobrar algo",
+       "Separar R$ 75 por semana"
+      ],
+      "r": 2,
+      "e": "Em quatro semanas você tem o valor completo, sem correria."
+     }
+    }
+   }
+  ]
+ },
+ {
+  "mes": "2027-03",
+  "es": "Tu primer sueldo o tu primera changa",
+  "pt": "Seu primeiro salário ou seu primeiro bico",
+  "lecciones": [
+   {
+    "id": 301,
+    "es": {
+     "titulo": "Qué hacer con la primera plata que ganás",
+     "cat": "Básicos",
+     "gancho": "Si no decidís cuánto va para el gusto, el gusto se lleva todo.",
+     "cuerpo": "Cobraste por primera vez y dan ganas de gastarlo todo. Darte un gusto está bien: te lo ganaste.\n\nLo que conviene es ponerle un número a ese gusto antes de salir a comprar.\n\nUna forma simple es dividir la plata en tres el mismo día: lo que necesitás hasta el próximo cobro, lo que guardás y lo que disfrutás.\n\nNo importa si el monto es chico. Estás armando la costumbre, y esa te va a servir cuando ganes más.",
+     "dato": "Cobraste G 800.000. Necesitás G 500.000 para el mes, guardás G 80.000 y te quedan G 220.000 para disfrutar.",
+     "accion": "Este mes, el día que cobres, dividí la plata en tres antes de gastar.",
+     "quiz": {
+      "p": "Cobrás tu primer sueldo. ¿Cuándo decidís cuánto guardar?",
+      "o": [
+       "A fin de mes, con lo que sobre",
+       "El mismo día que cobro",
+       "Cuando gane un poco más"
+      ],
+      "r": 1,
+      "e": "Lo que se deja para el final casi nunca llega."
+     }
+    },
+    "pt": {
+     "titulo": "O que fazer com o primeiro dinheiro que você ganha",
+     "cat": "Básicos",
+     "gancho": "Se você não decide quanto vai para o lazer, o lazer leva tudo.",
+     "cuerpo": "Você recebeu pela primeira vez e dá vontade de gastar tudo. Dar um presente a si mesmo está certo: você mereceu.\n\nO que compensa é colocar um número nesse presente antes de sair para comprar.\n\nUm jeito simples é dividir o dinheiro em três no mesmo dia: o que precisa até o próximo pagamento, o que guarda e o que aproveita.\n\nNão importa se o valor é pequeno. Você está criando o costume, e ele vai servir quando ganhar mais.",
+     "dato": "Você recebeu R$ 800. Precisa de R$ 500 para o mês, guarda R$ 80 e sobram R$ 220 para aproveitar.",
+     "accion": "Este mês, no dia em que receber, divida o dinheiro em três antes de gastar.",
+     "quiz": {
+      "p": "Você recebe seu primeiro salário. Quando decide quanto guardar?",
+      "o": [
+       "No fim do mês, com o que sobrar",
+       "No mesmo dia em que recebo",
+       "Quando ganhar um pouco mais"
+      ],
+      "r": 1,
+      "e": "O que fica para o final quase nunca chega."
+     }
+    }
+   },
+   {
+    "id": 302,
+    "es": {
+     "titulo": "Cuánto cobrar por tu trabajo",
+     "cat": "Emprender",
+     "gancho": "Cobrar muy barato para que te elijan te puede salir caro.",
+     "cuerpo": "Cuando empezás, la duda es siempre la misma: cuánto pido. Y por miedo a que digan que no, a veces pedís menos de lo que te cuesta.\n\nAntes de dar un precio, sumá lo que gastás en materiales y pasaje. Después contá las horas, incluido el viaje, y multiplicalas por lo que querés ganar por hora.\n\nPreguntá también cuánto cobran otros por lo mismo en tu zona. Así sabés si estás muy abajo o muy arriba.\n\nDejá claro qué incluye el precio y cuándo te pagan. Con un mensaje de WhatsApp ya queda escrito.",
+     "dato": "4 horas a G 25.000 son G 100.000. Sumale G 30.000 de materiales y G 10.000 de pasaje: tenés que cobrar G 140.000.",
+     "accion": "Este mes hacé esta cuenta con un trabajo que ya hiciste y fijate si cobraste bien.",
+     "quiz": {
+      "p": "Es un trabajo de 3 horas. Querés ganar G 20.000 por hora y gastás G 15.000 en materiales. ¿Cuánto cobrás?",
+      "o": [
+       "G 75.000",
+       "G 60.000",
+       "G 35.000"
+      ],
+      "r": 0,
+      "e": "3 horas por G 20.000 son G 60.000, más G 15.000 de materiales."
+     }
+    },
+    "pt": {
+     "titulo": "Quanto cobrar pelo seu trabalho",
+     "cat": "Empreender",
+     "gancho": "Cobrar muito barato para ser escolhido pode sair caro.",
+     "cuerpo": "Quando você começa, a dúvida é sempre a mesma: quanto eu peço. E por medo de ouvir não, às vezes pede menos do que custa.\n\nAntes de dar um preço, some o que gasta em material e passagem. Depois conte as horas, incluindo o trajeto, e multiplique pelo que quer ganhar por hora.\n\nPergunte também quanto outros cobram pela mesma coisa na sua região. Assim você sabe se está muito abaixo ou muito acima.\n\nDeixe claro o que o preço inclui e quando pagam. Uma mensagem de WhatsApp já deixa por escrito.",
+     "dato": "4 horas a R$ 25 são R$ 100. Some R$ 30 de material e R$ 10 de passagem: você tem que cobrar R$ 140.",
+     "accion": "Este mês faça esta conta com um trabalho que você já fez e veja se cobrou bem.",
+     "quiz": {
+      "p": "É um trabalho de 3 horas. Você quer ganhar R$ 20 por hora e gasta R$ 15 em material. Quanto cobra?",
+      "o": [
+       "R$ 75",
+       "R$ 60",
+       "R$ 35"
+      ],
+      "r": 0,
+      "e": "3 horas a R$ 20 são R$ 60, mais R$ 15 de material."
+     }
+    }
+   },
+   {
+    "id": 303,
+    "es": {
+     "titulo": "Aportar en tu casa sin quedarte en cero",
+     "cat": "Básicos",
+     "gancho": "Podés ayudar en tu casa y también guardar algo para vos.",
+     "cuerpo": "Cuando empezás a ganar, es normal que en tu casa esperen una ayuda. En muchas familias esa plata hace falta de verdad.\n\nLos problemas vienen cuando no se habla. Un mes das mucho, otro mes nada, y todos terminan molestos.\n\nProponé un monto fijo, o hacete cargo de una cuenta, como internet o la garrafa. Así en tu casa saben con qué cuentan y vos sabés cuánto te queda.\n\nSi te piden más de lo que podés, mostrá tus números. Con la cuenta a la vista se conversa mejor.",
+     "dato": "Ganás G 1.500.000. Aportás G 450.000, gastás G 600.000 en pasaje, comida y estudio, y guardás G 150.000. Te quedan G 300.000 para vos.",
+     "accion": "Este mes hablá en tu casa y acordá un monto, o una cuenta, que puedas pagar siempre.",
+     "quiz": {
+      "p": "¿Qué ayuda más a evitar problemas en casa?",
+      "o": [
+       "Dar distinto cada mes, según cómo venga",
+       "No contar cuánto gano",
+       "Acordar un monto que pueda cumplir"
+      ],
+      "r": 2,
+      "e": "Un monto acordado les da tranquilidad a todos."
+     }
+    },
+    "pt": {
+     "titulo": "Ajudar em casa sem ficar no zero",
+     "cat": "Básicos",
+     "gancho": "Você pode ajudar em casa e também guardar algo para você.",
+     "cuerpo": "Quando você começa a ganhar, é normal que em casa esperem uma ajuda. Em muitas famílias esse dinheiro faz falta de verdade.\n\nOs problemas vêm quando não se conversa. Um mês você dá muito, no outro nada, e todos acabam chateados.\n\nProponha um valor fixo, ou assuma uma conta, como a internet ou o gás. Assim em casa sabem com o que contar e você sabe quanto sobra.\n\nSe pedirem mais do que você pode, mostre seus números. Com a conta à vista fica mais fácil conversar.",
+     "dato": "Você ganha R$ 1.500. Contribui com R$ 450, gasta R$ 600 em passagem, comida e estudo, e guarda R$ 150. Sobram R$ 300 para você.",
+     "accion": "Este mês converse em casa e combine um valor, ou uma conta, que você possa pagar sempre.",
+     "quiz": {
+      "p": "O que mais ajuda a evitar problemas em casa?",
+      "o": [
+       "Dar um valor diferente a cada mês",
+       "Não contar quanto ganho",
+       "Combinar um valor que eu possa cumprir"
+      ],
+      "r": 2,
+      "e": "Um valor combinado dá tranquilidade a todos."
+     }
+    }
+   },
+   {
+    "id": 304,
+    "es": {
+     "titulo": "Tu primer ahorro, aunque sea chico",
+     "cat": "Ahorro",
+     "gancho": "G 5.000 por día parecen nada. Miralos en un año.",
+     "cuerpo": "Mucha gente espera a ganar bien para empezar a ahorrar. El problema es que cuando ganás más, también gastás más.\n\nEmpezá con un monto que no te pese y ponele un motivo: un celular, un curso, la entrega de una moto. Cuesta menos ahorrar cuando sabés para qué.\n\nGuardalo aparte de la plata de todos los días. Si está todo junto, se mezcla y se gasta.\n\nY si un mes tenés que usarlo, no pasa nada. Volvé a empezar el mes siguiente.",
+     "dato": "G 5.000 por día son G 150.000 en un mes de 30 días y G 1.825.000 en un año.",
+     "accion": "Este mes creá en Hendy tu primera meta, ponele nombre y sumale algo, aunque sea poco.",
+     "quiz": {
+      "p": "¿Qué hace más fácil empezar a ahorrar?",
+      "o": [
+       "Esperar a ganar más",
+       "Un motivo claro y un monto chico",
+       "Guardar solo lo que sobra"
+      ],
+      "r": 1,
+      "e": "Cuando sabés para qué ahorrás, cuesta menos decirle que no a otro gasto."
+     }
+    },
+    "pt": {
+     "titulo": "Sua primeira poupança, mesmo que pequena",
+     "cat": "Poupança",
+     "gancho": "R$ 5 por dia parecem nada. Veja em um ano.",
+     "cuerpo": "Muita gente espera ganhar bem para começar a poupar. O problema é que quando você ganha mais, também gasta mais.\n\nComece com um valor que não pese e dê um motivo a ele: um celular, um curso, a entrada de uma moto. É mais fácil poupar quando você sabe para quê.\n\nGuarde separado do dinheiro do dia a dia. Se está tudo junto, mistura e acaba.\n\nE se em um mês precisar usar, tudo bem. Comece de novo no mês seguinte.",
+     "dato": "R$ 5 por dia são R$ 150 em um mês de 30 dias e R$ 1.825 em um ano.",
+     "accion": "Este mês crie na Hendy sua primeira meta, dê um nome e some algo, mesmo que pouco.",
+     "quiz": {
+      "p": "O que facilita começar a poupar?",
+      "o": [
+       "Esperar ganhar mais",
+       "Um motivo claro e um valor pequeno",
+       "Guardar só o que sobra"
+      ],
+      "r": 1,
+      "e": "Quando você sabe para que poupa, fica mais fácil dizer não a outro gasto."
+     }
+    }
+   }
+  ]
+ },
 ];
