@@ -1,16 +1,17 @@
 import { useState } from "react";
-import { ArrowLeft, Check, Lock, ArrowRight } from "lucide-react";
+import { ArrowLeft, Check, Flame, Lock, ArrowRight } from "lucide-react";
 import { useHendy } from "../ctx.js";
 import { Barra } from "../componentes.jsx";
 import { LECCIONES } from "../data/lecciones.js";
-import { mesDe } from "../lib/fecha.js";
-import { DIAS_PREMIO, abiertas, leccionAbierta, semana } from "../lib/calculos.js";
+import { mesDe, nombreMes, sumarMeses } from "../lib/fecha.js";
+import Repaso from "./Repaso.jsx";
+import { DIAS_PREMIO, abiertas, deBase, leccionAbierta, lecciones, proximaLeccion, semana, temaDe, temas } from "../lib/calculos.js";
 
 function Leccion({ l }) {
-  const { e, t, ir, setSub, completar, pro } = useHendy();
+  const { e, t, hoy, ir, setSub, completar, pro } = useHendy();
   const x = l[e.lang], hecha = e.lecciones.includes(l.id);
   const [el, setEl] = useState(null);
-  const bien = el === x.quiz.r, sig = LECCIONES.find((y) => y.id > l.id && !e.lecciones.includes(y.id) && leccionAbierta(e, y.id, pro));
+  const bien = el === x.quiz.r, sig = proximaLeccion({ ...e, lecciones: [...e.lecciones, l.id] }, hoy, pro);
   const elegir = (i) => { setEl(i); if (i === x.quiz.r && !hecha) completar(l.id); };
   return <article className="ancho lectura">
     <button className="enlace" onClick={() => setSub("")}><ArrowLeft size={18} />{t("Todas las lecciones", "Todas as lições")}</button>
@@ -47,16 +48,37 @@ export function Semanal() {
   </section>;
 }
 
+const Fila = ({ l, sig, nota }) => { const { e, pro, setSub } = useHendy(), h = e.lecciones.includes(l.id), b = !leccionAbierta(e, l.id, pro);
+  return <li><button className={sig && !b && !h ? "sig" : ""} onClick={() => setSub(String(l.id))}><span className={"num" + (h ? " h" : "")}>{h ? <Check size={18} /> : b ? <Lock size={16} /> : <Flame size={18} />}</span><span><b>{l[e.lang].titulo}</b><small>{nota}</small></span><ArrowRight size={18} /></button></li>; };
+
+function Tema({ x }) {
+  const { e, t, hoy, pro } = useHendy(), actual = x.mes === mesDe(hoy), mia = e.elegidas?.[x.mes], n = x.lecciones.filter((l) => e.lecciones.includes(l.id)).length;
+  const nota = (l) => (e.lecciones.includes(l.id) ? t("Hecha, podés repasarla", "Feita, você pode revisar") : leccionAbierta(e, l.id, pro) ? t("Lista para leer, 2 minutos", "Pronta para ler, 2 minutos") : actual && !mia ? t("Podés elegir esta", "Você pode escolher esta") : t("Con Hendy Pro", "Com o Hendy Pro"));
+  return <><p>{pro ? t(`Llevás ${n} de ${x.lecciones.length}.`, `Você fez ${n} de ${x.lecciones.length}.`) : actual && !mia ? t("Elegí una gratis este mes. Con Pro tenés las 4.", "Escolha uma grátis este mês. Com o Pro você tem as 4.") : t("Con Pro tenés las 4.", "Com o Pro você tem as 4.")}</p>
+    <ol className="lecciones">{x.lecciones.map((l) => <Fila key={l.id} l={l} sig nota={nota(l)} />)}</ol></>;
+}
+
 export default function Academia() {
-  const { e, t, ir, sub, setSub, pro } = useHendy();
-  const activa = LECCIONES.find((l) => String(l.id) === String(sub));
+  const { e, t, hoy, set, ir, sub, setSub, pro } = useHendy();
+  const activa = lecciones(hoy).find((l) => String(l.id) === String(sub));
   const bloqueada = (l) => !leccionAbierta(e, l.id, pro);
   if (activa && !bloqueada(activa)) return <Leccion key={activa.id} l={activa} />;
-  const n = e.lecciones.length, sig = LECCIONES.find((l) => !e.lecciones.includes(l.id));
+  if (sub === "repaso" && e.lecciones.length >= 3) return <Repaso />;
+  const tema = temaDe(mesDe(hoy)), viejos = temas(hoy).filter((x) => x !== tema), viene = temaDe(sumarMeses(mesDe(hoy), 1));
+  const delTema = activa && activa.id > 21, puede = delTema && tema?.lecciones.includes(activa) && !e.elegidas?.[tema.mes];
+  const n = deBase(e), sig = LECCIONES.find((l) => !e.lecciones.includes(l.id));
+  if (delTema) return <article className="ancho lectura"><button className="enlace" onClick={() => setSub("")}><ArrowLeft size={18} />{t("Todas las lecciones", "Todas as lições")}</button><p className="nota">{activa[e.lang].cat}</p><h1>{activa[e.lang].titulo}</h1><p className="gancho">{activa[e.lang].gancho}</p>
+    {puede ? <><p>{t("Podés abrir una lección del tema por mes. Si elegís esta, las otras tres quedan para Pro.", "Você pode abrir uma lição do tema por mês. Se escolher esta, as outras três ficam para o Pro.")}</p><button className="btn" onClick={() => set((s) => ({ elegidas: { ...s.elegidas, [tema.mes]: activa.id } }))}>{t("Elegir esta", "Escolher esta")}</button> <button className="btn sec" onClick={() => ir("pro")}>{t("Abrir las 4 con Pro", "Abrir as 4 com o Pro")}</button></>
+      : <><p>{t("Esta lección es de Hendy Pro.", "Esta lição é do Hendy Pro.")}</p><button className="btn" onClick={() => ir("pro")}>{t("Ver Hendy Pro", "Ver Hendy Pro")}</button></>}</article>;
   return <div className="ancho cuerpo"><header className="cab"><h1>Academia</h1></header>
     <div className="avance"><p className="grandote">{n} <small>{t("de 21 lecciones", "de 21 lições")}</small></p><Barra pct={(n / 21) * 100} /></div>
     {activa && <section className="medida"><h2>{activa[e.lang].titulo}</h2><p>{t("Todavía está cerrada. Ganás una por semana usando Hendy, o las abrís todas hoy con Pro.", "Ainda está fechada. Você ganha uma por semana usando a Hendy, ou abre todas hoje com o Pro.")}</p><button className="btn" onClick={() => ir("pro")}>{t("Ver Hendy Pro", "Ver Hendy Pro")}</button></section>}
+    {tema ? <section className="panel tema"><p className="nota">{t(`Tema de ${nombreMes(hoy, "es")}`, `Tema de ${nombreMes(hoy, "pt")}`)}</p><h2>{tema[e.lang]}</h2><Tema x={tema} /></section>
+      : viene && <p className="nota">{t(`El 1 de ${nombreMes(viene.mes, "es")} llega un tema nuevo: `, `Em 1º de ${nombreMes(viene.mes, "pt")} chega um tema novo: `)}<b>{viene[e.lang]}</b>.</p>}
     <Semanal />
+    {e.lecciones.length >= 3 && <section className="panel"><h2>{t("¿Cuánto te acordás?", "Quanto você lembra?")}</h2><p>{t("Cinco preguntas mezcladas de lo que ya leíste.", "Cinco perguntas misturadas do que você já leu.")}</p><button className="btn sec" onClick={() => setSub("repaso")}>{t("Hacer un repaso", "Fazer uma revisão")}</button></section>}
+    <h2>{t("Las 21 de base", "As 21 de base")}</h2>
     <ol className="lecciones">{LECCIONES.map((l) => { const h = e.lecciones.includes(l.id), b = bloqueada(l), s = sig && sig.id === l.id && !b; return <li key={l.id}><button className={s ? "sig" : ""} onClick={() => setSub(String(l.id))}><span className={"num" + (h ? " h" : "")}>{h ? <Check size={18} /> : b ? <Lock size={16} /> : l.id}</span><span><b>{l[e.lang].titulo}</b><small>{l[e.lang].cat}{b ? (l.id === abiertas(e) + 1 ? t(", la próxima que ganás", ", a próxima que você ganha") : t(", por abrir", ", para abrir")) : h ? t(", podés repasarla", ", você pode revisar") : ""}</small></span><ArrowRight size={18} /></button></li>; })}</ol>
+    {viejos.length > 0 && <section><h2>{t("Temas de otros meses", "Temas de outros meses")}</h2>{viejos.map((x) => <details key={x.mes} className="viejo"><summary>{x[e.lang]}</summary><Tema x={x} /></details>)}</section>}
     <Medida /></div>;
 }

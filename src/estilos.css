@@ -79,3 +79,5 @@ nav{position:fixed;z-index:20;left:12px;right:12px;bottom:calc(10px + env(safe-a
 html{background:var(--fondo)}body::after{content:"";position:fixed;z-index:19;left:0;right:0;bottom:0;height:calc(4px + env(safe-area-inset-bottom));background:var(--fondo);pointer-events:none}.junto{display:inline-block;white-space:nowrap}
 .apartas{margin-bottom:14px;gap:12px;align-items:center}.apartas p{margin:0}
 .apartas p{min-width:0;flex:1}.apartas .enlace{flex:none}.lectura form .nota{margin:0 0 20px}
+.tema{border-color:#8a2f1a}.tema .lecciones li:last-child button{border:0}.viejo{border-bottom:1px solid var(--linea)}.viejo summary{font:600 18px/1.35 var(--tit);padding:14px 0;cursor:pointer;min-height:44px}
+.sig .num svg{color:var(--en-rojo)}

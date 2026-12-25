@@ -152,3 +152,17 @@ test("los consejos dan una indicación clara (Calculá, Calcule), no describen (
     assert.doesNotMatch(x, /^(Este m[eê]s )?(anota|calcula|define|pesquisa|separa|coloca|lista|pega|verifica|faz|abre) /i);
   }
 });
+
+test("temas del mes: completos, sin mezclar monedas y con la llave correcta", async () => {
+  const { TEMAS } = await import("../src/data/meses.js"), ids = [...LECCIONES, ...TEMAS.flatMap((x) => x.lecciones)].map((l) => l.id);
+  assert.equal(new Set(ids).size, ids.length);
+  for (const x of TEMAS) { assert.equal(x.lecciones.length, 4); for (const l of x.lecciones) { assert.ok(l.id > 100);
+    for (const k of ["es", "pt"]) { const y = l[k]; for (const f of ["titulo", "cat", "gancho", "cuerpo", "dato", "accion"]) assert.ok(y[f], l.id + k + f); assert.equal(y.quiz.o.length, 3); assert.ok(y.quiz.o[y.quiz.r]); assert.equal(y.quiz.r, l.es.quiz.r); }
+    assert.doesNotMatch(JSON.stringify(l.es), /\$ ?\d/); assert.doesNotMatch(JSON.stringify(l.pt), /(^|[^R])\$ ?\d|G \d/); } }
+  const e = vacio(), id = TEMAS[0].lecciones[1].id;
+  assert.equal(c.temas("2026-12-31").length, 0); assert.equal(c.temas("2027-01-01").length, 1);
+  assert.equal(c.leccionAbierta(e, id, false), false); assert.equal(c.leccionAbierta(e, id, true), true);
+  assert.equal(c.leccionAbierta({ ...e, elegidas: { "2027-01": id } }, id, false), true);
+  assert.equal(c.proximaLeccion({ ...e, elegidas: { "2027-01": id } }, "2027-01-05", false).id, id);
+  assert.equal(c.deBase({ lecciones: [1, 2, id] }), 2);
+});

@@ -3,11 +3,10 @@ import { Bot, Flame, GraduationCap, House, ReceiptText, Target, UserRound } from
 import { Ctx, EN_ARTIFACT } from "./ctx.js";
 import { Marca } from "./componentes.jsx";
 import { cargar, conectarNube, ejemplo, guardar, nuevoId, perfilActivo, quitarPerfil, unir, vacio } from "./lib/estado.js";
-import { abiertas, anotarDia, avanceMeta, esAparte, leccionAbierta, pagarCuota, planDeudas, puntaje, racha, resumenMes, vencimientos } from "./lib/calculos.js";
+import { abiertas, anotarDia, avanceMeta, esAparte, pagarCuota, planDeudas, proximaLeccion, puntaje, racha, resumenMes, vencimientos } from "./lib/calculos.js";
 import { iso, mesDe } from "./lib/fecha.js";
 import { MONEDAS, plata } from "./lib/dinero.js";
 import { cat } from "./data/categorias.js";
-import { LECCIONES } from "./data/lecciones.js";
 import { instrucciones } from "./lib/coach.js";
 import Inicio from "./pantallas/Inicio.jsx";
 import Gastos, { HojaMov } from "./pantallas/Gastos.jsx";
@@ -103,7 +102,7 @@ export default function App({ previo }) {
   // En hendy.lat el ejemplo no regala Pro, y sus preguntas al Coach salen del cupo de la persona.
   const proCuenta = Math.max(cuenta?.pro_hasta || 0, cuenta?.regalo_hasta || 0);
   const proHasta = Math.max(demo && !EN_ARTIFACT ? real.e.proHasta : e.proHasta, proCuenta), pro = proHasta > Date.now();
-  const hayLeccion = LECCIONES.some((l) => !e.lecciones.includes(l.id) && leccionAbierta(e, l.id, pro));
+  const hayLeccion = !!proximaLeccion(e, hoy, pro);
   const posibles = MISIONES.filter((m) => (m[0] !== "leccion" || hayLeccion) && (m[0] !== "ahorro" || e.metas.length > 0));
   const M = posibles[Math.floor(Date.UTC(...hoy.split("-").map((n, i) => (i === 1 ? n - 1 : +n))) / 864e5) % posibles.length];
   const mision = { txt: t(M[2], M[3]), xp: M[1], hecha: e.mision === hoy, abrir: () => (M[4] === "mov" ? setMov({}) : ir(M[4])) };

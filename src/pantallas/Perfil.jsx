@@ -4,7 +4,7 @@ import { llamaQuieta } from "../Fuego.jsx";
 import { useHendy, EN_ARTIFACT, PRO } from "../ctx.js";
 import { Hoja, Numero, Segmentos, Texto } from "../componentes.jsx";
 import { MONEDAS, TASAS_REF } from "../lib/dinero.js";
-import { racha, vivos, ahorradoEn } from "../lib/calculos.js";
+import { deBase, racha, vivos, ahorradoEn } from "../lib/calculos.js";
 import { cat } from "../data/categorias.js";
 import { irAPerfil, nuevoPerfil, perfilActivo, perfiles, validarRespaldo } from "../lib/estado.js";
 import { bajar, calendario } from "../lib/archivos.js";
@@ -47,7 +47,7 @@ export default function Perfil() {
   const csv = () => "\ufeff" + [[t("fecha", "data"), t("tipo", "tipo"), t("categoria", "categoria"), t("monto", "valor"), t("moneda", "moeda"), t("nota", "nota"), t("pagado en", "pago em")], ...vivos(movs).sort((a, b) => a.fecha.localeCompare(b.fecha)).map((m) => [m.fecha, m.tipo === "g" ? t("gasto", "gasto") : t("ingreso", "renda"), cat(m.cat)[e.lang], String(m.monto).replace(".", ","), e.moneda, m.nota, m.orig ? m.orig.mon + " " + String(m.orig.n).replace(".", ",") : ""])].map((f) => f.map((x) => '"' + String(x).replace(/^[=+\-@]/, "'$&").replace(/"/g, '""') + '"').join(";")).join("\r\n");
   const logros = [
     [t("Primer gasto anotado", "Primeiro gasto anotado"), vivos(movs).some((m) => m.tipo === "g")], [t("Primera lección", "Primeira lição"), e.lecciones.length > 0], [t("3 días seguidos", "3 dias seguidos"), n >= 3], [t("7 días seguidos", "7 dias seguidos"), n >= 7],
-    [t("Primera meta con ahorro", "Primeira meta com poupança"), e.metas.some((m) => ahorradoEn(m) > 0)], [t("Una meta cumplida", "Uma meta cumprida"), e.metas.some((m) => ahorradoEn(m) >= m.objetivo)], [t("11 lecciones", "11 lições"), e.lecciones.length >= 11], [t("Academia completa", "Academia completa"), e.lecciones.length >= 21],
+    [t("Primera meta con ahorro", "Primeira meta com poupança"), e.metas.some((m) => ahorradoEn(m) > 0)], [t("Una meta cumplida", "Uma meta cumprida"), e.metas.some((m) => ahorradoEn(m) >= m.objetivo)], [t("11 lecciones", "11 lições"), deBase(e) >= 11], [t("Academia completa", "Academia completa"), deBase(e) >= 21],
   ];
   return <div className="ancho cuerpo"><header className="cab"><h1>{e.nombre || t("Tu perfil", "Seu perfil")}</h1></header>
     <div className="tres"><div><span>{t("Racha", "Sequência")}</span><strong>{n} {n === 1 ? t("día", "dia") : t("días", "dias")}</strong></div><div><span>XP</span><strong>{e.xp}</strong></div><div><span>{t("Plan", "Plano")}</span><strong>{pro ? "Pro" : t("Gratis", "Grátis")}</strong></div></div>

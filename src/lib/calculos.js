@@ -1,5 +1,7 @@
 // Toda la matemática de Hendy. Funciones puras, con pruebas en tests/calculos.test.js
 import { CATEGORIAS, cat } from "../data/categorias.js";
+import { LECCIONES } from "../data/lecciones.js";
+import { TEMAS } from "../data/meses.js";
 import { iso, mesDe, diasDelMes, lunesDe, sumarDias, sumarMeses } from "./fecha.js";
 
 const suma = (l, f = (x) => x.monto) => l.reduce((s, x) => s + (f(x) || 0), 0);
@@ -87,7 +89,14 @@ export function anotarDia(e, hoy) {
 }
 export function semana(e, hoy) { const l = lunesDe(hoy); return { n: e.diasGasto.filter((d) => lunesDe(d) === l).length, ganada: e.premios.includes(l) }; }
 export const abiertas = (e) => Math.min(21, GRATIS + e.premios.length);
-export const leccionAbierta = (e, id, pro) => pro || id <= abiertas(e) || e.lecciones.includes(id);
+// Las de base van del 1 al 21. Del tema de cada mes, Pro abre las 4 y el plan gratis elige una mientras dura ese mes.
+export const BASE = 21;
+export const deBase = (e) => e.lecciones.filter((id) => id <= BASE).length;
+export const leccionAbierta = (e, id, pro) => pro || e.lecciones.includes(id) || (id > BASE ? Object.values(e.elegidas || {}).includes(id) : id <= abiertas(e));
+export const temas = (hoy = iso()) => TEMAS.filter((x) => x.mes <= mesDe(hoy)).sort((a, b) => (a.mes < b.mes ? 1 : -1));
+export const temaDe = (mes) => TEMAS.find((x) => x.mes === mes);
+export const lecciones = (hoy = iso()) => [...(temas(hoy)[0]?.mes === mesDe(hoy) ? temas(hoy)[0].lecciones : []), ...LECCIONES, ...temas(hoy).filter((x) => x.mes !== mesDe(hoy)).flatMap((x) => x.lecciones)];
+export const proximaLeccion = (e, hoy, pro) => lecciones(hoy).find((l) => !e.lecciones.includes(l.id) && leccionAbierta(e, l.id, pro));
 
 // Cierre de un mes ya terminado.
 export function cierre(e, movs, mes, hoy = iso()) {
@@ -184,7 +193,7 @@ export function puntaje(e, movs, hoy = iso()) {
   const fAhorro = mensual ? entre(guardado / (mensual * 3), 0, 1) : 0;
   const cuotas = suma(e.deudas, (d) => (d.saldo > 0 ? d.min : 0));
   const fDeuda = e.deudas.length ? (r.ingreso > 0 ? entre(1 - cuotas / r.ingreso / 0.4, 0, 1) : 0.4) : DEUDA_Q[q.deuda] ?? 0.5;
-  const fAprende = e.lecciones.length / 21;
+  const fAprende = Math.min(1, deBase(e) / BASE);
   const desde = sumarDias(hoy, -13);
   const fConst = entre(new Set(e.dias.filter((d) => d >= desde && d <= hoy)).size / 10, 0, 1);
   const partes = [

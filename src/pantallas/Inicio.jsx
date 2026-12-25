@@ -1,14 +1,13 @@
 import { useEffect, useRef, useState } from "react";
-import { ArrowDownToLine, Calculator, CalendarCheck, CalendarClock, Check, CircleCheckBig, CloudUpload, Eye, Flame, GraduationCap, PiggyBank, Plus, ThumbsUp, TriangleAlert } from "lucide-react";
+import { ArrowDownToLine, Calculator, CalendarCheck, CalendarClock, Check, CircleCheckBig, CloudUpload, Eye, Flame, GraduationCap, PiggyBank, Plus, Sparkles, ThumbsUp, TriangleAlert } from "lucide-react";
 import { useHendy, EN_ARTIFACT, PRO } from "../ctx.js";
 import { Barra, Numero, IconoCat } from "../componentes.jsx";
 import Tablero, { Anillo } from "./Tablero.jsx";
 import { ListaPagos } from "./Fijos.jsx";
 import Cierre from "./Cierre.jsx";
-import { acumulado, avisos, cierre, leccionAbierta, semana, limitesSugeridos, nivel, puntaje, resumenMes, vencimientos } from "../lib/calculos.js";
+import { acumulado, avisos, cierre, deBase, semana, limitesSugeridos, nivel, proximaLeccion, puntaje, temaDe, resumenMes, vencimientos } from "../lib/calculos.js";
 import { MONEDAS, plata } from "../lib/dinero.js";
 import { diaRelativo, mesDe, nombreMes, sumarMeses } from "../lib/fecha.js";
-import { LECCIONES } from "../data/lecciones.js";
 import { cat } from "../data/categorias.js";
 
 function Curva({ r }) {
@@ -61,7 +60,7 @@ export default function Inicio() {
   const $ = (n) => plata(n, e.moneda);
   const p = puntaje(e, movs, hoy), nv = nivel(p.total);
   const ins = avisos(e, movs, $, e.lang, hoy);
-  const sig = LECCIONES.find((l) => !e.lecciones.includes(l.id) && leccionAbierta(e, l.id, pro)), sem = semana(e, hoy);
+  const sig = proximaLeccion(e, hoy, pro), sem = semana(e, hoy);
   const mal = r.presupuesto > 0 && r.gastos.length >= 3 && r.proyeccion > r.presupuesto;
   const venc = vencimientos(e, movs, hoy), prox = venc.filter((v) => !v.pagado && v.faltan <= 7).slice(0, 4);
   const pedirPlan = () => { setBorrador(t(`A este ritmo me paso ${$(r.proyeccion - r.presupuesto)} este mes. Armame un plan de recorte con mis categorías para lo que queda.`, `Nesse ritmo passo ${$(r.proyeccion - r.presupuesto)} neste mês. Monte um plano de corte com minhas categorias para o que resta.`)); ir("coach"); };
@@ -138,7 +137,8 @@ export default function Inicio() {
           <h2>{t("Tu paso de hoy", "Seu passo de hoje")}</h2>
           <button className={"fila accion" + (mision.hecha ? " hecha" : "")} onClick={mision.hecha ? undefined : mision.abrir}><span className="icat">{mision.hecha ? <Check size={20} /> : <Flame size={20} />}</span><span><b>{mision.txt}</b><small>{mision.hecha ? t("Misión cumplida", "Missão cumprida") : t(`Misión del día, +${mision.xp} XP`, `Missão do dia, +${mision.xp} XP`)}</small></span></button>
           {sig && <button className="fila accion" onClick={() => ir("academia", sig.id)}><span className="icat"><GraduationCap size={20} /></span><span><b>{sig[e.lang].titulo}</b><small>{t("Tu próxima lección, 2 minutos", "Sua próxima lição, 2 minutos")}</small></span></button>}
-          {!sig && !pro && e.lecciones.length < 21 && !sem.ganada && <button className="fila accion" onClick={() => ir("academia")}><span className="icat"><GraduationCap size={20} /></span><span><b>{t("Ganá la lección de la semana", "Ganhe a lição da semana")}</b><small>{t(`Anotaste ${Math.min(3, sem.n)} de 3 días`, `Você anotou ${Math.min(3, sem.n)} de 3 dias`)}</small></span></button>}
+          {!sig && !pro && deBase(e) < 21 && !sem.ganada && <button className="fila accion" onClick={() => ir("academia")}><span className="icat"><GraduationCap size={20} /></span><span><b>{t("Ganá la lección de la semana", "Ganhe a lição da semana")}</b><small>{t(`Anotaste ${Math.min(3, sem.n)} de 3 días`, `Você anotou ${Math.min(3, sem.n)} de 3 dias`)}</small></span></button>}
+          {!pro && temaDe(mesDe(hoy)) && !e.elegidas?.[mesDe(hoy)] && <button className="fila accion" onClick={() => ir("academia")}><span className="icat"><Sparkles size={20} /></span><span><b>{temaDe(mesDe(hoy))[e.lang]}</b><small>{t(`Elegí tu lección gratis de ${nombreMes(hoy, e.lang)}`, `Escolha sua lição grátis de ${nombreMes(hoy, e.lang)}`)}</small></span></button>}
           {!sin && !e.fijos.length && <button className="fila accion" onClick={() => ir("plan-fijos")}><span className="icat"><CalendarClock size={20} /></span><span><b>{t("Cargá tus gastos fijos", "Cadastre seus gastos fixos")}</b><small>{t("Te avisamos antes de que venzan", "Avisamos antes do vencimento")}</small></span></button>}
           {ultimos.length > 0 && <><h3 className="mt">{t("Últimos movimientos", "Últimos movimentos")}</h3>{ultimos.map((m) => <button key={m.id} className="fila" onClick={() => abrirMov(m)}><IconoCat id={m.cat} /><span><b>{m.nota || cat(m.cat)[e.lang]}</b><small>{diaRelativo(m.fecha, e.lang, hoy)}</small></span><strong>{m.tipo === "i" ? "+" : ""}{$(m.monto)}</strong></button>)}</>}
         </section>
