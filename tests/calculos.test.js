@@ -144,3 +144,11 @@ test("cada lección habla en la moneda de su idioma", () => {
     assert.doesNotMatch(JSON.stringify(l.pt), /(^|[^R])\$ ?\d|G \d/, "pt " + l.id);
   }
 });
+
+test("los consejos dan una indicación clara (Calculá, Calcule), no describen (Calculás, Calcula)", async () => {
+  const { readFileSync } = await import("node:fs");
+  for (const f of ["diagnosticos", "lecciones"]) for (const [, x] of readFileSync(`src/data/${f}.js`, "utf8").matchAll(/"(?:primer_paso|accion)": "(.*?)",?\n/g)) {
+    assert.doesNotMatch(x, /^(Este mes )?[^ ]+(ás|és|ís) /);
+    assert.doesNotMatch(x, /^(Este m[eê]s )?(anota|calcula|define|pesquisa|separa|coloca|lista|pega|verifica|faz|abre) /i);
+  }
+});
