@@ -7,6 +7,7 @@ import { plata, numero, MONEDAS, TASAS_REF as REF } from "../lib/dinero.js";
 import { nombreMes, sumarMeses, mesDe, fechaCorta } from "../lib/fecha.js";
 import { nuevoId } from "../lib/estado.js";
 import Fijos from "./Fijos.jsx";
+import { HojaAhorro } from "./Ahorro.jsx";
 
 function HojaMeta({ meta, onCerrar }) {
   const { e, set, t, hoy, avisar } = useHendy();
@@ -55,8 +56,9 @@ function Ritmo({ meta, onFecha }) {
 
 function Metas() {
   const { e, set, t, hoy, avisar } = useHendy();
-  const [ed, setEd] = useState(null), [ap, setAp] = useState(null);
+  const [ed, setEd] = useState(null), [ap, setAp] = useState(null), [aho, setAho] = useState(false);
   return <>
+    <div className="entre apartas"><p>{e.ingreso > 0 ? <>{t("Apartás el ", "Você separa ")}<b>{e.ahorroPct}%</b>: <b><Plata n={(e.ingreso * e.ahorroPct) / 100} /></b>{t(" por mes", " por mês")}</> : t("Elegí cuánto apartar por mes.", "Escolha quanto separar por mês.")}</p><button className="enlace" onClick={() => setAho(true)}>{e.ingreso > 0 ? t("Cambiar", "Mudar") : t("Elegir", "Escolher")}</button></div>
     {!e.metas.length && <Vacio titulo={t("Ponele nombre a tu ahorro", "Dê um nome à sua poupança")} texto={t("Un fondo de emergencia es buen comienzo: un mes de gastos básicos.", "Um fundo de emergência é um bom começo: um mês de gastos básicos.")} />}
     <div className="tarjetas">{e.metas.map((m) => { const a = avanceMeta(m, hoy); return <article key={m.id} className="tarjeta">
       <div className="entre"><h3>{m.nombre}</h3><button className="redondo" onClick={() => setEd(m)} aria-label={t("Editar ", "Editar ") + m.nombre}><Pencil size={17} /></button></div>
@@ -66,7 +68,7 @@ function Metas() {
       <button className="btn sec" onClick={() => setAp(m)}>{t("Sumar o retirar", "Somar ou retirar")}</button>
     </article>; })}</div>
     <button className="btn" onClick={() => setEd({})}><Plus size={18} />{t("Nueva meta", "Nova meta")}</button>
-    {ed && <HojaMeta meta={ed} onCerrar={() => setEd(null)} />}{ap && <HojaAporte meta={ap} onCerrar={() => setAp(null)} />}
+    {ed && <HojaMeta meta={ed} onCerrar={() => setEd(null)} />}{ap && <HojaAporte meta={ap} onCerrar={() => setAp(null)} />}{aho && <HojaAhorro onCerrar={() => setAho(false)} />}
   </>;
 }
 

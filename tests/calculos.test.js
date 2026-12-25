@@ -137,3 +137,10 @@ test("meta con fecha imposible: propone una fecha que entra en el ingreso", () =
   assert.equal(c.ritmoMeta(m, { ...e, ingreso: 0 }, [], "2026-12-24").posible, null);
   assert.equal(c.ritmoMeta(m, { ...e, ingreso: 1000000 }, [], "2026-12-24").posible, null);
 });
+
+test("cada lección habla en la moneda de su idioma", () => {
+  for (const l of LECCIONES) {
+    assert.doesNotMatch(JSON.stringify(l.es), /\$ ?\d/, "es " + l.id);
+    assert.doesNotMatch(JSON.stringify(l.pt), /(^|[^R])\$ ?\d|G \d/, "pt " + l.id);
+  }
+});

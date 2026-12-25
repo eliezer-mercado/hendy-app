@@ -25,6 +25,39 @@
     <title>Hendy</title>
   </head>
   <body>
+    <!-- Arranque: se ve apenas abre, antes de que cargue la app. Toma la llama del ícono y la hace crecer. -->
+    <style>
+      #arranque{display:none}
+      .arranca{background:#0e0e0e}
+      .arranca #arranque{display:block;position:fixed;inset:0;z-index:999;overflow:hidden;background:#0e0e0e;color:#fff;cursor:pointer;-webkit-tap-highlight-color:transparent;animation:aSube .5s 2s cubic-bezier(.7,0,.3,1) forwards}
+      #arranque i{position:absolute;left:50%;top:50%;width:240vmax;height:240vmax;margin:-120vmax 0 0 -120vmax;border-radius:50%;background:radial-gradient(circle,#ff6a2b 0,#e2341a 16%,#c4260d 32%,#8f1a08 46%);transform:scale(0);animation:aFuego .7s .5s cubic-bezier(.6,0,.2,1) forwards}
+      #arranque svg{position:absolute;left:50%;top:50%;width:112px;height:144px;margin:-72px 0 0 -56px;overflow:visible;transform-origin:50% 72%;animation:aLate .5s ease-in-out,aCrece .7s .5s cubic-bezier(.6,0,.2,1) forwards}
+      #arranque div{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;text-align:center;font-family:"Space Grotesk","Trebuchet MS",sans-serif}
+      #arranque b{display:flex;font-size:min(29vw,190px);line-height:1.1;letter-spacing:-.06em}
+      #arranque b span{opacity:0;transform:translateY(60%) rotate(8deg) scale(.7);animation:aLetra .42s cubic-bezier(.2,1.5,.4,1) forwards}
+      #arranque p{margin:0;font-size:min(6.4vw,34px);font-weight:700;opacity:0;animation:aLetra .35s 1.25s ease-out forwards}
+      @keyframes aLate{50%{transform:scale(1.08,1.16)}}
+      @keyframes aCrece{to{transform:scale(9);opacity:0}}
+      @keyframes aFuego{to{transform:scale(1)}}
+      @keyframes aLetra{to{opacity:1;transform:none}}
+      @keyframes aSube{to{transform:translateY(-101%);border-radius:0 0 50% 50%}}
+      @media(prefers-reduced-motion:reduce){.arranca #arranque{animation:aVa .3s 1.3s forwards}#arranque i,#arranque svg,#arranque b span,#arranque p{animation-duration:.01s!important;animation-delay:0s!important}}
+      @keyframes aVa{to{opacity:0}}
+    </style>
+    <div id="arranque" aria-hidden="true"><i></i><svg viewBox="-94 -262 206 266"><defs><linearGradient id="arA" x1="0" y1="1" x2=".35" y2="0"><stop stop-color="#ff8a2b"/><stop offset=".55" stop-color="#ff4a22"/><stop offset="1" stop-color="#d3200f"/></linearGradient><linearGradient id="arB" x1="0" y1="1" x2=".2" y2="0"><stop stop-color="#fff0b0"/><stop offset="1" stop-color="#ff9a2e"/></linearGradient></defs><path fill="url(#arA)" d="M0 0C-62 0-92-42-88-92c3-40 30-58 34-98 22 14 30 34 30 54 22-28 26-72 6-112 66 24 116 88 110 158C88-34 56 0 0 0Z"/><path fill="url(#arB)" d="M4-6c-34 0-52-21-48-50 3-24 24-38 32-70 34 22 62 50 58 80C42-20 30-6 4-6Z"/></svg><div><b><span style="animation-delay:0.78s">h</span><span style="animation-delay:0.84s">e</span><span style="animation-delay:0.90s">n</span><span style="animation-delay:0.96s">d</span><span style="animation-delay:1.02s">y</span></b><p></p></div></div>
+    <script>
+      // Solo al abrir la app de cero y si la persona ya la usa: la primera vez manda la portada.
+      (function(){try{
+        if(sessionStorage.getItem("hendy_abierta")||localStorage.getItem("hendy_llama")==="no")return;
+        sessionStorage.setItem("hendy_abierta","1");
+        var lang="";for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(k.indexOf("hendy_v6")!==0)continue;try{var e=JSON.parse(localStorage.getItem(k)).e;if(e&&e.nombre)lang=e.lang||"es";}catch(x){}}
+        if(!lang)return;
+        var f=lang==="pt"?["Seu dinheiro, suas regras.","Hoje quem manda é você.","Pouco também conta.","Seu eu do futuro agradece."]:["Tu plata, tus reglas.","Hoy mandás vos.","Poquito también suma.","Tu yo del futuro te lo agradece."];
+        var a=document.getElementById("arranque"),h=document.documentElement,fin=function(){h.classList.remove("arranca");a.remove();};
+        a.querySelector("p").textContent=f[new Date().getDate()%f.length];h.classList.add("arranca");
+        a.addEventListener("click",fin);setTimeout(fin,2550);
+      }catch(x){}})();
+    </script>
     <div id="root"></div>
     <script type="module" src="/src/main.jsx"></script>
   </body>

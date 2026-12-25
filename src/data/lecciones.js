@@ -124,7 +124,7 @@ export const LECCIONES = [
    "cat": "Pagos",
    "gancho": "Cada vez que mandás dinero al exterior, alguien se queda con parte.",
    "cuerpo": "Mandar plata al exterior tiene un costo, y varía mucho según con quién lo hagas.\n\nNo es solo la comisión visible, también están los márgenes en el tipo de cambio y tarifas que no siempre te avisan.\n\nSiempre comparás al menos 2 opciones antes de mandar.",
-   "dato": "Si mandás US$ 200 y entre comisión y cambio perdés 7%, se quedan con US$ 14. En 12 envíos son US$ 168.",
+   "dato": "Si mandás G 1.000.000 y entre comisión y cambio perdés 7%, se quedan con G 70.000. En 12 envíos son G 840.000.",
    "accion": "La próxima vez que mandés dinero, comparás el tipo de cambio en al menos 2 lugares.",
    "quiz": {
     "p": "¿Dónde puede esconderse el costo de una remesa?",
@@ -142,7 +142,7 @@ export const LECCIONES = [
    "cat": "Pagamentos",
    "gancho": "Toda vez que você envia dinheiro para o exterior, alguém fica com parte.",
    "cuerpo": "Enviar dinheiro ao exterior tem um custo, e varia muito conforme com quem você faz.\n\nNão é só a taxa visível, também há margem no câmbio e tarifas que nem sempre avisam.\n\nSempre compare pelo menos 2 opções antes de enviar.",
-   "dato": "Se você envia US$ 200 e perde 7% entre taxa e câmbio, ficam com US$ 14. Em 12 envios são US$ 168.",
+   "dato": "Se você envia R$ 1.000 e perde 7% entre taxa e câmbio, ficam com R$ 70. Em 12 envios são R$ 840.",
    "accion": "Na próxima vez que enviar dinheiro, compare o câmbio em pelo menos 2 lugares.",
    "quiz": {
     "p": "Onde pode se esconder o custo de uma remessa?",
@@ -336,7 +336,7 @@ export const LECCIONES = [
    "titulo": "Inflação: seu inimigo invisível",
    "cat": "Básicos",
    "gancho": "Enquanto seu dinheiro dorme debaixo do colchão, a inflação o come.",
-   "cuerpo": "A inflação é o aumento geral dos preços. Se você guarda R$1.000 hoje, com 5% de inflação em um ano esse dinheiro vale como se fossem R$950.\n\nA inflação muda a cada ano e é diferente em cada país. Quando é positiva, significa que o dinheiro em espécie perde valor sozinho.\n\nA solução básica: ter o fundo de emergência em uma conta que dê pelo menos algum rendimento.\n\nNão precisa investir em bolsa. Só mover o dinheiro para uma poupança já faz diferença.",
+   "cuerpo": "A inflação é o aumento geral dos preços. Se você guarda R$ 1.000 hoje, com 5% de inflação em um ano esse dinheiro vale como se fossem R$ 950.\n\nA inflação muda a cada ano e é diferente em cada país. Quando é positiva, significa que o dinheiro em espécie perde valor sozinho.\n\nA solução básica: ter o fundo de emergência em uma conta que dê pelo menos algum rendimento.\n\nNão precisa investir em bolsa. Só mover o dinheiro para uma poupança já faz diferença.",
    "dato": "Com 5% de inflação ao ano, o que hoje custa R$ 100 custará cerca de R$ 127,60 em 5 anos.",
    "accion": "Este mês busca qual taxa de juros seu banco ou cooperativa dá em uma conta poupança básica.",
    "quiz": {
@@ -396,7 +396,7 @@ export const LECCIONES = [
    "titulo": "Tarjeta de crédito: herramienta o trampa",
    "cat": "Deudas",
    "gancho": "La tarjeta de crédito usada bien es gratis. Usada mal, es la trampa más cara del mercado.",
-   "cuerpo": "Una tarjeta de crédito tiene un período de gracia: si pagás el total antes del vencimiento, no pagás intereses. Ese es el único modo correcto de usarla.\n\nSi pagás el mínimo, los intereses se acumulan a tasas que están entre las más altas del mercado. Una deuda de $500 puede volverse $1.000 en poco tiempo.\n\nLa regla: nunca cargues en la tarjeta lo que no tenés ya en tu cuenta. La tarjeta es un método de pago, no un crédito extra.\n\nSi ya tenés deuda en tarjeta, ese es tu enemigo número uno.",
+   "cuerpo": "Una tarjeta de crédito tiene un período de gracia: si pagás el total antes del vencimiento, no pagás intereses. Ese es el único modo correcto de usarla.\n\nSi pagás el mínimo, los intereses se acumulan a tasas que están entre las más altas del mercado. Una deuda de G 500.000 al 4% mensual llega a G 1.000.000 en un año y medio si dejás de pagar.\n\nLa regla: nunca cargues en la tarjeta lo que no tenés ya en tu cuenta. La tarjeta es un método de pago, no un crédito extra.\n\nSi ya tenés deuda en tarjeta, ese es tu enemigo número uno.",
    "dato": "G 1.000.000 al 4% mensual genera G 40.000 de interés el primer mes. Si pagás G 50.000, bajás la deuda solo G 10.000.",
    "accion": "Este mes revisás el saldo y los intereses de tu tarjeta si tenés una. ¿Cuánto pagás de más?",
    "quiz": {
@@ -414,7 +414,7 @@ export const LECCIONES = [
    "titulo": "Cartão: ferramenta ou armadilha",
    "cat": "Dívidas",
    "gancho": "O cartão de crédito bem usado é de graça. Mal usado, é a armadilha mais cara do mercado.",
-   "cuerpo": "Um cartão de crédito tem um período de graça: se você pagar o total antes do vencimento, não paga juros. Esse é o único modo correto de usar.\n\nSe pagar o mínimo, os juros se acumulam a taxas que podem superar 100% ao ano no Brasil. Uma dívida de R$500 pode virar R$1.000 rapidinho.\n\nA regra: nunca coloca no cartão o que você não tem já na conta. O cartão é método de pagamento, não crédito extra.\n\nSe já tem dívida no cartão, esse é seu inimigo número um.",
+   "cuerpo": "Um cartão de crédito tem um período de graça: se você pagar o total antes do vencimento, não paga juros. Esse é o único modo correto de usar.\n\nSe pagar o mínimo, os juros se acumulam a taxas que podem superar 100% ao ano no Brasil. Uma dívida de R$ 500 a 4% ao mês chega a R$ 1.000 em um ano e meio se você parar de pagar.\n\nA regra: nunca coloca no cartão o que você não tem já na conta. O cartão é método de pagamento, não crédito extra.\n\nSe já tem dívida no cartão, esse é seu inimigo número um.",
    "dato": "R$ 1.000 a 4% ao mês geram R$ 40 de juros no primeiro mês. Se você paga R$ 50, a dívida cai só R$ 10.",
    "accion": "Este mês verifica o saldo e os juros do seu cartão se tiver um. Quanto você paga a mais?",
    "quiz": {
@@ -492,7 +492,7 @@ export const LECCIONES = [
    "titulo": "Comprar vs alugar: a verdade",
    "cat": "Poupança",
    "gancho": "Comprar casa nem sempre é melhor do que alugar. Depende de quanto tempo você fica.",
-   "cuerpo": "Existe uma regra financeira: se o preço da casa é mais de 20 vezes o aluguel anual, pode convir alugar e investir a diferença.\n\nExemplo: se uma casa custa R$300.000 e o aluguel é R$1.500 por mês (R$18.000 por ano), a relação é 16,7. Nesse caso comprar pode ser melhor.\n\nMas se planeja ficar mais de 7-10 anos no mesmo lugar, comprar geralmente ganha.\n\nNunca tome essa decisão sem calcular os números da sua situação específica.",
+   "cuerpo": "Existe uma regra financeira: se o preço da casa é mais de 20 vezes o aluguel anual, pode convir alugar e investir a diferença.\n\nExemplo: se uma casa custa R$ 300.000 e o aluguel é R$ 1.500 por mês (R$ 18.000 por ano), a relação é 16,7. Nesse caso comprar pode ser melhor.\n\nMas se planeja ficar mais de 7-10 anos no mesmo lugar, comprar geralmente ganha.\n\nNunca tome essa decisão sem calcular os números da sua situação específica.",
    "dato": "Uma casa de R$ 300.000 com aluguel de R$ 1.500 por mês equivale a 16,7 anos de aluguel.",
    "accion": "Este mês faz o cálculo com sua situação: preço da casa que te interessa dividido pelo aluguel anual.",
    "quiz": {
@@ -630,8 +630,8 @@ export const LECCIONES = [
    "titulo": "Inversiones simples para el Mercosur",
    "cat": "Inversión",
    "gancho": "Para invertir no hace falta ser rico. Hace falta tener primero tu fondo de emergencia.",
-   "cuerpo": "En el Mercosur hay opciones de inversión para todo nivel: fondos de inversión de bajo monto, letras del tesoro paraguayo y acciones fraccionadas.\n\nLa regla de oro: nunca invertís lo que no podés perder. Primero el fondo de emergencia, después la inversión.\n\nEl principio más poderoso es el interés compuesto: $100 al mes invertidos durante 20 años a 8% anual se convierten en más de $58.000.\n\nEl tiempo es tu mayor ventaja. Empezar hoy con poco vale más que esperar tener mucho.",
-   "dato": "US$ 100 por mes al 8% anual dan unos US$ 58.900 en 20 años y US$ 18.300 en 10. Es un ejemplo: ningún rendimiento está garantizado.",
+   "cuerpo": "En el Mercosur hay opciones de inversión para todo nivel: fondos de inversión de bajo monto, letras del tesoro paraguayo y acciones fraccionadas.\n\nLa regla de oro: nunca invertís lo que no podés perder. Primero el fondo de emergencia, después la inversión.\n\nEl principio más poderoso es el interés compuesto: G 100.000 al mes invertidos durante 20 años a 8% anual se convierten en más de G 58.000.000.\n\nEl tiempo es tu mayor ventaja. Empezar hoy con poco vale más que esperar tener mucho.",
+   "dato": "G 100.000 por mes al 8% anual dan unos G 58.900.000 en 20 años y G 18.300.000 en 10. Es un ejemplo: ningún rendimiento está garantizado.",
    "accion": "Este mes investigás una opción de inversión local segura y anotás cuánto sería el monto mínimo de entrada.",
    "quiz": {
     "p": "¿Qué va antes de invertir?",
@@ -648,7 +648,7 @@ export const LECCIONES = [
    "titulo": "Investimentos simples para o Mercosul",
    "cat": "Investimento",
    "gancho": "Para investir não precisa ser rico. Precisa ter primeiro seu fundo de emergência.",
-   "cuerpo": "No Mercosul há opções de investimento para todo nível: fundos de investimento de baixo valor, Tesouro Direto no Brasil e ações fracionadas.\n\nA regra de ouro: nunca investe o que não pode perder. Primeiro o fundo de emergência, depois o investimento.\n\nO princípio mais poderoso é o juro composto: R$100 por mês durante 20 anos a 8% ao ano viram mais de R$58.000.\n\nO tempo é sua maior vantagem. Começar hoje com pouco vale mais do que esperar ter muito.",
+   "cuerpo": "No Mercosul há opções de investimento para todo nível: fundos de investimento de baixo valor, Tesouro Direto no Brasil e ações fracionadas.\n\nA regra de ouro: nunca investe o que não pode perder. Primeiro o fundo de emergência, depois o investimento.\n\nO princípio mais poderoso é o juro composto: R$ 100 por mês durante 20 anos a 8% ao ano viram mais de R$ 58.000.\n\nO tempo é sua maior vantagem. Começar hoje com pouco vale mais do que esperar ter muito.",
    "dato": "R$ 100 por mês a 8% ao ano dão cerca de R$ 58.900 em 20 anos e R$ 18.300 em 10. É um exemplo: nenhum rendimento é garantido.",
    "accion": "Este mês pesquisa uma opção de investimento local segura e anota qual seria o valor mínimo de entrada.",
    "quiz": {
