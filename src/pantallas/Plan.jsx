@@ -3,7 +3,7 @@ import { Plus, Pencil, Check } from "lucide-react";
 import { useHendy, EN_ARTIFACT } from "../ctx.js";
 import { Barra, Hoja, Numero, Segmentos, Texto, Vacio } from "../componentes.jsx";
 import { ahorro, avanceMeta, credito, pagarCuota, planDeudas, resumenMes, ritmoMeta } from "../lib/calculos.js";
-import { plata, numero, MONEDAS, TASAS_REF as REF } from "../lib/dinero.js";
+import { plata, porSemana, numero, MONEDAS, TASAS_REF as REF } from "../lib/dinero.js";
 import { nombreMes, sumarMeses, mesDe, fechaCorta } from "../lib/fecha.js";
 import { nuevoId } from "../lib/estado.js";
 import Fijos from "./Fijos.jsx";
@@ -45,11 +45,12 @@ const cuando = (f, lang) => `${nombreMes(f, lang)} ${f.slice(0, 4)}`;
 function Ritmo({ meta, onFecha }) {
   const { e, movs, t, hoy } = useHendy();
   const a = ritmoMeta(meta, e, movs, hoy), $ = (n) => <b><Plata n={n} /></b>;
+  const sem = e.ritmo === "semana", cada = (n) => $(sem ? porSemana(n, e.moneda) : n), por = sem ? t(" por semana", " por semana") : t(" por mes", " por mês");
   if (a.falta === 0) return <div className="festejo"><Robot animo="feliz" size={64} /><p><b>{t("¡Meta cumplida! Te lo ganaste.", "Meta cumprida! Você mereceu.")}</b></p></div>;
-  if (a.porMes && a.alcanza && !a.vencida) return <p>{a.esteMes ? <>{t("Te faltan ", "Faltam ")}{$(a.falta)}{t(" para llegar este mes.", " para chegar neste mês.")}</> : <>{t("Guardá ", "Guarde ")}{$(a.porMes)}{t(" por mes y llegás en ", " por mês e você chega em ")}{cuando(meta.fecha, e.lang)}.</>}</p>;
+  if (a.porMes && a.alcanza && !a.vencida) return <p>{a.esteMes ? <>{t("Te faltan ", "Faltam ")}{$(a.falta)}{t(" para llegar este mes.", " para chegar neste mês.")}</> : <>{t("Guardá ", "Guarde ")}{cada(a.porMes)}{por}{t(" y llegás en ", " e você chega em ")}{cuando(meta.fecha, e.lang)}.</>}</p>;
   return <>
     <p>{t("Te faltan ", "Faltam ")}{$(a.falta)}.{a.vencida ? t(" La fecha que elegiste ya pasó.", " A data que você escolheu já passou.") : meta.fecha ? t(" Con tu ingreso, ", " Com a sua renda, ") + cuando(meta.fecha, e.lang) + t(" queda muy cerca.", " está perto demais.") : ""}</p>
-    {a.posible ? <p>{t("Guardando ", "Guardando ")}{$(a.puede)}{t(" por mes", " por mês")}{a.metas > 1 ? t(` (lo que apartás, repartido entre tus ${a.metas} metas)`, ` (o que você separa, dividido entre as suas ${a.metas} metas)`) : t(", que es lo que apartás hoy,", ", que é o que você separa hoje,")}{t(" llegás en ", " você chega em ")}<b>{cuando(a.posible, e.lang)}</b>.</p>
+    {a.posible ? <p>{t("Guardando ", "Guardando ")}{cada(a.puede)}{por}{a.metas > 1 ? t(` (lo que apartás, repartido entre tus ${a.metas} metas)`, ` (o que você separa, dividido entre as suas ${a.metas} metas)`) : t(", que es lo que apartás hoy,", ", que é o que você separa hoje,")}{t(" llegás en ", " você chega em ")}<b>{cuando(a.posible, e.lang)}</b>.</p>
       : a.meses ? <p>{t("Con lo que apartás hoy tardarías más de 10 años. Empezá por un monto más chico y después lo subís.", "Com o que você separa hoje levaria mais de 10 anos. Comece com um valor menor e depois aumente.")}</p> : null}
     {a.posible && meta.fecha && onFecha && <button type="button" className="enlace" onClick={() => onFecha(a.posible)}>{t("Cambiar la fecha a ", "Mudar a data para ")}{cuando(a.posible, e.lang)}</button>}
   </>;
@@ -57,9 +58,10 @@ function Ritmo({ meta, onFecha }) {
 
 function Metas() {
   const { e, set, t, hoy, avisar } = useHendy();
-  const [ed, setEd] = useState(null), [ap, setAp] = useState(null), [aho, setAho] = useState(false);
+  const [ed, setEd] = useState(null), [ap, setAp] = useState(null), [aho, setAho] = useState(false), sem = e.ritmo === "semana";
   return <>
-    <div className="entre apartas"><p>{e.ingreso > 0 ? <>{t("Apartás el ", "Você separa ")}<b>{e.ahorroPct}%</b>: <b><Plata n={(e.ingreso * e.ahorroPct) / 100} /></b>{t(" por mes", " por mês")}</> : t("Elegí cuánto apartar por mes.", "Escolha quanto separar por mês.")}</p><button className="enlace" onClick={() => setAho(true)}>{e.ingreso > 0 ? t("Cambiar", "Mudar") : t("Elegir", "Escolher")}</button></div>
+    <div className="entre apartas"><p>{e.ingreso > 0 ? <>{t("Apartás el ", "Você separa ")}<b>{e.ahorroPct}%</b>: <b><Plata n={sem ? porSemana((e.ingreso * e.ahorroPct) / 100, e.moneda) : (e.ingreso * e.ahorroPct) / 100} /></b>{sem ? t(" por semana", " por semana") : t(" por mes", " por mês")}</> : t("Elegí cuánto apartar por mes.", "Escolha quanto separar por mês.")}</p><button className="enlace" onClick={() => setAho(true)}>{e.ingreso > 0 ? t("Cambiar", "Mudar") : t("Elegir", "Escolher")}</button></div>
+    {e.ingreso > 0 && <div className="frecuencia"><Segmentos etiqueta={t("Ver el ahorro por mes o por semana", "Ver a poupança por mês ou por semana")} valor={e.ritmo} onCambio={(ritmo) => set({ ritmo })} opciones={[["mes", t("Por mes", "Por mês")], ["semana", t("Por semana", "Por semana")]]} /></div>}
     {!e.metas.length && <Vacio titulo={t("Ponele nombre a tu ahorro", "Dê um nome à sua poupança")} texto={t("Un fondo de emergencia es buen comienzo: un mes de gastos básicos.", "Um fundo de emergência é um bom começo: um mês de gastos básicos.")} />}
     <div className="tarjetas">{e.metas.map((m) => { const a = avanceMeta(m, hoy); return <article key={m.id} className="tarjeta">
       <div className="entre"><h3>{m.nombre}</h3><button className="redondo" onClick={() => setEd(m)} aria-label={t("Editar ", "Editar ") + m.nombre}><Pencil size={17} /></button></div>

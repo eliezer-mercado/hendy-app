@@ -58,11 +58,15 @@ function Tema({ x }) {
     <ol className="lecciones">{x.lecciones.map((l) => <Fila key={l.id} l={l} sig nota={nota(l)} />)}</ol></>;
 }
 
+const CATS = [["Básicos", "Básicos"], ["Ahorro", "Poupança"], ["Deudas", "Dívidas"], ["Pagos", "Pagamentos"], ["Emprender", "Empreender"], ["Inversión", "Investimento"]];
+
 export default function Academia() {
+  const [cat, setCat] = useState("");
   const { e, t, hoy, set, ir, sub, setSub, pro } = useHendy();
   const activa = lecciones(hoy).find((l) => String(l.id) === String(sub));
   const bloqueada = (l) => !leccionAbierta(e, l.id, pro);
   if (activa && !bloqueada(activa)) return <Leccion key={activa.id} l={activa} />;
+  const estado = (l) => (e.lecciones.includes(l.id) ? t("Hecha, podés repasarla", "Feita, você pode revisar") : !bloqueada(l) ? t("Lista para leer, 2 minutos", "Pronta para ler, 2 minutos") : l.id > 21 ? (temaDe(mesDe(hoy))?.lecciones.includes(l) && !e.elegidas?.[mesDe(hoy)] ? t("Podés elegir esta", "Você pode escolher esta") : t("Con Hendy Pro", "Com o Hendy Pro")) : l.id === abiertas(e) + 1 ? t("La próxima que ganás", "A próxima que você ganha") : t("Por abrir", "Para abrir"));
   if (sub === "repaso" && e.lecciones.length >= 3) return <Repaso />;
   const tema = temaDe(mesDe(hoy)), viejos = temas(hoy).filter((x) => x !== tema), viene = temaDe(sumarMeses(mesDe(hoy), 1));
   const delTema = activa && activa.id > 21, puede = delTema && tema?.lecciones.includes(activa) && !e.elegidas?.[tema.mes];
@@ -73,6 +77,8 @@ export default function Academia() {
   return <div className="ancho cuerpo"><header className="cab"><h1>Academia</h1></header>
     <div className="avance"><p className="grandote">{n} <small>{t("de 21 lecciones", "de 21 lições")}</small></p><Barra pct={(n / 21) * 100} /></div>
     {activa && <section className="medida"><h2>{activa[e.lang].titulo}</h2><p>{t("Todavía está cerrada. Ganás una por semana usando Hendy, o las abrís todas hoy con Pro.", "Ainda está fechada. Você ganha uma por semana usando a Hendy, ou abre todas hoje com o Pro.")}</p><button className="btn" onClick={() => ir("pro")}>{t("Ver Hendy Pro", "Ver Hendy Pro")}</button></section>}
+    <div className="chips filtros" role="group" aria-label={t("Filtrar por tema", "Filtrar por tema")}>{[["", t("Todas", "Todas")], ...CATS.map(([a, b]) => [a, t(a, b)])].map(([v, l]) => <button key={v} aria-pressed={cat === v} onClick={() => setCat(v)}>{l}</button>)}</div>
+    {cat ? <ol className="lecciones">{lecciones(hoy).filter((l) => l.es.cat === cat).map((l) => <Fila key={l.id} l={l} sig nota={estado(l)} />)}</ol> : <>
     {tema ? <section className="panel tema"><p className="nota">{t(`Tema de ${nombreMes(hoy, "es")}`, `Tema de ${nombreMes(hoy, "pt")}`)}</p><h2>{tema[e.lang]}</h2><Tema x={tema} /></section>
       : viene && <p className="nota">{t(`El 1 de ${nombreMes(viene.mes, "es")} llega un tema nuevo: `, `Em 1º de ${nombreMes(viene.mes, "pt")} chega um tema novo: `)}<b>{viene[e.lang]}</b>.</p>}
     <Semanal />
@@ -80,5 +86,5 @@ export default function Academia() {
     <h2>{t("Las 21 de base", "As 21 de base")}</h2>
     <ol className="lecciones">{LECCIONES.map((l) => { const h = e.lecciones.includes(l.id), b = bloqueada(l), s = sig && sig.id === l.id && !b; return <li key={l.id}><button className={s ? "sig" : ""} onClick={() => setSub(String(l.id))}><span className={"num" + (h ? " h" : "")}>{h ? <Check size={18} /> : b ? <Lock size={16} /> : l.id}</span><span><b>{l[e.lang].titulo}</b><small>{l[e.lang].cat}{b ? (l.id === abiertas(e) + 1 ? t(", la próxima que ganás", ", a próxima que você ganha") : t(", por abrir", ", para abrir")) : h ? t(", podés repasarla", ", você pode revisar") : ""}</small></span><ArrowRight size={18} /></button></li>; })}</ol>
     {viejos.length > 0 && <section><h2>{t("Temas de otros meses", "Temas de outros meses")}</h2>{viejos.map((x) => <details key={x.mes} className="viejo"><summary>{x[e.lang]}</summary><Tema x={x} /></details>)}</section>}
-    <Medida /></div>;
+    <Medida /></>}</div>;
 }

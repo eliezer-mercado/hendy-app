@@ -166,3 +166,11 @@ test("temas del mes: completos, sin mezclar monedas y con la llave correcta", as
   assert.equal(c.proximaLeccion({ ...e, elegidas: { "2027-01": id } }, "2027-01-05", false).id, id);
   assert.equal(c.deBase({ lecciones: [1, 2, id] }), 2);
 });
+
+test("ahorro por semana: redondea para arriba y alcanza la meta", async () => {
+  const { porSemana } = await import("../src/lib/dinero.js"), { TEMAS } = await import("../src/data/meses.js");
+  assert.equal(porSemana(400000), 93000); assert.equal(porSemana(52000), 12000); assert.equal(porSemana(400, "BRL"), 93); assert.equal(porSemana(0), 0);
+  for (const m of [150000, 975000, 1169667]) assert.ok(porSemana(m) * 52 >= m * 12);
+  const cats = ["Básicos", "Ahorro", "Deudas", "Pagos", "Emprender", "Inversión"];
+  for (const l of [...LECCIONES, ...TEMAS.flatMap((x) => x.lecciones)]) assert.ok(cats.includes(l.es.cat), l.id + l.es.cat);
+});

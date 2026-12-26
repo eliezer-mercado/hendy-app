@@ -25,7 +25,7 @@ export function quitarPerfil(id) {
 export const nuevoId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
 
 export const vacio = () => ({
-  v: 6, ts: 0, lang: "es", moneda: "PYG", nombre: "", respuestas: null, ingreso: 0, ahorroPct: 10,
+  v: 6, ts: 0, lang: "es", moneda: "PYG", nombre: "", respuestas: null, ingreso: 0, ahorroPct: 10, ritmo: "mes",
   limites: {}, metas: [], deudas: [], fijos: [], extraDeuda: 0, lecciones: [], dias: [], mision: "", xp: 0,
   proHasta: 0, coach: { mes: "", n: 0 }, chat: [], tasas: null, leccionIA: null,
   diasGasto: [], premios: [], cierres: {}, elegidas: {}, repaso: "",
@@ -126,7 +126,7 @@ export function validarRespaldo(txt) {
     e: {
       ...b, ts: Date.now(), lang: e.lang === "pt" ? "pt" : "es", moneda: MON.includes(e.moneda) ? e.moneda : "PYG",
       nombre: str(e.nombre), respuestas: e.respuestas && e.respuestas.situacion ? { situacion: str(e.respuestas.situacion), deuda: str(e.respuestas.deuda), meta: str(e.respuestas.meta) } : null,
-      ingreso: num(e.ingreso), ahorroPct: Math.min(80, Math.max(0, num(e.ahorroPct))), extraDeuda: num(e.extraDeuda), xp: num(e.xp),
+      ingreso: num(e.ingreso), ahorroPct: Math.min(80, Math.max(0, num(e.ahorroPct))), ritmo: e.ritmo === "semana" ? "semana" : "mes", extraDeuda: num(e.extraDeuda), xp: num(e.xp),
       limites: Object.fromEntries(Object.entries(e.limites || {}).map(([k, v]) => [str(k), num(v)])),
       metas: lista(e.metas).map((m) => ({ id: str(m.id) || nuevoId(), nombre: str(m.nombre), objetivo: num(m.objetivo) || 1, base: num(m.base), fecha: F.test(m.fecha) ? m.fecha : "", aportes: lista(m.aportes).map((a) => ({ f: str(a.f), m: num(a.m) })) })),
       deudas: lista(e.deudas).map((x) => ({ id: str(x.id) || nuevoId(), nombre: str(x.nombre), saldo: num(x.saldo), tasa: num(x.tasa), min: num(x.min), ultPago: str(x.ultPago), ...(num(x.dia) ? { dia: dia(x.dia) } : {}) })),

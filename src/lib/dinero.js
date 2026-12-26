@@ -50,3 +50,9 @@ export function cambio(tasas, de, a) {
   return g[de] > 0 && g[a] > 0 ? g[de] / g[a] : 0;
 }
 export const redondear = (n, moneda) => { const k = 10 ** (MONEDAS[moneda] || MONEDAS.PYG).dec; return Math.round(n * k) / k; };
+
+// De un monto por mes al de cada semana (12 meses = 52 semanas), redondeado hacia arriba para que la meta llegue igual.
+export function porSemana(mes, moneda = "PYG") {
+  const p = (MONEDAS[moneda] || MONEDAS.PYG).paso;
+  return Math.ceil((mes * 12) / 52 / p - 1e-9) * p || 0;
+}
