@@ -7,6 +7,7 @@ import { plata, numero, MONEDAS, TASAS_REF as REF } from "../lib/dinero.js";
 import { nombreMes, sumarMeses, mesDe, fechaCorta } from "../lib/fecha.js";
 import { nuevoId } from "../lib/estado.js";
 import Fijos from "./Fijos.jsx";
+import Robot from "../Robot.jsx";
 import { HojaAhorro } from "./Ahorro.jsx";
 
 function HojaMeta({ meta, onCerrar }) {
@@ -44,7 +45,7 @@ const cuando = (f, lang) => `${nombreMes(f, lang)} ${f.slice(0, 4)}`;
 function Ritmo({ meta, onFecha }) {
   const { e, movs, t, hoy } = useHendy();
   const a = ritmoMeta(meta, e, movs, hoy), $ = (n) => <b><Plata n={n} /></b>;
-  if (a.falta === 0) return <p>{t("Meta cumplida.", "Meta cumprida.")}</p>;
+  if (a.falta === 0) return <div className="festejo"><Robot animo="feliz" size={64} /><p><b>{t("¡Meta cumplida! Te lo ganaste.", "Meta cumprida! Você mereceu.")}</b></p></div>;
   if (a.porMes && a.alcanza && !a.vencida) return <p>{a.esteMes ? <>{t("Te faltan ", "Faltam ")}{$(a.falta)}{t(" para llegar este mes.", " para chegar neste mês.")}</> : <>{t("Guardá ", "Guarde ")}{$(a.porMes)}{t(" por mes y llegás en ", " por mês e você chega em ")}{cuando(meta.fecha, e.lang)}.</>}</p>;
   return <>
     <p>{t("Te faltan ", "Faltam ")}{$(a.falta)}.{a.vencida ? t(" La fecha que elegiste ya pasó.", " A data que você escolheu já passou.") : meta.fecha ? t(" Con tu ingreso, ", " Com a sua renda, ") + cuando(meta.fecha, e.lang) + t(" queda muy cerca.", " está perto demais.") : ""}</p>

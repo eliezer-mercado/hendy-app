@@ -3,6 +3,7 @@ import { useState } from "react";
 import { ArrowLeft, Check } from "lucide-react";
 import { useHendy } from "../ctx.js";
 import { Barra } from "../componentes.jsx";
+import Robot from "../Robot.jsx";
 import { lecciones } from "../lib/calculos.js";
 
 const mezclar = (l) => { const a = [...l]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
@@ -14,7 +15,7 @@ export default function Repaso() {
   const volver = <button className="enlace" onClick={() => setSub("")}><ArrowLeft size={18} />{t("Volver a la Academia", "Voltar à Academia")}</button>;
   if (i >= juego.length) {
     const malas = juego.filter((x) => !bien.includes(x.l.id));
-    return <article className="ancho lectura">{volver}<h1>{t(`Acertaste ${bien.length} de ${juego.length}`, `Você acertou ${bien.length} de ${juego.length}`)}</h1>
+    return <article className="ancho lectura">{volver}<div className="festejo"><Robot animo={malas.length > juego.length / 2 ? "calma" : "feliz"} size={96} /><h1>{t(`Acertaste ${bien.length} de ${juego.length}`, `Você acertou ${bien.length} de ${juego.length}`)}</h1></div>
       <p className="gancho">{malas.length ? t("Lo que fallaste es justo lo que conviene releer.", "O que você errou é justamente o que vale reler.") : t("Lo tenés claro. Ahora toca usarlo.", "Está claro para você. Agora é usar.")}</p>
       {malas.length > 0 && <ol className="lecciones">{malas.map(({ l }) => <li key={l.id}><button onClick={() => ir("academia", l.id)}><span className="num">{"?"}</span><span><b>{l[e.lang].titulo}</b><small>{l[e.lang].cat}</small></span></button></li>)}</ol>}
       <button className="btn mt" onClick={() => { setJuego(armar(e, hoy)); setI(0); setBien([]); setEl(null); }}>{t("Otra vuelta", "Mais uma rodada")}</button></article>;

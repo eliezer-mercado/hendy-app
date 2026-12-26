@@ -1,11 +1,12 @@
 import { useEffect, useRef, useState } from "react";
 import { SendHorizontal, Trash2 } from "lucide-react";
 import { useHendy, PRO } from "../ctx.js";
+import Robot from "../Robot.jsx";
 import { mesDe } from "../lib/fecha.js";
 
 export default function Coach() {
   const { e, t, hoy, pro, set, preguntar, actividad, ir, borrador, setBorrador, coachUso, sumarPregunta } = useHendy();
-  const [c, setC] = useState(false), [err, setErr] = useState("");
+  const [c, setC] = useState(false), [err, setErr] = useState(""), [bien, setBien] = useState(false), [va, setVa] = useState("");
   const fin = useRef(null);
   const tope = coachUso.tope || (pro ? PRO.coach : PRO.coachGratis), usadas = coachUso.mes === mesDe(hoy) ? coachUso.n : 0, quedan = Math.max(0, tope - usadas);
   useEffect(() => { if (e.chat.length || c) fin.current?.scrollIntoView({ block: "end" }); }, [e.chat.length, c]);
@@ -13,23 +14,24 @@ export default function Coach() {
     q = q.trim(); if (!q || c || !quedan) return;
     const charla = [...e.chat, { role: "user", content: q }].slice(-12);
     while (charla[0].role !== "user") charla.shift();
-    setC(true); setErr(""); setBorrador("");
+    setC(true); setVa(q); setErr(""); setBien(false); setBorrador("");
     try {
       const r = await preguntar(charla);
       // Solo se descuenta una pregunta cuando hubo respuesta.
       set({ chat: [...charla, { role: "assistant", content: r }] });
       sumarPregunta();
-      actividad("coach");
+      setBien(true); actividad("coach");
     } catch { setErr(t("No pude responder. Tu pregunta no se descontó.", "Não consegui responder. Sua pergunta não foi descontada.")); setBorrador(q); }
     setC(false);
   };
   const ideas = [t("¿En qué puedo recortar este mes?", "Onde posso cortar este mês?"), t("¿Conviene pagar deuda o ahorrar?", "Vale mais pagar dívida ou poupar?"), t("Armame un plan para mi meta", "Monte um plano para minha meta"), t("¿Cómo empiezo un fondo de emergencia?", "Como começo um fundo de emergência?")];
   return <div className="ancho coach">
-    <header className="cab"><div><h1>Coach</h1><p className="nota">{quedan} {t("preguntas este mes", "perguntas este mês")}</p></div>{e.chat.length > 0 && <button className="redondo" onClick={() => set({ chat: [] })} aria-label={t("Empezar una charla nueva", "Começar uma conversa nova")}><Trash2 size={18} /></button>}</header>
+    <header className="cab"><div className="quien">{e.chat.length > 0 && !c && <Robot key={err ? "uy" : bien ? "f" : "c"} animo={err ? "uy" : bien ? "feliz" : "calma"} size={54} />}<div><h1>Coach</h1><p className="nota">{quedan} {t("preguntas este mes", "perguntas este mês")}</p></div></div>{e.chat.length > 0 && <button className="redondo" onClick={() => set({ chat: [] })} aria-label={t("Empezar una charla nueva", "Começar uma conversa nova")}><Trash2 size={18} /></button>}</header>
     <div className="charla" aria-live="polite">
-      {!e.chat.length && <><p className="burbuja">{t(`Hola${e.nombre ? ", " + e.nombre : ""}. Conozco tus totales de Hendy: ingreso, gastos por categoría, metas y deudas. Preguntame algo concreto.`, `Olá${e.nombre ? ", " + e.nombre : ""}. Conheço seus totais na Hendy: renda, gastos por categoria, metas e dívidas. Pergunte algo concreto.`)}</p><div className="chips">{ideas.map((i) => <button key={i} disabled={!quedan || c} onClick={() => enviar(i)}>{i}</button>)}</div></>}
+      {!e.chat.length && <>{!c && <div className="conrobot"><Robot animo={err ? "uy" : "hola"} size={118} /><p className="burbuja">{t(`Hola${e.nombre ? ", " + e.nombre : ""}. Conozco tus totales de Hendy: ingreso, gastos por categoría, metas y deudas. Preguntame algo concreto.`, `Olá${e.nombre ? ", " + e.nombre : ""}. Conheço seus totais na Hendy: renda, gastos por categoria, metas e dívidas. Pergunte algo concreto.`)}</p></div>}{!c && <div className="chips">{ideas.map((i) => <button key={i} disabled={!quedan || c} onClick={() => enviar(i)}>{i}</button>)}</div>}</>}
       {e.chat.map((m, i) => <p key={i} className={"burbuja" + (m.role === "user" ? " yo" : "")}>{m.content}</p>)}
-      {c && <p className="burbuja">{t("Pensando...", "Pensando...")}</p>}
+      {c && <p className="burbuja yo">{va}</p>}
+      {c && <div className="conrobot"><Robot animo="piensa" size={76} /><p className="burbuja">{t("Estoy mirando tus números...", "Estou olhando seus números...")}</p></div>}
       {err && <p className="alerta" role="alert">{err}</p>}
       <div ref={fin} />
     </div>
