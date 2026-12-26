@@ -22,6 +22,24 @@ export function vencimientos(e, movs, hoy = iso()) {
   ].sort((a, b) => a.pagado - b.pagado || a.dia - b.dia);
 }
 
+// Las 4 partes más grandes y "resto". Los porcentajes son enteros y siempre suman 100.
+export function reparto(porId, tope = 4) {
+  const todas = Object.entries(porId).filter(([, x]) => x > 0).sort((a, b) => b[1] - a[1]).map(([id, x]) => ({ id, x }));
+  const total = todas.reduce((s, p) => s + p.x, 0);
+  const partes = todas.length > tope + 1 ? [...todas.slice(0, tope), { id: "resto", x: todas.slice(tope).reduce((s, p) => s + p.x, 0), n: todas.length - tope }] : todas;
+  partes.forEach((p) => { p.f = p.x / total; p.pct = Math.floor(p.f * 100); });
+  let falta = 100 - partes.reduce((s, p) => s + p.pct, 0);
+  [...partes].sort((a, b) => b.f * 100 - b.pct - (a.f * 100 - a.pct)).forEach((p) => { if (falta-- > 0) p.pct++; });
+  return { total, partes };
+}
+// De dónde vino la plata: lo anotado por fuente y, aparte, lo que contás que entra pero todavía no anotaste.
+export function fuentes(r, movs, mes) {
+  const por = {}; vivos(movs).forEach((m) => { if (m.tipo === "i" && mesDe(m.fecha) === mes) por[m.cat] = (por[m.cat] || 0) + m.monto; });
+  const falta = r.ingreso - r.entro;
+  if (falta > 0) por.estimado = falta;
+  return por;
+}
+
 export function resumenMes(e, movs, hoy = iso(), mes = mesDe(hoy)) {
   const delMes = vivos(movs).filter((m) => mesDe(m.fecha) === mes);
   const gastos = delMes.filter((m) => m.tipo === "g");

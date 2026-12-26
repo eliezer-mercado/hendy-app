@@ -1,10 +1,12 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import Brasa, { TONOS, TONO_RESTO } from "../Brasa.jsx";
+import Robot from "../Robot.jsx";
 import { ChevronLeft, ChevronRight, Coins, Plus, Search } from "lucide-react";
 import { useHendy, EN_ARTIFACT } from "../ctx.js";
 import { Barra, Hoja, IconoCat, Numero, Segmentos, Texto, Vacio } from "../componentes.jsx";
 import { CATEGORIAS, INGRESOS, cat } from "../data/categorias.js";
 import Cierre from "./Cierre.jsx";
-import { cierre, esAparte, limitesSugeridos, resumenMes, vivos } from "../lib/calculos.js";
+import { cierre, esAparte, fuentes, reparto, limitesSugeridos, resumenMes, vivos } from "../lib/calculos.js";
 import { MONEDAS, TASAS_REF, cambio, plata, redondear } from "../lib/dinero.js";
 import { diaRelativo, fechaCorta, mesDe, nombreMes, sumarMeses } from "../lib/fecha.js";
 
@@ -64,38 +66,74 @@ function HojaLimites({ onCerrar }) {
   );
 }
 
+const PLATA = { PYG: ["guaraníes", "guaranis"], BRL: ["reales", "reais"], USD: ["dólares", "dólares"], ARS: ["pesos", "pesos"], UYU: ["pesos", "pesos"] };
+
+// Lo que Tataí lee en el gráfico: una sola cosa, la más importante. Devuelve [ánimo, frase].
+function lectura({ g, r, partes, por, porAntes, antes, nom, $, t, e, mesAntes }) {
+  const p = partes.find((x) => x.id !== "resto" && x.id !== "estimado"), unid = t(...(PLATA[e.moneda] || PLATA.PYG));
+  if (!g) {
+    if (!p) return ["calma", t("Por ahora uso el ingreso que me dijiste. Anotá lo que te va entrando y te muestro de dónde viene.", "Por enquanto uso a renda que você informou. Anote o que for entrando e eu mostro de onde vem.")];
+    if (por.estimado) return ["calma", t(`Te falta anotar ${$(por.estimado)} de lo que esperás este mes.`, `Falta anotar ${$(por.estimado)} do que você espera neste mês.`)];
+    return partes.length === 1 ? ["calma", t(`Todo lo que entró vino de una sola fuente: ${nom(p.id)}.`, `Tudo o que entrou veio de uma só fonte: ${nom(p.id)}.`)] : ["feliz", t(`Tenés más de una entrada. La más grande es ${nom(p.id)}, con el ${p.pct}%.`, `Você tem mais de uma entrada. A maior é ${nom(p.id)}, com ${p.pct}%.`)];
+  }
+  if (r.ingreso > 0 && r.gastado > r.ingreso) return ["uy", t(`Gastaste ${$(r.gastado - r.ingreso)} más de lo que entró. Lo que más pesó: ${nom(p.id)}.`, `Você gastou ${$(r.gastado - r.ingreso)} a mais do que entrou. O que mais pesou: ${nom(p.id)}.`)];
+  if (r.gastos.length < 3) return ["calma", t("Todavía hay pocos gastos anotados. Con algunos más te digo en qué se te va.", "Ainda há poucos gastos anotados. Com mais alguns eu digo para onde vai.")];
+  const diez = Math.round(p.f * 10), base = diez >= 10 ? t(`Casi todo se fue en ${nom(p.id)}.`, `Quase tudo foi em ${nom(p.id)}.`) : diez <= 1 ? t(`Lo que más pesa es ${nom(p.id)}, con el ${p.pct}%.`, `O que mais pesa é ${nom(p.id)}, com ${p.pct}%.`) : t(`${nom(p.id)} se llevó ${diez} de cada 10 ${unid}.`, `${nom(p.id)} levou ${diez} de cada 10 ${unid}.`);
+  const ya = antes.gastos.length >= 3 ? Math.round(((porAntes[p.id] || 0) / antes.gastado) * 100) : null;
+  return ["calma", base + (ya === null || Math.abs(ya - p.pct) < 5 ? "" : t(` En ${mesAntes} fue el ${ya}%.`, ` Em ${mesAntes} foi ${ya}%.`))];
+}
+
 export default function Gastos() {
   const { e, movs, t, hoy, abrirMov } = useHendy();
-  const [mes, setMes] = useState(mesDe(hoy)), [q, setQ] = useState(""), [filtro, setFiltro] = useState(""), [lim, setLim] = useState(false), [cie, setCie] = useState(false);
+  const [mes, setMes] = useState(mesDe(hoy)), [q, setQ] = useState(""), [filtro, setFiltro] = useState(""), [lim, setLim] = useState(false), [cie, setCie] = useState(false), [vista, setVista] = useState("g");
+  const refMov = useRef(null), refCat = useRef(null), g = vista === "g";
   const $ = (n) => plata(n, e.moneda);
   const r = resumenMes(e, movs, hoy, mes), antes = resumenMes(e, movs, hoy, sumarMeses(mes, -1));
   const cats = CATEGORIAS.map((c) => ({ ...c, x: r.porCat[c.id] || 0, l: e.limites[c.id] || 0 })).filter((c) => c.x || c.l).sort((a, b) => b.x - a.x);
   const maxCat = Math.max(...cats.map((c) => c.x), 1);
   const nor = (s) => s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
-  const lista = vivos(movs).filter((m) => mesDe(m.fecha) === mes && (!filtro || m.cat === filtro) && (!q || nor(m.nota + " " + cat(m.cat)[e.lang]).includes(nor(q)))).sort((a, b) => b.fecha.localeCompare(a.fecha) || b.ts - a.ts);
+  const lista = vivos(movs).filter((m) => m.tipo === vista && mesDe(m.fecha) === mes && (!filtro || m.cat === filtro) && (!q || nor(m.nota + " " + cat(m.cat)[e.lang]).includes(nor(q)))).sort((a, b) => b.fecha.localeCompare(a.fecha) || b.ts - a.ts);
   const dias = [...new Set(lista.map((m) => m.fecha))];
+  const por = g ? r.porCat : fuentes(r, movs, mes);
+  const nom = (id) => (id === "resto" ? t("El resto", "O resto") : id === "estimado" ? t("Sin anotar", "Sem anotar") : cat(id)[e.lang]);
+  const { total, partes } = useMemo(() => { const x = reparto(por); x.partes.forEach((p, i) => (p.color = p.id === "resto" || p.id === "estimado" || i > 3 ? TONO_RESTO : TONOS[i])); return x; }, [JSON.stringify(por)]);
+  const mesAntes = nombreMes(sumarMeses(mes, -1), e.lang), [animo, frase] = total ? lectura({ g, r, partes, por, porAntes: antes.porCat, antes, nom, $, t, e, mesAntes }) : [];
+  const usado = r.ingreso > 0 ? Math.round((r.gastado / r.ingreso) * 100) : 0;
+  const bajar = (ref) => setTimeout(() => ref.current?.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion:reduce)").matches ? "auto" : "smooth", block: "start" }), 60);
+  const tocar = (p) => { if (p.id === "resto") { setFiltro(""); return bajar(refCat); } if (p.id === "estimado") return abrirMov({ tipo: "i", cat: "sueldo", monto: p.x, aparte: false }); setFiltro(filtro === p.id ? "" : p.id); if (filtro !== p.id) bajar(refMov); };
   const seis = [-5, -4, -3, -2, -1, 0].map((n) => { const m = sumarMeses(mes, n); return { m, x: resumenMes(e, movs, hoy, m).gastado }; });
   const max6 = Math.max(...seis.map((s) => s.x), 1);
   return (
     <div className="ancho cuerpo">
-      <header className="cab"><h1>{t("Gastos", "Gastos")}</h1><button className="btn chico" onClick={() => abrirMov()}><Plus size={18} />{t("Anotar", "Anotar")}</button></header>
+      <header className="cab"><h1>{t("Gastos", "Gastos")}</h1><button className="btn chico" onClick={() => abrirMov(g ? undefined : { tipo: "i", cat: "sueldo" })}><Plus size={18} />{t("Anotar", "Anotar")}</button></header>
       <div className="mesnav"><button className="redondo" onClick={() => setMes(sumarMeses(mes, -1))} aria-label={t("Mes anterior", "Mês anterior")}><ChevronLeft size={20} /></button><b>{nombreMes(mes, e.lang)} {mes.slice(0, 4)}</b><button className="redondo" disabled={mes >= mesDe(hoy)} onClick={() => setMes(sumarMeses(mes, 1))} aria-label={t("Mes siguiente", "Próximo mês")}><ChevronRight size={20} /></button></div>
-      <div className="tres"><div><span>{t("Salió", "Saiu")}</span><strong>{$(r.gastado)}</strong></div><div><span>{t("Entró", "Entrou")}</span><strong>{$(r.entro)}</strong></div><div><span>{t("Mes anterior", "Mês anterior")}</span><strong>{$(antes.gastado)}</strong></div></div>
+      <Segmentos etiqueta={t("Qué querés ver", "O que quer ver")} valor={vista} onCambio={(v) => { setVista(v); setFiltro(""); }} opciones={[["g", t("Gastos", "Gastos")], ["i", t("Ingresos", "Renda")]]} />
+      {total > 0 && <section className="panel mapa">
+        <div className="mapa-dib"><p>{g ? t("Gastado en ", "Gasto em ") : t("Ingreso de ", "Renda de ")}{nombreMes(mes, e.lang)}</p><strong className="mapa-n">{$(total)}</strong>
+          {(g ? antes.gastado : antes.entro) > 0 && <small>{t("En ", "Em ")}{mesAntes}: {$(g ? antes.gastado : antes.entro)}{g ? "" : t(" anotados", " anotados")}</small>}
+          <Brasa key={vista + mes} partes={partes} activa={filtro} etiqueta={partes.map((p) => `${nom(p.id)} ${p.pct}%`).join(", ")} /></div>
+        <div className="mapa-lee">
+          <div className="leyenda">{partes.map((p) => <button key={p.id} aria-pressed={p.id === "resto" || p.id === "estimado" ? undefined : filtro === p.id} onClick={() => tocar(p)}><i style={{ background: p.color }} /><span><b>{nom(p.id)}</b><small>{$(p.x)}</small></span><strong>{p.pct || "<1"}%</strong><ChevronRight size={18} /></button>)}</div>
+          {r.ingreso > 0 && <div className="usado"><Barra pct={Math.min(100, usado)} tono={usado > 100 ? "mal" : ""} /><small>{usado > 100 ? t(`Gastaste el ${usado}% de lo que entró: más de lo que tenías.`, `Você gastou ${usado}% do que entrou: mais do que tinha.`) : t(`Gastaste el ${usado}% de los ${$(r.ingreso)} del mes.`, `Você gastou ${usado}% dos ${$(r.ingreso)} do mês.`)}</small></div>}
+          <div className="quien dice"><Robot animo={animo} size={64} /><p>{frase}</p></div>
+        </div>
+      </section>}
       {mes < mesDe(hoy) && cierre(e, movs, mes, hoy).vale && <button className="btn sec" onClick={() => setCie(true)}>{t("Ver el cierre de ", "Ver o fechamento de ")}{nombreMes(mes, e.lang)}</button>}
       {r.ingreso > 0 && <div className="cuenta"><div><span>{t("Ingreso del mes", "Renda do mês")}</span><b>{$(r.fijoMes)}</b></div>{r.aparte > 0 && <div><span>{t("Entró aparte", "Entrou à parte")}</span><b>+{$(r.aparte)}</b></div>}<div><span>{t("Para tu ahorro", "Para poupar")} ({e.ahorroPct}%)</span><b>−{$(r.apartar)}</b></div><div><span>{t("Gastaste", "Você gastou")}</span><b>−{$(r.gastado)}</b></div><div className="total"><span>{r.queda >= 0 ? t("Te queda", "Resta") : t("Te pasaste", "Você passou")}</span><b>{$(Math.abs(r.queda))}</b></div></div>}
-      {!r.gastos.length && !r.entro ? <Vacio titulo={t("Este mes está en blanco", "Este mês está em branco")} texto={t("Anotá el primero. Con 5 gastos Hendy ya puede proyectar tu mes.", "Anote o primeiro. Com 5 gastos a Hendy já consegue projetar seu mês.")}><button className="btn" onClick={() => abrirMov()}>{t("Anotar un gasto", "Anotar um gasto")}</button></Vacio> : <div className="dos">
-        <section>
+      {!g ? (!total || !r.entro) && <Vacio titulo={t("Todavía no anotaste ingresos", "Você ainda não anotou renda")} texto={t("Anotá tu sueldo, una venta o una changa y ves de dónde viene tu plata.", "Anote seu salário, uma venda ou um bico e veja de onde vem seu dinheiro.")}><button className="btn" onClick={() => abrirMov({ tipo: "i", cat: "sueldo" })}>{t("Anotar un ingreso", "Anotar uma renda")}</button></Vacio> : !r.gastos.length && <Vacio titulo={t("Este mes está en blanco", "Este mês está em branco")} texto={t("Anotá el primero. Con 5 gastos Hendy ya puede proyectar tu mes.", "Anote o primeiro. Com 5 gastos a Hendy já consegue projetar seu mês.")}><button className="btn" onClick={() => abrirMov()}>{t("Anotar un gasto", "Anotar um gasto")}</button></Vacio>}
+      {(g ? r.gastos.length > 0 : r.entro > 0) && <div className="dos">
+        {g && <section ref={refCat}>
           <div className="entre"><h2>{t("En qué se va", "Para onde vai")}</h2><button className="enlace" onClick={() => setLim(true)}>{t("Editar límites", "Editar limites")}</button></div>
           {cats.map((c) => { const p = c.l ? (c.x / c.l) * 100 : (c.x / maxCat) * 100; return <button key={c.id} className={"catfila" + (filtro === c.id ? " on" : "")} aria-pressed={filtro === c.id} onClick={() => setFiltro(filtro === c.id ? "" : c.id)}><IconoCat id={c.id} /><span><span className="entre"><b>{c[e.lang]}</b><strong>{$(c.x)}</strong></span><Barra pct={p} tono={c.l && c.x > c.l ? "mal" : c.l ? "" : "gris"} /><small>{c.l ? (c.x > c.l ? t("Te pasaste ", "Passou ") + $(c.x - c.l) : t("Quedan ", "Restam ") + $(c.l - c.x) + t(" de ", " de ") + $(c.l)) : t("Sin límite", "Sem limite")}</small></span></button>; })}
           <h2 className="mt">{t("Últimos seis meses", "Últimos seis meses")}</h2>
           <div className="seis">{seis.map((s) => <div key={s.m}><span className="col"><i className={s.m === mes ? "on" : ""} style={{ height: (s.x / max6) * 100 + "%" }} /></span><small>{nombreMes(s.m, e.lang).slice(0, 3)}</small></div>)}</div>
-        </section>
-        <section>
+        </section>}
+        <section ref={refMov}>
           <h2>{filtro ? cat(filtro)[e.lang] : t("Movimientos", "Movimentos")}</h2>
           <label className="buscar" htmlFor="buscar"><Search size={18} /><input id="buscar" value={q} onChange={(ev) => setQ(ev.target.value)} placeholder={t("Buscar por nota o categoría", "Buscar por nota ou categoria")} /></label>
           {filtro && <button className="enlace" onClick={() => setFiltro("")}>{t("Ver todos", "Ver todos")}</button>}
           {!dias.length && <p className="nota">{t("No hay movimientos con ese filtro.", "Não há movimentos com esse filtro.")}</p>}
-          {dias.map((d) => <div key={d}><h3 className="dia"><span>{diaRelativo(d, e.lang, hoy)}</span><span>{$(lista.filter((m) => m.fecha === d && m.tipo === "g").reduce((s, m) => s + m.monto, 0))}</span></h3>{lista.filter((m) => m.fecha === d).map((m) => <button key={m.id} className="fila" onClick={() => abrirMov(m)}><IconoCat id={m.cat} /><span><b>{m.nota || cat(m.cat)[e.lang]}</b>{(m.nota || m.orig) && <small>{[m.nota && cat(m.cat)[e.lang], m.orig && plata(m.orig.n, m.orig.mon)].filter(Boolean).join(", ")}</small>}</span><strong className={m.tipo === "i" ? "entra" : ""}>{m.tipo === "i" ? "+" : ""}{$(m.monto)}</strong></button>)}</div>)}
+          {dias.map((d) => <div key={d}><h3 className="dia"><span>{diaRelativo(d, e.lang, hoy)}</span><span>{$(lista.filter((m) => m.fecha === d).reduce((s, m) => s + m.monto, 0))}</span></h3>{lista.filter((m) => m.fecha === d).map((m) => <button key={m.id} className="fila" onClick={() => abrirMov(m)}><IconoCat id={m.cat} /><span><b>{m.nota || cat(m.cat)[e.lang]}</b>{(m.nota || m.orig) && <small>{[m.nota && cat(m.cat)[e.lang], m.orig && plata(m.orig.n, m.orig.mon)].filter(Boolean).join(", ")}</small>}</span><strong className={m.tipo === "i" ? "entra" : ""}>{m.tipo === "i" ? "+" : ""}{$(m.monto)}</strong></button>)}</div>)}
         </section>
       </div>}
       {cie && <Cierre mes={mes} onCerrar={() => setCie(false)} />}
