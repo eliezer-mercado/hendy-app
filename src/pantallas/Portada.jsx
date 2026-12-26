@@ -28,7 +28,7 @@ export default function Portada({ empezar }) {
     [MessageCircle, t("Contás cómo estás", "Você conta como está"), t("Tres preguntas sobre tu situación, tus deudas y tu meta. Un minuto, sin juicios.", "Três perguntas sobre sua situação, suas dívidas e sua meta. Um minuto, sem julgamentos.")],
     [Target, t("Ves dónde estás parado", "Você vê onde está"), t("Tu Hendy Score de 0 a 100, tu fortaleza, tu riesgo y cuánto podés gastar hoy.", "Seu Hendy Score de 0 a 100, sua força, seu risco e quanto pode gastar hoje.")],
     [BookOpen, t("Aprendés de a poco", "Você aprende aos poucos"), t("Lecciones cortas, con una cuenta de verdad y un paso para este mes.", "Lições curtas, com uma conta de verdade e um passo para este mês.")],
-    [Trophy, t("Avanzás acompañado", "Você avança acompanhado"), t("Racha, logros y un Coach con IA que conoce tus números.", "Sequência, conquistas e um Coach com IA que conhece seus números.")],
+    [Trophy, t("Avanzás acompañado", "Você avança acompanhado"), t("Racha, logros y Tataí, un coach con IA que conoce tus números.", "Sequência, conquistas e o Tataí, um coach com IA que conhece seus números.")],
   ];
   const cambia = [[t("dinero", "dinheiro"), t("Libertad", "Liberdade")], [t("inversiones", "investimentos"), t("Tranquilidad", "Tranquilidade")], [t("presupuestos", "orçamentos"), t("Decisiones", "Decisões")]];
   const preguntas = [
