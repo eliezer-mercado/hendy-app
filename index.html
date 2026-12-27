@@ -35,7 +35,7 @@
       #arranque div{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;text-align:center;font-family:"Space Grotesk","Trebuchet MS",sans-serif}
       #arranque b{display:flex;font-size:min(29vw,190px);line-height:1.1;letter-spacing:-.06em}
       #arranque b span{opacity:0;transform:translateY(60%) rotate(8deg) scale(.7);animation:aLetra .42s cubic-bezier(.2,1.5,.4,1) forwards}
-      #arranque p{margin:0;font-size:min(6.4vw,34px);font-weight:700;opacity:0;animation:aLetra .35s 1.1s ease-out forwards}
+      #arranque p{margin:0;max-width:88vw;text-wrap:balance;font-size:min(6.4vw,34px);font-weight:700;opacity:0;animation:aLetra .35s 1.1s ease-out forwards}
       @keyframes aLate{50%{transform:scale(1.08,1.16)}}
       @keyframes aCrece{to{transform:scale(9);opacity:0}}
       @keyframes aFuego{to{transform:scale(1)}}
@@ -52,9 +52,10 @@
         sessionStorage.setItem("hendy_abierta","1");
         var lang="";for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(k.indexOf("hendy_v6")!==0)continue;try{var e=JSON.parse(localStorage.getItem(k)).e;if(e&&e.nombre)lang=e.lang||"es";}catch(x){}}
         if(!lang)return;
-        var f=lang==="pt"?["Seu dinheiro, suas regras.","Hoje quem manda é você.","Pouco também conta.","Seu eu do futuro agradece."]:["Tu plata, tus reglas.","Hoy mandás vos.","Poquito también suma.","Tu yo del futuro te lo agradece."];
+        // Una frase por día del mes, en orden: la primera es la del día 1.
+        var f=lang==="pt"?["Mês novo, conta nova.", "Já recebeu? Primeiro, separe.", "Seu dinheiro, suas regras.", "O que você guarda hoje salva o amanhã.", "Pague primeiro a você.", "Hoje quem manda é você.", "Já foi uma semana. Como vai indo?", "Pouco também conta.", "Anotar leva 5 segundos.", "Você quer ou precisa?", "O baratinho também se anota.", "Pergunte o total, não a parcela.", "Na dúvida, decida amanhã.", "Um gasto a menos, um passo a mais.", "Metade do mês. Como estão as contas?", "Ninguém nasce sabendo de dinheiro.", "Sua meta continua lá. Você também.", "Um dia ruim não estraga o mês.", "Primeiro o plano, depois a compra.", "Dizer não também é economizar.", "Seu eu do futuro agradece.", "Menos dívidas, mais sossego.", "Olhar seus números já é avançar.", "Devagar também se chega.", "Reta final. Você consegue.", "Falta pouco. Aguenta firme.", "Guarde algo para os imprevistos.", "O que você aprendeu este mês?", "O que você anota não escapa.", "Feche o mês olhando, não adivinhando.", "Um dia a mais. Faça valer."]:["Mes nuevo, cuenta nueva.", "¿Ya cobraste? Primero separá.", "Tu plata, tus reglas.", "Lo que separás hoy te salva mañana.", "Pagate primero a vos.", "Hoy mandás vos.", "Ya pasó una semana. ¿Cómo venís?", "Poquito también suma.", "Anotar lleva 5 segundos.", "¿Lo querés o lo necesitás?", "Lo baratito también se anota.", "Preguntá el total, no la cuota.", "¿Dudás? Decidilo mañana.", "Un gasto menos, un paso más.", "Mitad de mes. ¿Cómo viene la mano?", "Nadie nace sabiendo de plata.", "Tu meta sigue ahí. Vos también.", "Un mal día no arruina el mes.", "Primero el plan, después la compra.", "Decir que no también es ahorrar.", "Tu yo del futuro te lo agradece.", "Menos deudas, más tranquilidad.", "Mirar tus números ya es avanzar.", "Despacio también se llega.", "Recta final. Vos podés.", "Falta poquito. Aguantá.", "Guardá algo para los imprevistos.", "¿Qué aprendiste este mes?", "Lo que anotás no se te escapa.", "Cerrá el mes mirando, no adivinando.", "Un día más. Hacelo valer."];
         var a=document.getElementById("arranque"),h=document.documentElement,fin=function(){h.classList.remove("arranca");a.remove();};
-        a.querySelector("p").textContent=f[new Date().getDate()%f.length];h.classList.add("arranca");
+        a.querySelector("p").textContent=f[new Date().getDate()-1];h.classList.add("arranca");
         a.addEventListener("click",fin);setTimeout(fin,4250);
       }catch(x){}})();
     </script>
