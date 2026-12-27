@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { CalendarPlus, Check, Pencil, Plus } from "lucide-react";
+import Anillo from "../Anillo.jsx";
+import { CalendarClock, CalendarPlus, Check, Pencil, Plus } from "lucide-react";
 import { useHendy } from "../ctx.js";
 import { Hoja, IconoCat, Numero, Segmentos, Texto, Vacio } from "../componentes.jsx";
 import { CATEGORIAS } from "../data/categorias.js";
@@ -54,10 +55,12 @@ export default function Fijos() {
   const { e, movs, t, hoy, avisar } = useHendy();
   const [ed, setEd] = useState(null);
   const l = vencimientos(e, movs, hoy), falta = l.filter((v) => !v.pagado).reduce((s, v) => s + v.monto, 0), total = l.reduce((s, v) => s + v.monto, 0);
+  const prox = l.find((v) => !v.pagado);
   const alCalendario = async () => { try { await bajar("hendy-vencimientos.ics", calendario(l.map((v) => ({ id: "fijo-" + v.id, titulo: t("Vence: ", "Vence: ") + v.nombre, dia: v.fecha, hora: "09:00", regla: reglaMensual(v.origen.dia), aviso: "-P1D" }))), "text/calendar"); avisar(t("Abrí el archivo descargado y tocá Guardar.", "Abra o arquivo baixado e toque em Salvar.")); } catch { avisar(t("No se pudo guardar el archivo.", "Não foi possível salvar o arquivo.")); } };
   return <>
     {!l.length ? <Vacio titulo={t("Lo que pagás todos los meses", "O que você paga todo mês")} texto={t("Alquiler, luz, internet, colegio. Cargalos una vez: Hendy te avisa antes de que venzan y aparta esa plata de lo que podés gastar hoy.", "Aluguel, luz, internet, escola. Cadastre uma vez: a Hendy avisa antes do vencimento e separa esse dinheiro do que você pode gastar hoje.")} /> : <>
-      <section className="panel"><p className="sube">{falta > 0 ? t(`Falta pagar en ${nombreMes(hoy, e.lang)}`, `Falta pagar em ${nombreMes(hoy, e.lang)}`) : t("Este mes ya pagaste todo", "Neste mês você já pagou tudo")}</p><p className="grandote">{plata(falta, e.moneda)} <small>{t("de", "de")} {plata(total, e.moneda)}</small></p>
+      <section className="panel fijos"><div className="meta-cab"><Anillo pct={(l.filter((v) => v.pagado).length / l.length) * 100} size={104}><b>{l.filter((v) => v.pagado).length}/{l.length}</b><small>{t("pagos", "pagos")}</small></Anillo><div><p className="sube">{falta > 0 ? t(`Falta pagar en ${nombreMes(hoy, e.lang)}`, `Falta pagar em ${nombreMes(hoy, e.lang)}`) : t("Este mes ya pagaste todo", "Neste mês você já pagou tudo")}</p><p className="grandote">{plata(falta, e.moneda)}</p><small>{t("de", "de")} {plata(total, e.moneda)}</small></div></div>
+        {prox && <div className={"prox" + (prox.faltan < 0 ? " mal" : "")}><CalendarClock size={22} /><p><small>{prox.faltan < 0 ? t("Se te pasó", "Passou do prazo") : t("Lo próximo", "O próximo")}</small><b>{prox.nombre}</b></p><p><b>{plata(prox.monto, e.moneda)}</b><small>{prox.faltan < 0 ? t(`venció el ${prox.dia}`, `venceu dia ${prox.dia}`) : prox.faltan === 0 ? t("vence hoy", "vence hoje") : prox.faltan === 1 ? t("vence mañana", "vence amanhã") : t(`vence en ${prox.faltan} días`, `vence em ${prox.faltan} dias`)}</small></p></div>}
         <ListaPagos lista={l} alEditar={setEd} /></section>
       <p className="nota">{t("En las categorías que tienen gastos fijos, Hendy aparta solo lo que cargaste acá. Por eso conviene cargarlos todos.", "Nas categorias com gastos fixos, a Hendy separa só o que você cadastrou aqui. Por isso vale cadastrar todos.")}</p></>}
     <button className="btn" onClick={() => setEd({})}><Plus size={18} />{t("Agregar gasto fijo", "Adicionar gasto fixo")}</button>

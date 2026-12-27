@@ -1,7 +1,8 @@
 import { useState } from "react";
-import { ArrowLeft, Check, Flame, Lock, ArrowRight } from "lucide-react";
+import { ArrowLeft, ArrowRight, Check, ChevronDown, Compass, Flame, Lock, PiggyBank, Play, Rocket, Scale, Smartphone, TrendingUp } from "lucide-react";
+import Anillo from "../Anillo.jsx";
+import Robot from "../Robot.jsx";
 import { useHendy } from "../ctx.js";
-import { Barra } from "../componentes.jsx";
 import { LECCIONES } from "../data/lecciones.js";
 import { mesDe, nombreMes, sumarMeses } from "../lib/fecha.js";
 import Repaso from "./Repaso.jsx";
@@ -58,10 +59,26 @@ function Tema({ x }) {
     <ol className="lecciones">{x.lecciones.map((l) => <Fila key={l.id} l={l} sig nota={nota(l)} />)}</ol></>;
 }
 
-const CATS = [["Básicos", "Básicos"], ["Ahorro", "Poupança"], ["Deudas", "Dívidas"], ["Pagos", "Pagamentos"], ["Emprender", "Empreender"], ["Inversión", "Investimento"]];
+const ETAPAS = [["Básicos", "Básicos", Compass], ["Ahorro", "Poupança", PiggyBank], ["Deudas", "Dívidas", Scale], ["Pagos", "Pagamentos", Smartphone], ["Emprender", "Empreender", Rocket], ["Inversión", "Investimento", TrendingUp]];
+
+// Lo que toca ahora, en grande. Si no hay ninguna abierta, muestra cómo ganar la próxima.
+function Proxima({ l }) {
+  const { e, t, setSub } = useHendy(), n = deBase(e);
+  if (!l && n < 21) return <Semanal />;
+  return <section className="panel proxima"><Robot animo={l ? "hola" : "feliz"} size={86} /><div>
+    {l ? <><small>{e.lecciones.length ? t("Tu próxima lección", "Sua próxima lição") : t("Empezá por acá", "Comece por aqui")}</small><h2>{l[e.lang].titulo}</h2><p>{l[e.lang].gancho}</p><button className="btn" onClick={() => setSub(String(l.id))}><Play size={18} />{t("Leer, 2 minutos", "Ler, 2 minutos")}</button></>
+      : <><h2>{t("Terminaste las 21", "Você terminou as 21")}</h2><p>{t("Hacé un repaso para no olvidarte de nada. Cada mes llega un tema nuevo.", "Faça uma revisão para não esquecer nada. Todo mês chega um tema novo.")}</p><button className="btn" onClick={() => setSub("repaso")}>{t("Hacer un repaso", "Fazer uma revisão")}</button></>}</div></section>;
+}
+
+function Camino({ estado, sig }) {
+  const { e, t } = useHendy();
+  return <section className="camino"><h2>{t("Tu camino", "Seu caminho")}</h2><ol>{ETAPAS.map(([a, b, I]) => {
+    const l = LECCIONES.filter((x) => x.es.cat === a), h = l.filter((x) => e.lecciones.includes(x.id)), f = l.filter((x) => !h.includes(x)), lista = h.length === l.length;
+    return <li key={a} className={lista ? "lista" : ""}><details open={!!sig && f.includes(sig)}><summary><Anillo pct={(h.length / l.length) * 100} size={64} grosor={8}>{lista ? <Check size={26} /> : <I size={24} />}</Anillo><span><b>{t(a, b)}</b><small>{lista ? t("Completa", "Completa") : t(`${h.length} de ${l.length} lecciones`, `${h.length} de ${l.length} lições`)}</small></span><ChevronDown size={20} className="flecha" /></summary>
+      <ol className="lecciones">{[...f, ...h].map((x) => <Fila key={x.id} l={x} sig={sig === x} nota={estado(x)} />)}</ol></details></li>; })}</ol></section>;
+}
 
 export default function Academia() {
-  const [cat, setCat] = useState("");
   const { e, t, hoy, set, ir, sub, setSub, pro } = useHendy();
   const activa = lecciones(hoy).find((l) => String(l.id) === String(sub));
   const bloqueada = (l) => !leccionAbierta(e, l.id, pro);
@@ -70,21 +87,19 @@ export default function Academia() {
   if (sub === "repaso" && e.lecciones.length >= 3) return <Repaso />;
   const tema = temaDe(mesDe(hoy)), viejos = temas(hoy).filter((x) => x !== tema), viene = temaDe(sumarMeses(mesDe(hoy), 1));
   const delTema = activa && activa.id > 21, puede = delTema && tema?.lecciones.includes(activa) && !e.elegidas?.[tema.mes];
-  const n = deBase(e), sig = LECCIONES.find((l) => !e.lecciones.includes(l.id));
+  const n = deBase(e), sig = LECCIONES.find((l) => !e.lecciones.includes(l.id) && !bloqueada(l));
   if (delTema) return <article className="ancho lectura"><button className="enlace" onClick={() => setSub("")}><ArrowLeft size={18} />{t("Todas las lecciones", "Todas as lições")}</button><p className="nota">{activa[e.lang].cat}</p><h1>{activa[e.lang].titulo}</h1><p className="gancho">{activa[e.lang].gancho}</p>
     {puede ? <><p>{t("Podés abrir una lección del tema por mes. Si elegís esta, las otras tres quedan para Pro.", "Você pode abrir uma lição do tema por mês. Se escolher esta, as outras três ficam para o Pro.")}</p><button className="btn" onClick={() => set((s) => ({ elegidas: { ...s.elegidas, [tema.mes]: activa.id } }))}>{t("Elegir esta", "Escolher esta")}</button> <button className="btn sec" onClick={() => ir("pro")}>{t("Abrir las 4 con Pro", "Abrir as 4 com o Pro")}</button></>
       : <><p>{t("Esta lección es de Hendy Pro.", "Esta lição é do Hendy Pro.")}</p><button className="btn" onClick={() => ir("pro")}>{t("Ver Hendy Pro", "Ver Hendy Pro")}</button></>}</article>;
   return <div className="ancho cuerpo"><header className="cab"><h1>Academia</h1></header>
-    <div className="avance"><p className="grandote">{n} <small>{t("de 21 lecciones", "de 21 lições")}</small></p><Barra pct={(n / 21) * 100} /></div>
+    <div className="ticks" role="img" aria-label={t(`${n} de 21 lecciones`, `${n} de 21 lições`)}><p><b>{n}</b> {t("de 21 lecciones", "de 21 lições")}</p><div>{LECCIONES.map((l, i) => <i key={l.id} className={i < n ? "si" : ""} />)}</div></div>
     {activa && <section className="medida"><h2>{activa[e.lang].titulo}</h2><p>{t("Todavía está cerrada. Ganás una por semana usando Hendy, o las abrís todas hoy con Pro.", "Ainda está fechada. Você ganha uma por semana usando a Hendy, ou abre todas hoje com o Pro.")}</p><button className="btn" onClick={() => ir("pro")}>{t("Ver Hendy Pro", "Ver Hendy Pro")}</button></section>}
-    <div className="chips filtros" role="group" aria-label={t("Filtrar por tema", "Filtrar por tema")}>{[["", t("Todas", "Todas")], ...CATS.map(([a, b]) => [a, t(a, b)])].map(([v, l]) => <button key={v} aria-pressed={cat === v} onClick={() => setCat(v)}>{l}</button>)}</div>
-    {cat ? <ol className="lecciones">{lecciones(hoy).filter((l) => l.es.cat === cat).map((l) => <Fila key={l.id} l={l} sig nota={estado(l)} />)}</ol> : <>
+    <Proxima l={sig} />
     {tema ? <section className="panel tema"><p className="nota">{t(`Tema de ${nombreMes(hoy, "es")}`, `Tema de ${nombreMes(hoy, "pt")}`)}</p><h2>{tema[e.lang]}</h2><Tema x={tema} /></section>
       : viene && <p className="nota">{t(`El 1 de ${nombreMes(viene.mes, "es")} llega un tema nuevo: `, `Em 1º de ${nombreMes(viene.mes, "pt")} chega um tema novo: `)}<b>{viene[e.lang]}</b>.</p>}
-    <Semanal />
-    {e.lecciones.length >= 3 && <section className="panel"><h2>{t("¿Cuánto te acordás?", "Quanto você lembra?")}</h2><p>{t("Cinco preguntas mezcladas de lo que ya leíste.", "Cinco perguntas misturadas do que você já leu.")}</p><button className="btn sec" onClick={() => setSub("repaso")}>{t("Hacer un repaso", "Fazer uma revisão")}</button></section>}
-    <h2>{t("Las 21 de base", "As 21 de base")}</h2>
-    <ol className="lecciones">{LECCIONES.map((l) => { const h = e.lecciones.includes(l.id), b = bloqueada(l), s = sig && sig.id === l.id && !b; return <li key={l.id}><button className={s ? "sig" : ""} onClick={() => setSub(String(l.id))}><span className={"num" + (h ? " h" : "")}>{h ? <Check size={18} /> : b ? <Lock size={16} /> : l.id}</span><span><b>{l[e.lang].titulo}</b><small>{l[e.lang].cat}{b ? (l.id === abiertas(e) + 1 ? t(", la próxima que ganás", ", a próxima que você ganha") : t(", por abrir", ", para abrir")) : h ? t(", podés repasarla", ", você pode revisar") : ""}</small></span><ArrowRight size={18} /></button></li>; })}</ol>
+    {sig && <Semanal />}
+    <Camino estado={estado} sig={sig} />
+    {(n < 21 || sig) && e.lecciones.length >= 3 && <section className="panel"><h2>{t("¿Cuánto te acordás?", "Quanto você lembra?")}</h2><p>{t("Cinco preguntas mezcladas de lo que ya leíste.", "Cinco perguntas misturadas do que você já leu.")}</p><button className="btn sec" onClick={() => setSub("repaso")}>{t("Hacer un repaso", "Fazer uma revisão")}</button></section>}
     {viejos.length > 0 && <section><h2>{t("Temas de otros meses", "Temas de outros meses")}</h2>{viejos.map((x) => <details key={x.mes} className="viejo"><summary>{x[e.lang]}</summary><Tema x={x} /></details>)}</section>}
-    <Medida /></>}</div>;
+    <Medida /></div>;
 }
