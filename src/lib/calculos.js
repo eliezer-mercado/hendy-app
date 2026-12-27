@@ -37,7 +37,7 @@ export function fuentes(movs, mes) {
   const por = {}; vivos(movs).forEach((m) => { if (m.tipo === "i" && mesDe(m.fecha) === mes) por[m.cat] = (por[m.cat] || 0) + m.monto; });
   return por;
 }
-export const porEntrar = (r) => Math.max(0, r.ingreso - r.entro);
+export const porEntrar = (r) => Math.max(0, r.ingreso - r.entro - r.adelantado);
 export const neto = (movs) => suma(vivos(movs), (m) => (m.tipo === "i" ? m.monto : -m.monto));
 // Mientras falta cobrar, el día se calcula con la plata que la persona dijo tener, más y menos lo que anotó después.
 export function enMano(e, movs, r, hoy = iso()) {
@@ -60,6 +60,9 @@ export function resumenMes(e, movs, hoy = iso(), mes = mesDe(hoy)) {
   const aparte = suma(ingresos.filter(esAparte));
   const fijoMes = Math.max(e.ingreso || 0, entro - aparte);
   const ingreso = fijoMes + aparte;
+  // El sueldo que llega en los últimos 7 días de un mes es para vivir el siguiente: ese mes ya no falta cobrarlo.
+  const antes = sumarMeses(mes, -1), corte = antes + "-" + String(diasDelMes(antes) - 6).padStart(2, "0");
+  const adelantado = Math.min(e.ingreso || 0, suma(vivos(movs).filter((m) => m.tipo === "i" && m.cat === "sueldo" && !esAparte(m) && mesDe(m.fecha) === antes && m.fecha >= corte)));
   const apartar = Math.round((ingreso * (e.ahorroPct ?? 10)) / 100);
   const presupuesto = ingreso - apartar;
   const esActual = mes === mesDe(hoy);
@@ -96,7 +99,7 @@ export function resumenMes(e, movs, hoy = iso(), mes = mesDe(hoy)) {
   const desdeManana = diasQuedan > 1 ? Math.max(0, libre / (diasQuedan - 1)) : 0;
   const ritmo = presupuesto > 0 ? proyeccion / presupuesto : null;
   const estado = ritmo === null ? "sin" : queda < 0 || libre < 0 || ritmo > 1.05 ? "fuego" : ritmo > 0.92 ? "tibio" : "calma";
-  return { mes, gastos, gastado, entro, aparte, fijoMes, libre, desdeManana, ingreso, apartar, presupuesto, porCat, proyeccion, gastadoHoy, queda, fijoPendiente, diasQuedan, dia, dias, cupoDia, hoyQueda: cupoDia - gastadoHoy, ritmo, estado, esActual };
+  return { mes, gastos, gastado, entro, adelantado, aparte, fijoMes, libre, desdeManana, ingreso, apartar, presupuesto, porCat, proyeccion, gastadoHoy, queda, fijoPendiente, diasQuedan, dia, dias, cupoDia, hoyQueda: cupoDia - gastadoHoy, ritmo, estado, esActual };
 }
 
 export function acumulado(r) {

@@ -5,12 +5,12 @@ import { useHendy } from "../ctx.js";
 import { Hoja, Numero, Texto } from "../componentes.jsx";
 import { neto } from "../lib/calculos.js";
 import { plata } from "../lib/dinero.js";
-import { diasDelMes, fechaCorta, mesDe, nombreMes, sumarDias } from "../lib/fecha.js";
+import { fechaCorta, mesDe, nombreMes, sumarDias, sumarMeses } from "../lib/fecha.js";
 
 function HojaCaja({ mano, onCerrar }) {
   const { e, movs, set, t, hoy, avisar } = useHendy(), manana = sumarDias(hoy, 1);
-  const finMes = mesDe(hoy) + "-" + diasDelMes(mesDe(hoy));
-  const [n, setN] = useState(mano ? Math.max(0, mano.tiene) : 0), [cobro, setCobro] = useState(mano ? mano.cobro : finMes > hoy ? finMes : manana), ok = cobro >= manana;
+  const dia5 = (Number(hoy.slice(8, 10)) < 5 ? mesDe(hoy) : sumarMeses(mesDe(hoy), 1)) + "-05"; // lo más común es cobrar hasta el 5
+  const [n, setN] = useState(mano ? Math.max(0, mano.tiene) : 0), [cobro, setCobro] = useState(mano ? mano.cobro : dia5), ok = cobro >= manana;
   return <Hoja titulo={t("Tu plata de hoy", "Seu dinheiro de hoje")} onCerrar={onCerrar}>
     <form onSubmit={(ev) => { ev.preventDefault(); if (!ok) return; set({ caja: { n, neto: neto(movs), cobro } }); avisar(t("Listo, ya calculo con lo que tenés", "Pronto, já calculo com o que você tem")); onCerrar(); }}>
       <Numero grande id="caja-n" moneda autoFocus valor={n} onCambio={setN} etiqueta={t("¿Cuánta plata tenés hoy para vivir?", "Quanto dinheiro você tem hoje para viver?")} ayuda={t("Efectivo y cuentas. No sumes lo que guardás para tus metas.", "Dinheiro e contas. Não some o que guarda para suas metas.")} />

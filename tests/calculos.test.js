@@ -197,3 +197,12 @@ test("mientras falta cobrar, el día sale de la plata que hay y no del sueldo qu
   assert.equal(de([g, { id: "s", tipo: "i", cat: "sueldo", monto: 9000, fecha: hoy, aparte: false }], e2), null);
   assert.equal(de([g], e2, "2027-01-05"), null); assert.equal(de([g], { ...e2, caja: null }), null); assert.equal(de([g], e2, "2027-01-02").dias, 3);
 });
+
+test("el sueldo cobrado a fin de mes es para vivir el mes siguiente", () => {
+  const e = { ...vacio(), ingreso: 3000 }, i = (fecha, monto = 3000, aparte = false) => ({ id: fecha, tipo: "i", cat: "sueldo", monto, fecha, aparte });
+  const falta = (movs, hoy) => c.porEntrar(resumenMes(e, movs, hoy));
+  assert.equal(falta([i("2026-12-31")], "2027-01-01"), 0); assert.equal(falta([i("2026-12-25")], "2027-01-10"), 0); assert.equal(falta([i("2026-12-24")], "2027-01-10"), 3000);
+  assert.equal(falta([i("2026-12-31", 1000)], "2027-01-01"), 2000); assert.equal(falta([i("2026-12-31", 3000, true)], "2027-01-01"), 3000);
+  assert.equal(falta([i("2026-12-05")], "2026-12-06"), 0); assert.equal(falta([i("2026-11-05")], "2026-12-27"), 3000);
+  assert.equal(falta([i("2026-12-31")], "2027-02-01"), 3000); assert.equal(resumenMes(e, [i("2026-12-31")], "2027-01-01").ingreso, 3000);
+});
