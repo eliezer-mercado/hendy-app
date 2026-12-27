@@ -30,7 +30,7 @@ function CambiarMoneda({ onCerrar }) {
 
 export function Compartir() {
   const { t } = useHendy();
-  const txt = t("Estoy usando Hendy para saber cuánto puedo gastar cada día. Es gratis y se usa desde el celular: https://hendy.lat", "Estou usando a Hendy para saber quanto posso gastar por dia. É grátis e funciona no celular: https://hendy.lat");
+  const txt = t("Estoy usando *Hendy* 🔥, una app con un coach financiero con IA. Se llama Tataí 🤖\n\nMe dice cuánto puedo gastar hoy y me ayuda a ordenar mis gastos, mis deudas y mis metas.\n\nProbala, es gratis y se usa desde el celular 👇\nhttps://hendy.lat", "Estou usando a *Hendy* 🔥, um app com um coach financeiro com IA. Ele se chama Tataí 🤖\n\nEle me diz quanto posso gastar hoje e me ajuda a organizar meus gastos, minhas dívidas e minhas metas.\n\nExperimente, é grátis e funciona no celular 👇\nhttps://hendy.lat");
   return <section className="panel compartir"><h2>{t("¿Conocés a alguien que está hendy?", "Conhece alguém no aperto?")}</h2><p>{t("Pasale el enlace. Empieza con su propio perfil y no ve nada tuyo.", "Mande o link. A pessoa começa com o próprio perfil e não vê nada seu.")}</p><a className="btn" target="_blank" rel="noreferrer" href={"https://wa.me/?text=" + encodeURIComponent(txt)}><Share2 size={18} />{t("Compartir por WhatsApp", "Compartilhar no WhatsApp")}</a></section>;
 }
 
