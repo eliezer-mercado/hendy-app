@@ -41,7 +41,7 @@ const deHash = () => { const [a, b] = location.hash.slice(1).split("-"); return 
 function resumenCoach(e, movs, hoy) {
   const $ = (n) => plata(n, e.moneda).replace(/\u00a0/g, " "), r = resumenMes(e, movs, hoy), p = planDeudas(e.deudas, e.extraDeuda), q = e.respuestas || {}, mano = enMano(e, movs, r, hoy);
   return [`fecha ${hoy}; moneda ${e.moneda}`, r.ingreso ? `ingreso mensual ${$(r.ingreso)}, quiere ahorrar ${e.ahorroPct}%, gastado este mes ${$(r.gastado)}, proyección ${$(r.proyeccion)}, límite ${$(r.presupuesto)}` : "sin ingreso cargado",
-    ...(porEntrar(r) > 0 ? [`de ese ingreso todavía no cobró ${$(porEntrar(r))}` + (mano ? `; hoy tiene ${$(mano.tiene)} para vivir hasta cobrar el ${mano.cobro}` : "")] : []),
+    ...(porEntrar(r) > 0 ? [`de ese ingreso todavía no cobró ${$(porEntrar(r))}` + (mano ? `; hoy tiene ${$(mano.tiene)} para vivir hasta el ${mano.cobro}` : "")] : []),
     "por categoría: " + (Object.entries(r.porCat).map(([k, v]) => `${cat(k).es} ${$(v)}${e.limites[k] ? " de " + $(e.limites[k]) : ""}`).join(", ") || "sin gastos"),
     "metas: " + (e.metas.slice(0, 6).map((m, i) => { const a = avanceMeta(m, hoy); return `meta ${i + 1}: ${$(a.tiene)} de ${$(m.objetivo)}`; }).join("; ") || "ninguna"),
     "gastos fijos sin pagar este mes: " + (vencimientos(e, movs, hoy).filter((x) => !x.pagado).slice(0, 10).map((x) => `${cat(x.cat).es} ${$(x.monto)} el ${x.dia}`).join(", ") || "ninguno cargado"),

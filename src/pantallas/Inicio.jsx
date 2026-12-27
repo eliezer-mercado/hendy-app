@@ -83,9 +83,9 @@ export default function Inicio() {
   // [título, cifra, frase]: siempre tienen que decir lo mismo entre sí.
   const H = r.queda < 0 ? [t("Este mes te pasaste", "Neste mês você passou"), -r.queda, FRASE.fuego]
     : r.libre < 0 ? [t("Para tus gastos fijos te faltan", "Para seus gastos fixos faltam"), -r.libre, t("Lo que queda no alcanza para lo fijo que falta pagar.", "O que resta não cobre os fixos que faltam pagar.")]
-    : mano && mano.libre < 0 ? [t("Hasta que cobres te faltan", "Até você receber faltam"), -mano.libre, t(`Lo que tenés no cubre los pagos que vencen antes del ${dc}.`, `O que você tem não cobre os pagamentos que vencem antes de ${dc}.`)]
-    : manda && mano.hoyQueda >= 0 ? [t("Hoy podés gastar", "Hoje você pode gastar"), mano.hoyQueda, t(`Con lo que tenés, así llegás al ${dc}, cuando cobrás.`, `Com o que você tem, assim você chega a ${dc}, quando recebe.`)]
-    : manda ? [mano.dias > 1 ? t("Desde mañana, por día", "A partir de amanhã, por dia") : t("Te queda hasta cobrar", "Resta até receber"), mano.dias > 1 ? mano.desdeManana : mano.libre, t(`Lo de hoy ya lo usaste. Cobrás el ${dc}.`, `O de hoje você já usou. Você recebe em ${dc}.`)]
+    : mano && mano.libre < 0 ? [t(`Hasta el ${dc} te faltan`, `Até ${dc} faltam`), -mano.libre, t(`Lo que tenés no cubre los pagos que vencen antes del ${dc}.`, `O que você tem não cobre os pagamentos que vencem antes de ${dc}.`)]
+    : manda && mano.hoyQueda >= 0 ? [t("Hoy podés gastar", "Hoje você pode gastar"), mano.hoyQueda, t(`Así, lo que tenés te alcanza hasta el ${dc}.`, `Assim, o que você tem dura até ${dc}.`)]
+    : manda ? [mano.dias > 1 ? t("Desde mañana, por día", "A partir de amanhã, por dia") : t("Te queda", "Resta"), mano.dias > 1 ? mano.desdeManana : mano.libre, t(`Lo de hoy ya lo usaste. Así te alcanza hasta el ${dc}.`, `O de hoje você já usou. Assim dura até ${dc}.`)]
     : falta > 0 && !mano && r.hoyQueda >= 0 ? [t("Según tu plan, hoy podés gastar", "Pelo seu plano, hoje você pode gastar"), r.hoyQueda, t(`Cuenta ${$(falta)} que todavía no te entraron.`, `Conta ${$(falta)} que ainda não entraram.`)]
     : r.hoyQueda >= 0 ? [t("Hoy podés gastar", "Hoje você pode gastar"), r.hoyQueda, FRASE[r.estado]]
     : r.diasQuedan > 1 ? [t("Desde mañana, por día", "A partir de amanhã, por dia"), r.desdeManana, t("Lo de hoy ya lo usaste. Con esto llegás a fin de mes.", "O de hoje você já usou. Com isso você chega ao fim do mês.")]
