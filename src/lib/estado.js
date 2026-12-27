@@ -54,7 +54,12 @@ export function migrarV5(v5, extra = {}) {
 }
 
 
-export function cargar() {
+// hendy.lat/pt es el link para compartir en portugués: quien entra por primera vez empieza en ese idioma.
+export const conIdioma = (d, ruta) => (/^\/pt(\/|$)/.test(ruta) && !d.e.ts && !d.e.nombre ? { ...d, e: { ...d.e, lang: "pt", moneda: "BRL" } } : d);
+
+export function cargar() { return conIdioma(leerDatos(), globalThis.location?.pathname || ""); }
+
+function leerDatos() {
   const g = leer(clave());
   // El cupo del Coach es por teléfono, no por perfil.
   const cupo = leer("hendy_coach"), con = (d) => (cupo && cupo.mes && (cupo.mes !== d.e.coach.mes || cupo.n > d.e.coach.n) ? { ...d, e: { ...d.e, coach: cupo } } : d);

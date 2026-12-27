@@ -25,3 +25,11 @@ test("primera vez con datos en los dos lados: se suman", () => {
   const r = unir3(null, d({ xp: 30, metas: [meta({ id: "a" })], lecciones: [1] }), d({ xp: 20, metas: [meta({ id: "b" })], lecciones: [2] }));
   assert.equal(r.e.xp, 30); assert.equal(r.e.metas.length, 2); assert.deepEqual(r.e.lecciones, [1, 2]);
 });
+
+test("el link /pt arranca en portugués solo para quien entra por primera vez", async () => {
+  const { conIdioma, vacio } = await import("../src/lib/estado.js");
+  const nuevo = { e: vacio(), movs: [] }, usa = { e: { ...vacio(), ts: 5, nombre: "Ana" }, movs: [] };
+  assert.deepEqual([conIdioma(nuevo, "/pt").e.lang, conIdioma(nuevo, "/pt/").e.moneda], ["pt", "BRL"]);
+  assert.equal(conIdioma(nuevo, "/").e.lang, "es");
+  assert.equal(conIdioma(usa, "/pt").e.lang, "es");
+});
