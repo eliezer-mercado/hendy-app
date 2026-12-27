@@ -69,7 +69,7 @@ export default function Inicio() {
   const floja = [...p.partes].sort((a, b) => b.max - b.pts - (a.max - a.pts))[0];
   const TIPS = {
     gastos: [t("Anotá tus gastos y mantenelos bajo tu límite.", "Anote seus gastos e fique abaixo do limite."), "gastos"],
-    ahorro: [t("Sumá aportes a tus metas. El máximo llega con 3 meses de gastos guardados.", "Some aportes às metas. O máximo chega com 3 meses de gastos guardados."), "plan"],
+    ahorro: [t("Sumá aportes a tus metas. El máximo llega con 3 meses de gastos guardados.", "Guarde dinheiro nas suas metas. O máximo chega com 3 meses de gastos guardados."), "plan"],
     deudas: [t("Cargá tus deudas y seguí el plan para bajar las cuotas.", "Cadastre suas dívidas e siga o plano para baixar as parcelas."), "plan-deudas"],
     aprende: [t("Cada lección aprobada suma.", "Cada lição aprovada soma."), "academia"],
     constancia: [t("Usá Hendy 10 días de los últimos 14.", "Use a Hendy 10 dias dos últimos 14."), "gastos"],

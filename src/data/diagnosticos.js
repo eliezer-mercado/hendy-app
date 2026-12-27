@@ -96,17 +96,17 @@ export const PREGUNTAS = {
     },
     {
      "label": "Apertado",
-     "desc": "Chego mas sem poupar nada",
+     "desc": "Chego ao fim do mês, mas não guardo nada",
      "value": "ajustado"
     },
     {
      "label": "Estável",
-     "desc": "Cubro meus gastos, sobra algo",
+     "desc": "Pago tudo e sobra um pouco",
      "value": "estable"
     },
     {
      "label": "Crescendo",
-     "desc": "Poupo e quero investir",
+     "desc": "Guardo dinheiro e quero investir",
      "value": "creciendo"
     }
    ]
@@ -114,26 +114,26 @@ export const PREGUNTAS = {
   {
    "id": "deuda",
    "pregunta": "Você tem dívidas ou empréstimos ativos?",
-   "sub": "Inclui parcelas, fiado, empréstimos de amigos.",
+   "sub": "Vale parcela, fiado e empréstimo de amigo.",
    "opciones": [
     {
-     "label": "Sim, me sufocam",
-     "desc": "Não consigo pagar",
+     "label": "Sim, e estão me sufocando",
+     "desc": "Não dou conta de pagar",
      "value": "deudas_criticas"
     },
     {
-     "label": "Sim, gerenciáveis",
-     "desc": "Pago mas aperta",
+     "label": "Sim, sob controle",
+     "desc": "Pago, mas aperta",
      "value": "deudas_manejables"
     },
     {
-     "label": "Só uma pequena",
-     "desc": "Quase quitei",
+     "label": "Só uma, pequena",
+     "desc": "Falta pouco para quitar",
      "value": "deuda_chica"
     },
     {
      "label": "Sem dívidas",
-     "desc": "Estou limpo/a",
+     "desc": "Não devo nada a ninguém",
      "value": "sin_deudas"
     }
    ]
@@ -150,12 +150,12 @@ export const PREGUNTAS = {
     },
     {
      "label": "Empreender",
-     "desc": "Começar ou crescer meu negócio",
+     "desc": "Abrir ou fazer crescer meu negócio",
      "value": "emprender"
     },
     {
      "label": "Tranquilidade",
-     "desc": "Só quero parar de dever",
+     "desc": "Só quero me livrar das dívidas",
      "value": "tranquilidad"
     },
     {
@@ -731,133 +731,133 @@ const DIAG = {
      "resumen": "Sua situação é pesada e você sabe disso. As dívidas sufocam e chegar ao fim do mês parece impossível. Mas o fato de você estar aqui buscando respostas já diz muito sobre quem você é.",
      "fortaleza": "Você enfrenta sua realidade sem fugir dela. Essa honestidade brutal é o primeiro ingrediente para mudar de verdade.",
      "riesgo": "Com dívidas que sufocam e sem chegar ao fim do mês, qualquer imprevisto pode piorar tudo. A urgência é real.",
-     "primer_paso": "Este mês anote no papel todas as suas dívidas com o valor exato. Só vê-las juntas já é o primeiro passo."
+     "primer_paso": "Este mês, anote no papel todas as suas dívidas com o valor exato. Só vê-las juntas já é o primeiro passo."
     },
     "emprender": {
      "score": 22,
-     "titulo": "Sonho grande, momento difícil, é possível.",
-     "resumen": "Você quer empreender mas as dívidas e a situação atual travam tudo. Não é impossível, mas precisa de um plano que comece de onde você está agora.",
+     "titulo": "Sonho grande, momento difícil, mas é possível.",
+     "resumen": "Você quer empreender, mas as dívidas e a situação atual travam tudo. Não é impossível, mas precisa de um plano que comece de onde você está agora.",
      "fortaleza": "Ter o sonho de empreender no momento mais difícil diz que você tem visão. Isso não é para qualquer um.",
      "riesgo": "Empreender sem estabilidade básica pode somar mais pressão. Primeiro a base, depois o voo.",
      "primer_paso": "Anote uma única ideia de negócio simples que pode começar com menos de R$ 200. Só uma."
     },
     "tranquilidad": {
      "score": 20,
-     "titulo": "Você quer paz, e é possível consegui-la.",
+     "titulo": "Você quer paz, e dá para chegar lá.",
      "resumen": "Sua meta mais urgente é sair das dívidas e ter tranquilidade. É a meta mais honesta e poderosa que você pode ter agora.",
-     "fortaleza": "Saber que o que você mais quer é tranquilidade te coloca no caminho certo. Não é resignação, é sabedoria.",
+     "fortaleza": "Saber que o que você mais quer é tranquilidade já coloca você no caminho certo. Não é resignação, é sabedoria.",
      "riesgo": "Sem um plano concreto de pagamento, as dívidas crescem sozinhas e a tranquilidade se afasta.",
-     "primer_paso": "Este mês fale com um dos seus credores e peça um plano de pagamento. Muitos preferem receber menos a não receber nada."
+     "primer_paso": "Este mês, fale com um dos seus credores e peça um plano de pagamento. Muitos preferem receber menos a não receber nada."
     },
     "libertad": {
      "score": 19,
-     "titulo": "A liberdade começa por organizar o interior.",
-     "resumen": "Você sonha em crescer mas as dívidas são o primeiro obstáculo real. A liberdade financeira começa de dentro para fora.",
+     "titulo": "A liberdade começa por arrumar a casa.",
+     "resumen": "Você sonha em crescer, mas as dívidas são o primeiro obstáculo real. A liberdade financeira começa por resolver o que está mais perto.",
      "fortaleza": "Ter metas grandes no pior momento significa que você não desistiu. Isso tem muito valor.",
      "riesgo": "Ignorar a situação atual para focar só no grande sonho pode fazer tudo piorar.",
-     "primer_paso": "Este mês calcule exatamente quanto você deve no total. Um número concreto, não uma sensação."
+     "primer_paso": "Este mês, calcule exatamente quanto você deve no total. Um número concreto, não uma sensação."
     }
    },
    "deudas_manejables": {
     "casa": {
      "score": 30,
-     "titulo": "Apertado mas com rumo, isso muda tudo.",
-     "resumen": "Não chegar ao fim do mês com dívidas administráveis é uma combinação difícil mas resolvível. O problema não é sua renda, é como ela está distribuída.",
-     "fortaleza": "Que as dívidas sejam administráveis significa que você ainda tem controle. Não perdeu.",
+     "titulo": "Apertado, mas com rumo. Isso muda tudo.",
+     "resumen": "Não chegar ao fim do mês, com as dívidas sob controle, é uma situação difícil, mas tem solução. O problema não é sua renda, é como ela está distribuída.",
+     "fortaleza": "Se as dívidas estão sob controle, você ainda está no comando.",
      "riesgo": "Sem mudar o padrão de gasto, o próximo mês vai ser igual. O ciclo se quebra com um plano, não com esperança.",
-     "primer_paso": "Anote os 3 maiores gastos do seu mês. Veja qual pode reduzir pelo menos 10% este mês."
+     "primer_paso": "Anote os 3 maiores gastos do seu mês. Veja qual deles dá para reduzir pelo menos 10% este mês."
     },
     "emprender": {
      "score": 28,
-     "titulo": "O negócio pode ser sua saída, com ordem.",
-     "resumen": "Você quer empreender e tem dívidas administráveis. A combinação pode funcionar se o negócio ajudar a aumentar a renda sem somar risco.",
-     "fortaleza": "Ver o empreendimento como saída financeira é pensar como empresário. Isso é uma vantagem real.",
+     "titulo": "O negócio pode ser sua saída, com organização.",
+     "resumen": "Você quer empreender e tem as dívidas sob controle. A combinação pode funcionar se o negócio ajudar a aumentar a renda sem somar risco.",
+     "fortaleza": "Ver no próprio negócio uma saída financeira é pensar como empresário. É uma vantagem real.",
      "riesgo": "Um negócio novo soma gastos antes de gerar receita. Você precisa de um colchão mínimo antes de começar.",
-     "primer_paso": "Calcule quanto precisa para viver um mês básico. Esse número é sua rede de segurança mínima antes de empreender."
+     "primer_paso": "Calcule quanto precisa para viver um mês com o básico. Esse número é sua rede de segurança mínima antes de empreender."
     },
     "tranquilidad": {
      "score": 32,
      "titulo": "A tranquilidade está mais perto do que você pensa.",
-     "resumen": "Com dívidas administráveis e o objetivo de se tranquilizar, sua situação tem uma combinação que pode se resolver em 90 dias com um plano.",
-     "fortaleza": "Reconhecer que quer tranquilidade antes que crescimento é uma decisão madura e estratégica.",
+     "resumen": "Com as dívidas sob controle e vontade de ter tranquilidade, sua situação pode melhorar em 90 dias com um plano.",
+     "fortaleza": "Reconhecer que você quer tranquilidade antes de crescimento é uma decisão madura.",
      "riesgo": "A tranquilidade sem um fundo de emergência dura pouco. O próximo imprevisto pode desestabilizar tudo.",
-     "primer_paso": "Calcule quanto pagaria a mais se quitasse uma dívida pequena antes do prazo. Comece pela menor."
+     "primer_paso": "Calcule quanto precisaria pagar a mais por mês para quitar uma dívida pequena antes do prazo. Comece pela menor."
     },
     "libertad": {
      "score": 29,
-     "titulo": "Liberdade com base sólida, esse é o caminho.",
-     "resumen": "Você sonha em grande com uma situação difícil. A chave é construir a base sem abandonar o sonho.",
-     "fortaleza": "Combinar ambição com consciência da sua situação atual é exatamente o que é necessário para avançar.",
-     "riesgo": "Mover-se em direção à liberdade sem resolver o urgente pode acabar em mais dívidas e menos liberdade.",
-     "primer_paso": "Este mês defina uma meta financeira concreta para os próximos 3 meses. Um número, uma data."
+     "titulo": "Liberdade com base sólida: esse é o caminho.",
+     "resumen": "Você sonha grande em uma situação difícil. A chave é construir a base sem abandonar o sonho.",
+     "fortaleza": "Combinar ambição com consciência da sua situação atual é exatamente o que faz você avançar.",
+     "riesgo": "Buscar a liberdade sem resolver o urgente pode acabar em mais dívidas e menos liberdade.",
+     "primer_paso": "Este mês, defina uma meta financeira concreta para os próximos 3 meses. Um número, uma data."
     }
    },
    "deuda_chica": {
     "casa": {
      "score": 38,
-     "titulo": "Quase limpo, e com uma meta clara.",
-     "resumen": "Você chega apertado mas tem só uma dívida pequena e uma meta concreta. Está mais perto do que sente.",
-     "fortaleza": "Ter uma única dívida pequena numa situação difícil é uma conquista real. Muita gente não chega aqui.",
-     "riesgo": "Sem quitar essa dívida logo, pode se postergar e roubar margem para poupar para a casa.",
-     "primer_paso": "Calcule quando pode quitar essa dívida de uma vez se colocar um valor extra este mês."
+     "titulo": "Quase sem dívidas e com uma meta clara.",
+     "resumen": "O mês aperta, mas você tem só uma dívida pequena e uma meta concreta. Está mais perto do que parece.",
+     "fortaleza": "Ter uma única dívida pequena numa situação difícil é uma conquista real. Muita gente não chega até aqui.",
+     "riesgo": "Se você não quitar essa dívida logo, ela pode se arrastar e tirar o que você guardaria para a casa.",
+     "primer_paso": "Calcule quando consegue quitar essa dívida se colocar um valor extra este mês."
     },
     "emprender": {
      "score": 40,
      "titulo": "Um passo para começar, literalmente.",
      "resumen": "Com uma única dívida pequena e vontade de empreender, você está num ponto de partida real.",
-     "fortaleza": "Quase sem dívidas querendo empreender, você está na posição que muitos empreendedores gostariam de estar.",
-     "riesgo": "A impaciência pode levar a empreender antes de fechar essa dívida. Esse mês de espera vale a pena.",
-     "primer_paso": "Coloque uma data concreta para quitar a dívida e outra para começar o negócio. As duas no papel."
+     "fortaleza": "Quase sem dívidas e querendo empreender, você está onde muitos empreendedores gostariam de estar.",
+     "riesgo": "A pressa pode levar você a empreender antes de quitar essa dívida. Vale a pena esperar um pouco.",
+     "primer_paso": "Defina uma data para quitar a dívida e outra para começar o negócio. Anote as duas."
     },
     "tranquilidad": {
      "score": 42,
      "titulo": "A tranquilidade está a um passo.",
-     "resumen": "Quase sem dívidas e buscando tranquilidade. Você está muito perto, um par de meses de disciplina e chega lá.",
-     "fortaleza": "Ter reduzido tudo a uma dívida pequena é resultado de trabalho real. Não aconteceu sozinho.",
-     "riesgo": "Comemorar antes de ter o fundo de emergência completo pode te deixar vulnerável ao primeiro imprevisto.",
-     "primer_paso": "Quando quitar a dívida, esse mesmo valor mensal vai automaticamente para o fundo de emergências."
+     "resumen": "Quase sem dívidas e buscando tranquilidade. Você está muito perto: mais alguns meses de disciplina e chega lá.",
+     "fortaleza": "Ter reduzido tudo a uma dívida pequena é resultado de trabalho real. Não caiu do céu.",
+     "riesgo": "Comemorar antes de completar o fundo de emergência pode deixar você vulnerável ao primeiro imprevisto.",
+     "primer_paso": "Quando quitar a dívida, passe a colocar esse mesmo valor todo mês no fundo de emergência."
     },
     "libertad": {
      "score": 39,
      "titulo": "Quase livre, e você sabe disso.",
-     "resumen": "Uma dívida pequena não te frena. Com ordem e clareza, a liberdade está mais perto que a média das pessoas.",
-     "fortaleza": "Sonhar grande com quase zero dívidas é uma combinação poderosa. Você está construindo sobre base real.",
+     "resumen": "Uma dívida pequena não segura você. Com organização, a liberdade está mais perto do que para a maioria das pessoas.",
+     "fortaleza": "Sonhar grande quase sem dívidas é uma combinação poderosa. Você está construindo sobre uma base real.",
      "riesgo": "Sem renda crescente, a liberdade financeira é difícil de manter mesmo sem dívidas.",
-     "primer_paso": "Este mês defina exatamente o que significa liberdade financeira para você em números concretos."
+     "primer_paso": "Este mês, defina exatamente o que liberdade financeira significa para você, em números."
     }
    },
    "sin_deudas": {
     "casa": {
      "score": 48,
-     "titulo": "Sem dívidas e com meta, você vai bem.",
-     "resumen": "Não chegar ao fim do mês mas estar livre de dívidas é uma situação especial. O problema é o gasto, não o passado.",
-     "fortaleza": "Viver sem dívidas quando o dinheiro aperta requer disciplina real. Isso já diz muito sobre você.",
-     "riesgo": "Sem dívidas mas sem poupança, qualquer gasto grande obriga a se endividar novamente.",
+     "titulo": "Sem dívidas e com uma meta, você está indo bem.",
+     "resumen": "Você não chega ao fim do mês, mas está livre de dívidas. O problema é o gasto de hoje, não o passado.",
+     "fortaleza": "Viver sem dívidas quando o dinheiro aperta exige disciplina de verdade. Isso já diz muito sobre você.",
+     "riesgo": "Sem dívidas, mas também sem reserva, qualquer gasto grande obriga você a se endividar de novo.",
      "primer_paso": "Calcule quanto precisa poupar por mês para a entrada de uma casa em 2 anos. Um número real."
     },
     "emprender": {
      "score": 50,
-     "titulo": "Sem dívidas e com visão, a base está.",
-     "resumen": "Livre de dívidas e com vontade de empreender é um dos melhores pontos de partida possíveis.",
-     "fortaleza": "Empreender sem dívidas significa que o negócio não nasce com peso. A liberdade de movimento é real.",
-     "riesgo": "Sem capital inicial, empreender pode exigir se endividar. Planeja isso antes de começar.",
-     "primer_paso": "Este mês anote o custo total de começar seu negócio. Cada item, com valor exato."
+     "titulo": "Sem dívidas e com visão, a base já existe.",
+     "resumen": "Estar livre de dívidas e com vontade de empreender é um dos melhores pontos de partida.",
+     "fortaleza": "Empreender sem dívidas significa que o negócio já nasce leve. Você tem liberdade para se mexer.",
+     "riesgo": "Sem capital inicial, você pode acabar se endividando para empreender. Planeje isso antes de começar.",
+     "primer_paso": "Este mês, anote o custo total de começar seu negócio. Cada item, com valor exato."
     },
     "tranquilidad": {
      "score": 52,
-     "titulo": "Sem dívidas e buscando paz, a base está.",
+     "titulo": "Sem dívidas e buscando paz, a base já existe.",
      "resumen": "Sem dívidas e buscando tranquilidade, sua situação tem uma base sólida. Só falta construir sobre ela.",
-     "fortaleza": "Zero dívidas é o ativo mais valioso que você pode ter agora. Está no ponto certo.",
+     "fortaleza": "Não ter dívidas é a coisa mais valiosa que você pode ter agora. Está no caminho certo.",
      "riesgo": "Sem poupança de emergência, a tranquilidade é frágil. O próximo imprevisto pode desfazer tudo.",
-     "primer_paso": "Este mês abra um lugar separado e coloque pelo menos 5% da sua renda. Mesmo que seja pouco."
+     "primer_paso": "Este mês, separe um lugar só para isso e coloque pelo menos 5% da sua renda. Mesmo que seja pouco."
     },
     "libertad": {
      "score": 51,
-     "titulo": "Sem dívidas e sonhando grande, perfeito.",
-     "resumen": "A liberdade financeira sem dívidas de base é um caminho mais curto. Você está no ponto de partida correto.",
-     "fortaleza": "Zero dívidas com metas grandes é a combinação ideal para construir algo real e duradouro.",
-     "riesgo": "A liberdade financeira requer rendas crescentes ou ativos. A estabilidade sozinha não basta.",
-     "primer_paso": "Este mês pesquise uma fonte de renda adicional pequena que pode começar sem investimento."
+     "titulo": "Sem dívidas e sonhando grande. Perfeito.",
+     "resumen": "Para quem não tem dívidas, o caminho até a liberdade financeira é mais curto. Você está no ponto de partida certo.",
+     "fortaleza": "Nenhuma dívida e metas grandes: a combinação ideal para construir algo real e duradouro.",
+     "riesgo": "A liberdade financeira depende de uma renda que cresça ou de investimentos. A estabilidade sozinha não basta.",
+     "primer_paso": "Este mês, procure uma renda extra, mesmo pequena, que dê para começar sem investir."
     }
    }
   },
@@ -865,137 +865,137 @@ const DIAG = {
    "deudas_criticas": {
     "casa": {
      "score": 35,
-     "titulo": "Apertado com peso por cima, mas há saída.",
-     "resumen": "Você chega ao fim do mês mas as dívidas comem a margem. A boa notícia é que você chega.",
-     "fortaleza": "Chegar ao fim do mês com dívidas que sufocam requer uma habilidade financeira real.",
-     "riesgo": "Com dívidas fortes e sem margem, qualquer mês ruim pode romper o equilíbrio. O risco é real.",
+     "titulo": "Apertado e com peso nas costas, mas tem saída.",
+     "resumen": "Você chega ao fim do mês, mas as dívidas levam tudo o que sobraria. A boa notícia é que você chega.",
+     "fortaleza": "Chegar ao fim do mês com dívidas que sufocam exige uma habilidade de verdade.",
+     "riesgo": "Com dívidas pesadas e sem folga, qualquer mês ruim pode quebrar o equilíbrio. O risco é real.",
      "primer_paso": "Liste todas as suas dívidas com o valor e a taxa. A mais cara em juros vai primeiro."
     },
     "emprender": {
      "score": 33,
-     "titulo": "O empreendimento pode ser sua saída, com plano.",
-     "resumen": "Apertado com dívidas mas querendo empreender. O caminho é possível se o negócio gerar fluxo rápido.",
-     "fortaleza": "Ver o empreendimento como solução e não só como sonho é pensar estrategicamente. Isso é raro.",
+     "titulo": "Empreender pode ser sua saída, com um plano.",
+     "resumen": "Apertado, com dívidas e querendo empreender. Dá certo se o negócio trouxer dinheiro rápido.",
+     "fortaleza": "Ver o negócio como solução, e não só como sonho, é pensar com estratégia. Pouca gente faz isso.",
      "riesgo": "Um negócio que não gera renda nos primeiros 3 meses pode afundar uma situação já apertada.",
-     "primer_paso": "Pense num serviço que pode oferecer este mês com o que já sabe fazer. Sem investimento."
+     "primer_paso": "Pense em um serviço que você pode oferecer este mês com o que já sabe fazer. Sem investimento."
     },
     "tranquilidad": {
      "score": 36,
      "titulo": "A tranquilidade é possível, em 90 dias.",
-     "resumen": "Apertado com dívidas mas com o objetivo claro de se tranquilizar. Um plano de 90 dias pode mudar tudo.",
-     "fortaleza": "Priorizar a tranquilidade sobre o crescimento quando está apertado é uma decisão inteligente.",
-     "riesgo": "Sem atacar as dívidas ativamente, a tranquilidade vai continuar se afastando.",
+     "resumen": "Apertado e com dívidas, mas com um objetivo claro: ter tranquilidade. Um plano de 90 dias pode mudar tudo.",
+     "fortaleza": "Priorizar a tranquilidade em vez do crescimento quando o dinheiro aperta é uma decisão inteligente.",
+     "riesgo": "Se você não atacar as dívidas, a tranquilidade vai continuar se afastando.",
      "primer_paso": "Ligue para um dos seus credores e peça para renegociar a parcela. Agora, não depois."
     },
     "libertad": {
      "score": 34,
-     "titulo": "Liberdade grande, base para construir.",
-     "resumen": "Você sonha com liberdade financeira estando apertado com dívidas. O sonho é válido, a base precisa de trabalho.",
-     "fortaleza": "Manter a visão de liberdade quando a situação aperta é o que separa quem progride de quem não.",
+     "titulo": "Sonho grande, base por construir.",
+     "resumen": "Você sonha com liberdade financeira, mas as dívidas apertam. O sonho vale; a base ainda precisa de trabalho.",
+     "fortaleza": "Manter a visão de liberdade quando a situação aperta é o que separa quem avança de quem para no caminho.",
      "riesgo": "Sem resolver o urgente primeiro, a liberdade pode demorar muito mais do que o necessário.",
-     "primer_paso": "Este mês separe o urgente do importante. As dívidas são urgentes. A liberdade é importante."
+     "primer_paso": "Este mês, separe o que é urgente do que é importante. As dívidas são urgentes. A liberdade é importante."
     }
    },
    "deudas_manejables": {
     "casa": {
      "score": 44,
-     "titulo": "Administrável e com meta concreta, bem.",
-     "resumen": "Apertado com dívidas controladas e a meta de ter casa própria. O caminho existe e não é tão longo.",
-     "fortaleza": "Ter as dívidas administráveis enquanto chega ao fim do mês mostra que você sabe se organizar.",
-     "riesgo": "Sem quitar as dívidas primeiro, poupar para a casa vai custar o dobro do tempo.",
+     "titulo": "Sob controle e com uma meta concreta. Muito bem.",
+     "resumen": "Apertado, com as dívidas controladas e o sonho da casa própria. O caminho existe e não é tão longo.",
+     "fortaleza": "Manter as dívidas sob controle e ainda chegar ao fim do mês mostra que você sabe se organizar.",
+     "riesgo": "Sem quitar as dívidas primeiro, juntar para a casa vai demorar muito mais.",
      "primer_paso": "Calcule em quantos meses pode quitar todas as dívidas. Esse prazo é sua primeira meta."
     },
     "emprender": {
      "score": 42,
-     "titulo": "Quase pronto para começar, falta a base.",
-     "resumen": "Apertado com dívidas administráveis e vontade de empreender. Com um plano de 6 meses o cenário pode mudar.",
+     "titulo": "Quase pronto para começar. Falta a base.",
+     "resumen": "Apertado, com as dívidas sob controle e vontade de empreender. Com um plano de 6 meses o cenário pode mudar.",
      "fortaleza": "Querer empreender com as dívidas sob controle mostra que você entende que precisa de uma base.",
-     "riesgo": "Empreender antes de quitar as dívidas divide sua energia e seu capital. Primeiro a ordem.",
+     "riesgo": "Empreender antes de quitar as dívidas divide sua energia e seu capital. Primeiro, arrume a casa.",
      "primer_paso": "Faça uma lista de tudo que precisaria para empreender e o custo de cada coisa."
     },
     "tranquilidad": {
      "score": 46,
-     "titulo": "Tranquilidade em construção, vai bem.",
-     "resumen": "Com dívidas administráveis e o objetivo de se tranquilizar, o caminho é claro. Só precisa executar.",
-     "fortaleza": "Priorizar a tranquilidade antes do crescimento quando você tem dívidas é a decisão correta.",
-     "riesgo": "Sem um plano de pagamento ativo, as dívidas administráveis podem se tornar problemáticas.",
-     "primer_paso": "Este mês destine um valor fixo extra à menor dívida para quitá-la antes do prazo."
+     "titulo": "Tranquilidade em construção. Está indo bem.",
+     "resumen": "Com as dívidas sob controle e vontade de ter tranquilidade, o caminho é claro. Só falta pôr em prática.",
+     "fortaleza": "Colocar a tranquilidade antes do crescimento quando você tem dívidas é a decisão certa.",
+     "riesgo": "Sem um plano de pagamento, as dívidas que hoje estão sob controle podem virar problema.",
+     "primer_paso": "Este mês, coloque um valor extra fixo na menor dívida para quitar antes do prazo."
     },
     "libertad": {
      "score": 43,
-     "titulo": "Liberdade com plano, é possível.",
-     "resumen": "Apertado, com dívidas controladas e sonhando com liberdade. O caminho existe se for construído com ordem.",
-     "fortaleza": "Ver a liberdade como meta enquanto gerencia dívidas mostra maturidade financeira real.",
-     "riesgo": "A liberdade financeira requer primeiro estabilidade. Sem ela, o sonho se afasta em vez de se aproximar.",
-     "primer_paso": "Este mês defina o que significa exatamente liberdade financeira para você. Um número concreto."
+     "titulo": "Liberdade com plano é possível.",
+     "resumen": "Apertado, com dívidas controladas e sonhando com liberdade. O caminho existe, se você for por partes.",
+     "fortaleza": "Manter a liberdade como meta enquanto você cuida das dívidas mostra maturidade.",
+     "riesgo": "A liberdade financeira pede estabilidade primeiro. Sem ela, o sonho fica mais longe em vez de mais perto.",
+     "primer_paso": "Este mês, defina o que liberdade financeira significa para você. Um número concreto."
     }
    },
    "deuda_chica": {
     "casa": {
      "score": 50,
      "titulo": "Quase pronto para o grande passo.",
-     "resumen": "Apertado com uma dívida pequena e a meta de casa própria. Quite essa dívida e começa a poupar com força.",
-     "fortaleza": "Reduzir as dívidas a uma única pequena enquanto chega ao fim do mês é uma conquista real.",
-     "riesgo": "Sem quitar essa dívida logo, pode se postergar indefinidamente e atrasar anos a poupança.",
-     "primer_paso": "Calcule quanto antes pode quitar a dívida pequena se colocar um extra este mês."
+     "resumen": "Apertado, com uma dívida pequena e o sonho da casa própria. Quite essa dívida e comece a guardar com força.",
+     "fortaleza": "Ficar com uma única dívida pequena e ainda chegar ao fim do mês é uma conquista real.",
+     "riesgo": "Se você não quitar essa dívida logo, ela pode se arrastar e atrasar em anos o que você guarda.",
+     "primer_paso": "Calcule quanto tempo você ganha se colocar um valor extra nessa dívida este mês."
     },
     "emprender": {
      "score": 52,
      "titulo": "A um passo do início.",
-     "resumen": "Uma dívida pequena e vontade de empreender. Quite isso primeiro e você tem o cenário ideal para começar.",
-     "fortaleza": "Quase sem dívidas querendo empreender, você está na posição que muitos empreendedores gostariam.",
-     "riesgo": "A impaciência pode levar a empreender antes de fechar essa dívida. Não faça isso.",
-     "primer_paso": "Coloque uma data concreta para quitar a dívida e outra para lançar o negócio."
+     "resumen": "Uma dívida pequena e vontade de empreender. Quite primeiro e você terá o cenário ideal para começar.",
+     "fortaleza": "Quase sem dívidas e querendo empreender, você está onde muitos empreendedores gostariam de estar.",
+     "riesgo": "A pressa pode levar você a empreender antes de quitar essa dívida. Não faça isso.",
+     "primer_paso": "Defina uma data para quitar a dívida e outra para lançar o negócio."
     },
     "tranquilidad": {
      "score": 54,
-     "titulo": "A tranquilidade está na esquina.",
-     "resumen": "Com uma dívida pequena buscando tranquilidade, você está muito perto. Um par de meses de disciplina e chega lá.",
+     "titulo": "A tranquilidade está logo ali.",
+     "resumen": "Com uma dívida pequena e em busca de tranquilidade, você está muito perto. Mais alguns meses de disciplina e chega lá.",
      "fortaleza": "Ter reduzido tudo a uma dívida pequena é resultado de trabalho real. Não acontece por acaso.",
-     "riesgo": "Comemorar antes de ter o fundo de emergência pode te deixar exposto ao primeiro imprevisto.",
-     "primer_paso": "Quando quitar a dívida, esse mesmo valor mensal vai automaticamente para emergências."
+     "riesgo": "Comemorar antes de ter o fundo de emergência pode deixar você exposto ao primeiro imprevisto.",
+     "primer_paso": "Quando quitar a dívida, passe a colocar esse mesmo valor todo mês no fundo de emergência."
     },
     "libertad": {
      "score": 51,
-     "titulo": "Um passo de ser completamente livre.",
-     "resumen": "Uma dívida pequena e a meta de liberdade financeira. O cenário é muito bom. Só falta executar.",
-     "fortaleza": "Ver a liberdade como meta com quase zero dívidas é exatamente o estado mental correto.",
-     "riesgo": "A liberdade financeira real requer renda crescente além de dívidas zero. Os dois ao mesmo tempo.",
-     "primer_paso": "Este mês pesquise como aumentar sua renda atual pelo menos 10% nos próximos 3 meses."
+     "titulo": "A um passo de ficar completamente livre.",
+     "resumen": "Uma dívida pequena e a meta de liberdade financeira. O cenário é muito bom. Só falta pôr em prática.",
+     "fortaleza": "Ter a liberdade como meta, quase sem dívidas, é a atitude certa.",
+     "riesgo": "A liberdade financeira de verdade pede renda crescente e nenhuma dívida. As duas coisas ao mesmo tempo.",
+     "primer_paso": "Este mês, pesquise como aumentar sua renda em pelo menos 10% nos próximos 3 meses."
     }
    },
    "sin_deudas": {
     "casa": {
      "score": 55,
-     "titulo": "Apertado e limpo, muito bom ponto.",
-     "resumen": "Você chega ao fim do mês sem dívidas. Isso é mais do que metade das pessoas tem. Agora é otimizar.",
-     "fortaleza": "Viver apertado sem se endividar requer disciplina real. Muita gente não consegue fazer isso.",
-     "riesgo": "Sem poupança ativa, a casa própria pode parecer sempre distante. O tempo joga contra você.",
-     "primer_paso": "Este mês calcule quanto precisa poupar por mês para a entrada de uma casa em 2 anos."
+     "titulo": "Apertado, mas sem dívidas. Um bom ponto de partida.",
+     "resumen": "Você chega ao fim do mês sem dívidas. Muita gente não consegue isso. Agora é hora de ajustar.",
+     "fortaleza": "Viver no aperto sem se endividar exige disciplina de verdade.",
+     "riesgo": "Sem guardar todo mês, a casa própria pode parecer sempre distante. O tempo joga contra você.",
+     "primer_paso": "Este mês, calcule quanto precisa poupar por mês para a entrada de uma casa em 2 anos."
     },
     "emprender": {
      "score": 57,
-     "titulo": "Base limpa para começar algo próprio.",
-     "resumen": "Apertado mas sem dívidas e com visão de empreender. A combinação certa para começar algo real.",
-     "fortaleza": "Sem dívidas você tem liberdade de movimento. Pode assumir um risco calculado sem que tudo desabe.",
-     "riesgo": "Empreender com renda apertada requer que o negócio gere retorno rápido. Precisa de clareza nisso.",
-     "primer_paso": "Este mês valide sua ideia de negócio com 5 pessoas reais. Se 3 pagariam por ela, você tem algo."
+     "titulo": "Sem dívidas para começar algo seu.",
+     "resumen": "Apertado, mas sem dívidas e com vontade de empreender. A combinação certa para começar algo real.",
+     "fortaleza": "Sem dívidas você tem liberdade de movimento. Pode assumir um risco calculado sem que tudo venha abaixo.",
+     "riesgo": "Para quem empreende com a renda apertada, o negócio precisa dar retorno rápido. Tenha isso claro.",
+     "primer_paso": "Este mês, valide sua ideia de negócio com 5 pessoas reais. Se 3 pagariam por ela, você tem algo."
     },
     "tranquilidad": {
      "score": 58,
-     "titulo": "Tranquilidade ao alcance, um fundo é tudo.",
+     "titulo": "Tranquilidade ao alcance: só falta o fundo.",
      "resumen": "Sem dívidas e chegando ao fim do mês, a tranquilidade que você busca depende de um único passo.",
-     "fortaleza": "Chegar sem dívidas já é tranquilidade parcial. Você está no meio do caminho sem saber.",
-     "riesgo": "Um mês de emergências sem fundo pode te obrigar a se endividar e voltar ao ponto de partida.",
-     "primer_paso": "Este mês comece a guardar 5% da sua renda em um lugar separado. Mesmo que seja pouco."
+     "fortaleza": "Chegar ao fim do mês sem dívidas já é meia tranquilidade. Você está no meio do caminho e talvez nem saiba.",
+     "riesgo": "Sem o fundo, um mês de imprevistos pode obrigar você a se endividar e voltar à estaca zero.",
+     "primer_paso": "Este mês, comece a guardar 5% da sua renda em um lugar separado. Mesmo que seja pouco."
     },
     "libertad": {
      "score": 56,
-     "titulo": "Sem dívidas e sonhando, a base está.",
-     "resumen": "Apertado mas limpo com metas de liberdade. Você está construindo em terreno firme.",
-     "fortaleza": "A liberdade financeira sem dívidas de base é mais alcançável do que a maioria acredita.",
-     "riesgo": "A renda apertada limita a velocidade de crescimento. Precisa pensar em como aumentá-la.",
-     "primer_paso": "Este mês pesquise uma fonte de renda adicional pequena que pode começar sem investimento."
+     "titulo": "Sem dívidas e sonhando, a base já existe.",
+     "resumen": "Apertado, mas sem dívidas e com a liberdade como meta. Você está construindo em terreno firme.",
+     "fortaleza": "Para quem não tem dívidas, a liberdade financeira está mais perto do que a maioria imagina.",
+     "riesgo": "A renda apertada limita a velocidade de crescimento. Vale pensar em como aumentar essa renda.",
+     "primer_paso": "Este mês, procure uma renda extra, mesmo pequena, que dê para começar sem investir."
     }
    }
   },
@@ -1003,137 +1003,137 @@ const DIAG = {
    "deudas_criticas": {
     "casa": {
      "score": 45,
-     "titulo": "Estável mas com uma carga para liberar.",
-     "resumen": "Você cobre os gastos mas as dívidas pesam. A estabilidade é um ponto de apoio real.",
-     "fortaleza": "Ser estável com dívidas que sufocam é resistência real. Isso demonstra capacidade.",
-     "riesgo": "A estabilidade pode dar falsa tranquilidade enquanto as dívidas com juros crescem sozinhas.",
-     "primer_paso": "Este mês identifique a dívida com maior taxa de juros e calcule quanto te custa por mês não pagá-la."
+     "titulo": "Estável, mas com um peso para tirar das costas.",
+     "resumen": "Você paga as contas, mas as dívidas pesam. A estabilidade é um bom ponto de apoio.",
+     "fortaleza": "Manter a estabilidade com dívidas que sufocam exige muita resistência. Isso mostra sua capacidade.",
+     "riesgo": "A estabilidade pode dar uma falsa sensação de tranquilidade enquanto as dívidas com juros crescem sozinhas.",
+     "primer_paso": "Este mês, identifique a dívida com maior taxa de juros e calcule quanto ela custa por mês enquanto você não paga."
     },
     "emprender": {
      "score": 43,
-     "titulo": "Estabilidade mais dívidas mais sonho, há ordem.",
-     "resumen": "Você quer empreender a partir da estabilidade mas com dívidas pesadas. Primeiro as dívidas.",
-     "fortaleza": "Manter estabilidade com dívidas fortes já é uma conquista. Não é pouca coisa.",
-     "riesgo": "Empreender com dívidas que sufocam pode colapsar até a estabilidade atual que você conquistou.",
-     "primer_paso": "Calcule quanto tempo precisa para deixar as dívidas administráveis. Esse é seu primeiro prazo."
+     "titulo": "Estabilidade, dívidas e um sonho: uma coisa de cada vez.",
+     "resumen": "Você tem estabilidade e quer empreender, mas as dívidas pesam. Primeiro as dívidas.",
+     "fortaleza": "Manter a estabilidade com dívidas pesadas já é uma conquista. Não é pouca coisa.",
+     "riesgo": "Empreender com dívidas que sufocam pode derrubar até a estabilidade que você já conquistou.",
+     "primer_paso": "Calcule quanto tempo precisa para colocar as dívidas sob controle. Esse é seu primeiro prazo."
     },
     "tranquilidad": {
      "score": 46,
-     "titulo": "A tranquilidade requer atacar as dívidas.",
-     "resumen": "Estável mas com dívidas que sufocam buscando tranquilidade. A única forma de consegui-la é atacar as dívidas diretamente.",
-     "fortaleza": "Reconhecer que as dívidas são o obstáculo principal para sua tranquilidade é o diagnóstico correto.",
+     "titulo": "Para ter tranquilidade, é preciso atacar as dívidas.",
+     "resumen": "Estável, mas com dívidas que sufocam e em busca de tranquilidade. O jeito é atacar as dívidas de frente.",
+     "fortaleza": "Reconhecer que as dívidas são o principal obstáculo para sua tranquilidade já é metade do caminho.",
      "riesgo": "Ignorar as dívidas esperando que melhorem sozinhas só aumenta a distância da tranquilidade.",
-     "primer_paso": "Este mês ligue para seus credores e renegocie as condições. Proativo, não reativo."
+     "primer_paso": "Este mês, ligue para seus credores e renegocie as condições. Não espere que eles liguem."
     },
     "libertad": {
      "score": 44,
      "titulo": "A liberdade passa primeiro pelas dívidas.",
-     "resumen": "Estável com dívidas que pesam e sonhando com liberdade. O caminho existe mas requer ordem clara.",
-     "fortaleza": "Ter visão de liberdade com dívidas fortes mas estabilidade mostra que não perdeu o norte.",
-     "riesgo": "Sem atacar as dívidas diretamente, a liberdade financeira pode demorar décadas.",
-     "primer_paso": "Este mês monte um plano de ataque de dívidas: da mais cara à mais barata em juros."
+     "resumen": "Estável com dívidas que pesam e sonhando com liberdade. O caminho existe, mas é preciso ir por partes.",
+     "fortaleza": "Manter a estabilidade e o sonho de liberdade com dívidas pesadas mostra que você não perdeu o rumo.",
+     "riesgo": "Se você não atacar as dívidas de frente, a liberdade financeira pode demorar décadas.",
+     "primer_paso": "Este mês, monte um plano para atacar as dívidas: da que tem os juros mais altos à que tem os mais baixos."
     }
    },
    "deudas_manejables": {
     "casa": {
      "score": 58,
      "titulo": "Bem encaminhado, com um ajuste final.",
-     "resumen": "Estável com dívidas administráveis e meta de casa. Quite as dívidas e a poupança para a casa se torna real.",
-     "fortaleza": "Gerenciar dívidas enquanto cobre os gastos e mantém estabilidade é uma habilidade financeira concreta.",
-     "riesgo": "Poupar para a casa enquanto paga dívidas divide o esforço. É mais eficiente atacar as dívidas primeiro.",
-     "primer_paso": "Calcule em quanto tempo quita todas as dívidas se as priorizar sobre a poupança para a casa."
+     "resumen": "Estável, com as dívidas sob controle e o sonho da casa própria. Quite as dívidas e juntar para a casa vira realidade.",
+     "fortaleza": "Cuidar das dívidas, pagar as contas e manter a estabilidade é uma habilidade e tanto.",
+     "riesgo": "Poupar para a casa enquanto paga dívidas divide o esforço. Rende mais atacar as dívidas primeiro.",
+     "primer_paso": "Calcule em quanto tempo quita todas as dívidas se der prioridade a elas antes de juntar para a casa."
     },
     "emprender": {
      "score": 60,
      "titulo": "Estável com plano, quase pronto.",
-     "resumen": "Estabilidade com dívidas administráveis e visão de empreender. Quite as dívidas e você tem o cenário ideal.",
-     "fortaleza": "Querer empreender a partir da estabilidade e com as dívidas sob controle é a posição correta.",
+     "resumen": "Estabilidade, dívidas sob controle e vontade de empreender. Quite as dívidas e você terá o cenário ideal.",
+     "fortaleza": "Querer empreender com estabilidade e com as dívidas sob controle é o jeito certo de começar.",
      "riesgo": "Empreender enquanto paga dívidas divide o capital disponível. Um dos dois vai sofrer.",
-     "primer_paso": "Este mês faça o cálculo: quanto antes você empreende se quitar as dívidas primeiro versus agora?"
+     "primer_paso": "Este mês, compare: quando daria para empreender quitando as dívidas primeiro, e quanto sobraria se começasse agora?"
     },
     "tranquilidad": {
      "score": 62,
-     "titulo": "A tranquilidade está perto, último passo.",
-     "resumen": "Estável, com dívidas administráveis e buscando tranquilidade. Um plano de 6 meses pode mudar tudo.",
+     "titulo": "A tranquilidade está perto. Falta o último passo.",
+     "resumen": "Estável, com as dívidas sob controle e em busca de tranquilidade. Um plano de 6 meses pode mudar tudo.",
      "fortaleza": "Buscar tranquilidade quando a situação já é estável é construir sobre o que funciona.",
-     "riesgo": "As dívidas administráveis de hoje podem se tornar difíceis se a situação mudar. Precisa fechá-las.",
-     "primer_paso": "Este mês acelere o pagamento da menor dívida. Quitá-la dá um impulso psicológico enorme."
+     "riesgo": "As dívidas que hoje estão sob controle podem pesar se a situação mudar. Vale quitar.",
+     "primer_paso": "Este mês, acelere o pagamento da menor dívida. Quitar a primeira dá um ânimo enorme."
     },
     "libertad": {
      "score": 59,
      "titulo": "Estável e com visão, bem posicionado.",
-     "resumen": "Estabilidade com dívidas controladas e metas de liberdade. O mapa está claro e o caminho também.",
-     "fortaleza": "A liberdade financeira a partir da estabilidade é muito mais alcançável do que a partir do caos.",
-     "riesgo": "As dívidas, embora administráveis, freiam o acúmulo de capital necessário para a liberdade.",
-     "primer_paso": "Este mês defina em que ordem atacar as dívidas e quando vai ficar livre delas."
+     "resumen": "Estabilidade, dívidas controladas e a liberdade como meta. O mapa está claro e o caminho também.",
+     "fortaleza": "É muito mais fácil chegar à liberdade financeira partindo da estabilidade do que do caos.",
+     "riesgo": "Mesmo sob controle, as dívidas atrasam o dinheiro que você precisa juntar para ter liberdade.",
+     "primer_paso": "Este mês, defina em que ordem atacar as dívidas e quando vai ficar livre delas."
     }
    },
    "deuda_chica": {
     "casa": {
      "score": 63,
      "titulo": "Muito perto do próximo nível.",
-     "resumen": "Estável, quase sem dívidas e com meta de casa. Quite a dívida pequena e começa a poupar com toda a força.",
-     "fortaleza": "Chegar a uma única dívida pequena a partir da estabilidade é um percurso bem-sucedido.",
-     "riesgo": "Sem quitar essa dívida pequena logo, pode se postergar e roubar margem para a poupança.",
-     "primer_paso": "Este mês calcule quanto antes pode quitar essa dívida se colocar um extra este mês."
+     "resumen": "Estável, quase sem dívidas e com o sonho da casa própria. Quite a dívida pequena e comece a guardar com toda a força.",
+     "fortaleza": "Ter estabilidade e só uma dívida pequena é resultado de um bom caminho.",
+     "riesgo": "Se você não quitar essa dívida logo, ela pode se arrastar e tirar o que você conseguiria guardar.",
+     "primer_paso": "Este mês, calcule quanto tempo você ganha se colocar um valor extra nessa dívida."
     },
     "emprender": {
      "score": 65,
      "titulo": "Pronto para o próximo capítulo.",
      "resumen": "Estável, com dívida mínima e vontade de empreender. Você está a um passo do cenário ideal para começar.",
      "fortaleza": "Uma única dívida pequena com estabilidade financeira é o ponto de partida perfeito para empreender.",
-     "riesgo": "A impaciência pode levar a empreender antes de fechar essa dívida. Esse mês de espera vale a pena.",
-     "primer_paso": "Quite a dívida pequena primeiro. Depois disso defina a data de lançamento."
+     "riesgo": "A pressa pode levar você a empreender antes de quitar essa dívida. Vale a pena esperar um pouco.",
+     "primer_paso": "Quite a dívida pequena primeiro. Depois, defina a data de abertura do negócio."
     },
     "tranquilidad": {
      "score": 66,
-     "titulo": "A tranquilidade está a dias de distância.",
-     "resumen": "Estável, quase sem dívidas e buscando tranquilidade. Literalmente você está a semanas de consegui-la.",
-     "fortaleza": "Ter chegado a este ponto demonstra que você executa bem os planos quando decide.",
-     "riesgo": "Relaxar antes de ter o fundo de emergência completo pode deixar uma vulnerabilidade oculta.",
+     "titulo": "Falta pouco para a tranquilidade.",
+     "resumen": "Estável, quase sem dívidas e em busca de tranquilidade. Você está muito perto de conseguir.",
+     "fortaleza": "Ter chegado até aqui mostra que, quando você decide, cumpre.",
+     "riesgo": "Relaxar antes de completar o fundo de emergência pode deixar um ponto fraco escondido.",
      "primer_paso": "Quite a dívida pequena e no mês seguinte comece o fundo de emergência com o mesmo valor."
     },
     "libertad": {
      "score": 64,
-     "titulo": "Um passo de ser completamente livre.",
-     "resumen": "Estável, quase sem dívidas e com metas de liberdade. O cenário é excelente. Só falta o último passo.",
-     "fortaleza": "Chegar a quase zero dívidas com visão de liberdade financeira é exatamente o estado mental vencedor.",
-     "riesgo": "A liberdade real requer renda que cresça além de dívidas que desapareçam.",
-     "primer_paso": "Este mês pesquise como investir o valor que hoje paga de dívida uma vez que a fechar."
+     "titulo": "A um passo de ficar completamente livre.",
+     "resumen": "Estável, quase sem dívidas e com a liberdade como meta. O cenário é excelente. Só falta o último passo.",
+     "fortaleza": "Estar quase sem dívidas e pensar em liberdade financeira é a atitude de quem chega lá.",
+     "riesgo": "A liberdade de verdade pede dívidas que acabem e uma renda que cresça.",
+     "primer_paso": "Este mês, pesquise como investir, depois de quitar a dívida, o valor que hoje vai para a parcela."
     }
    },
    "sin_deudas": {
     "casa": {
      "score": 68,
-     "titulo": "Estável e limpo, o momento é agora.",
-     "resumen": "Você cobre os gastos sem dívidas e com meta de casa própria. Você está no melhor ponto para poupar.",
-     "fortaleza": "A estabilidade sem dívidas é a plataforma perfeita para construir patrimônio. Poucos chegam aqui.",
-     "riesgo": "Sem acelerar a poupança agora que a situação é favorável, o tempo pode jogar contra você.",
-     "primer_paso": "Este mês abra uma conta exclusiva para a casa e faça o primeiro depósito, mesmo que simbólico."
+     "titulo": "Estável e sem dívidas: o momento é agora.",
+     "resumen": "Você paga as contas, não tem dívidas e quer a casa própria. É o melhor momento para guardar dinheiro.",
+     "fortaleza": "A estabilidade sem dívidas é a plataforma perfeita para construir patrimônio. Poucos chegam até aqui.",
+     "riesgo": "Se você não acelerar agora, que a situação ajuda, o tempo pode jogar contra você.",
+     "primer_paso": "Este mês, abra uma conta exclusiva para a casa e faça o primeiro depósito, mesmo que simbólico."
     },
     "emprender": {
      "score": 70,
      "titulo": "O momento ideal para começar.",
-     "resumen": "Estável, sem dívidas e querendo empreender. Dificilmente você vai ter um cenário melhor que este.",
-     "fortaleza": "Empreender a partir da estabilidade e sem dívidas multiplica as chances de sucesso. É a combinação vencedora.",
-     "riesgo": "O conforto da estabilidade pode frear o primeiro passo. Não deixe o possível esperar o perfeito.",
-     "primer_paso": "Este mês defina a data de lançamento do seu negócio. Uma data real no calendário."
+     "resumen": "Estável, sem dívidas e querendo empreender. Dificilmente você vai ter um cenário melhor do que este.",
+     "fortaleza": "Empreender com estabilidade e sem dívidas aumenta muito as chances de dar certo.",
+     "riesgo": "O conforto da estabilidade pode frear o primeiro passo. Não espere o momento perfeito para fazer o possível.",
+     "primer_paso": "Este mês, defina a data de abertura do seu negócio. Uma data real no calendário."
     },
     "tranquilidad": {
      "score": 72,
      "titulo": "A tranquilidade já é sua, só falta garantir.",
-     "resumen": "Estável e sem dívidas buscando tranquilidade. Você está muito perto, só falta o fundo de emergência.",
-     "fortaleza": "Alcançar estabilidade sem dívidas com consciência de que quer tranquilidade é sabedoria financeira real.",
-     "riesgo": "A tranquilidade sem fundo de emergência depende de que nada dê errado. E algo sempre dá.",
-     "primer_paso": "Este mês calcule 3 meses dos seus gastos básicos. Esse número é sua meta do fundo de emergência."
+     "resumen": "Estável, sem dívidas e em busca de tranquilidade. Você está muito perto: só falta o fundo de emergência.",
+     "fortaleza": "Ter estabilidade, não ter dívidas e saber que o que você quer é tranquilidade é sabedoria.",
+     "riesgo": "Sem fundo de emergência, a tranquilidade depende de nada dar errado. E algo sempre dá.",
+     "primer_paso": "Este mês, calcule 3 meses dos seus gastos básicos. Esse número é a meta do seu fundo de emergência."
     },
     "libertad": {
      "score": 69,
-     "titulo": "Estável hoje, livre amanhã, o caminho existe.",
-     "resumen": "Estabilidade sem dívidas com metas de liberdade. A base está construída. Agora é acelerar.",
-     "fortaleza": "Alcançar estabilidade sem dívidas já é liberdade parcial. Você está construindo em terreno sólido.",
-     "riesgo": "A liberdade financeira total requer ativos que gerem renda. A estabilidade sozinha não basta.",
-     "primer_paso": "Este mês pesquise um investimento simples com baixo risco disponível para começar."
+     "titulo": "Estável hoje, livre amanhã. O caminho existe.",
+     "resumen": "Estabilidade, nenhuma dívida e a liberdade como meta. A base está construída. Agora é acelerar.",
+     "fortaleza": "Ter estabilidade sem dívidas já é meia liberdade. Você está construindo em terreno firme.",
+     "riesgo": "A liberdade financeira completa pede investimentos que gerem renda. A estabilidade sozinha não basta.",
+     "primer_paso": "Este mês, pesquise um investimento simples e de baixo risco para começar."
     }
    }
   },
@@ -1141,137 +1141,137 @@ const DIAG = {
    "deudas_criticas": {
     "casa": {
      "score": 52,
-     "titulo": "Crescendo apesar de tudo, respeito.",
-     "resumen": "Você poupa e investe com dívidas que sufocam. Isso mostra uma força real e pouco comum.",
-     "fortaleza": "Crescer financeiramente com dívidas pesadas por cima é algo que muito pouca gente consegue fazer.",
-     "riesgo": "As dívidas com altos juros podem crescer mais rápido do que suas poupanças. Precisa olhar os números.",
-     "primer_paso": "Este mês compare a taxa das suas dívidas versus o rendimento das suas poupanças. O resultado diz o que atacar primeiro."
+     "titulo": "Crescendo apesar de tudo. Respeito!",
+     "resumen": "Você guarda e investe mesmo com dívidas que sufocam. É uma força pouco comum.",
+     "fortaleza": "Crescer com dívidas pesadas nas costas é algo que pouquíssima gente consegue.",
+     "riesgo": "Dívidas com juros altos podem crescer mais rápido do que o seu dinheiro guardado. Vale olhar os números.",
+     "primer_paso": "Este mês, compare os juros das suas dívidas com o rendimento do que você guarda. O resultado mostra o que atacar primeiro."
     },
     "emprender": {
      "score": 50,
-     "titulo": "Capacidade de crescer, agora com ordem.",
+     "titulo": "Capacidade de crescer, agora com organização.",
      "resumen": "Se você cresce com dívidas pesadas, imagine o que pode fazer sem elas. O potencial é real e enorme.",
-     "fortaleza": "Crescer financeiramente com dívidas que sufocam demonstra uma capacidade empresarial concreta.",
-     "riesgo": "Empreender com dívidas fortes pode desestabilizar até o crescimento que você já conquistou.",
-     "primer_paso": "Este mês calcule quanto capital liberaria por mês se resolvesse as dívidas. Esse número define sua prioridade."
+     "fortaleza": "Crescer com dívidas que sufocam mostra que você tem jeito para os negócios.",
+     "riesgo": "Empreender com dívidas pesadas pode abalar até o que você já conquistou.",
+     "primer_paso": "Este mês, calcule quanto capital liberaria por mês se resolvesse as dívidas. Esse número define sua prioridade."
     },
     "tranquilidad": {
      "score": 53,
-     "titulo": "Você cresce mas as dívidas freiam a paz.",
-     "resumen": "Crescimento financeiro com dívidas que sufocam buscando tranquilidade. A solução é focar nas dívidas.",
-     "fortaleza": "Buscar tranquilidade quando você cresce financeiramente mas tem dívidas pesadas é sabedoria pura.",
+     "titulo": "Você cresce, mas as dívidas tiram sua paz.",
+     "resumen": "Seu dinheiro cresce, mas as dívidas sufocam e você quer tranquilidade. A solução é focar nas dívidas.",
+     "fortaleza": "Buscar tranquilidade quando o dinheiro cresce, mas as dívidas pesam, é pura sabedoria.",
      "riesgo": "Crescer e ignorar as dívidas pesadas é como correr com uma mochila cheia. Cedo ou tarde pesa.",
-     "primer_paso": "Este mês destine toda a capacidade de poupança extra a atacar a dívida com maior taxa de juros."
+     "primer_paso": "Este mês, use tudo o que você guardaria a mais para atacar a dívida com os juros mais altos."
     },
     "libertad": {
      "score": 51,
-     "titulo": "Potencial de liberdade, primeiro ordem.",
-     "resumen": "Você cresce financeiramente com dívidas fortes e visão de liberdade. O potencial é enorme, a ordem é fundamental.",
-     "fortaleza": "Crescer com dívidas pesadas e visão de liberdade financeira demonstra resiliência e ambição. Poderoso.",
-     "riesgo": "A liberdade financeira com dívidas de altos juros requer primeiro vencer essas dívidas. São o inimigo número um.",
-     "primer_paso": "Este mês monte um plano de ataque de dívidas de 6 meses. Com data de início e data de dívida zero."
+     "titulo": "Potencial de liberdade. Primeiro, as dívidas.",
+     "resumen": "Seu dinheiro cresce, as dívidas pesam e você sonha com liberdade. O potencial é enorme, mas é preciso ir por partes.",
+     "fortaleza": "Crescer com dívidas pesadas e visão de liberdade financeira mostra resistência e ambição.",
+     "riesgo": "Para ter liberdade financeira, primeiro é preciso vencer as dívidas com juros altos. Elas são o inimigo número um.",
+     "primer_paso": "Este mês, monte um plano de 6 meses para atacar as dívidas, com data para começar e data para zerar."
     }
    },
    "deudas_manejables": {
     "casa": {
      "score": 68,
      "titulo": "Crescendo com dívidas, quase perfeito.",
-     "resumen": "Você poupa e investe com dívidas administráveis e meta de casa. Quitando as dívidas, o cenário fica excelente.",
-     "fortaleza": "Crescer financeiramente enquanto gerencia dívidas demonstra uma capacidade real de administração.",
-     "riesgo": "As dívidas, embora administráveis, freiam a velocidade de acumulação para a casa própria.",
-     "primer_paso": "Calcule se é melhor acelerar o pagamento das dívidas ou aumentar a poupança para a casa. Faça os números."
+     "resumen": "Você guarda, investe, tem as dívidas sob controle e quer a casa própria. Quitando as dívidas, o cenário fica excelente.",
+     "fortaleza": "Crescer enquanto cuida das dívidas mostra que você sabe administrar.",
+     "riesgo": "Mesmo sob controle, as dívidas atrasam o que você junta para a casa própria.",
+     "primer_paso": "Calcule se é melhor acelerar o pagamento das dívidas ou aumentar a poupança para a casa. Faça as contas."
     },
     "emprender": {
      "score": 70,
-     "titulo": "Crescendo e pronto para empreender, quase.",
-     "resumen": "A combinação de crescimento com dívidas administráveis e visão empreendedora é muito forte. Um ajuste e pronto.",
-     "fortaleza": "Empreender a partir do crescimento financeiro com dívidas sob controle é um ponto de partida privilegiado.",
-     "riesgo": "As dívidas consomem capital que poderia ir para o negócio. Calcule bem quanto pode destinar a cada coisa.",
-     "primer_paso": "Este mês faça o plano financeiro do negócio incluindo como as dívidas afetam o capital disponível."
+     "titulo": "Crescendo e quase pronto para empreender.",
+     "resumen": "Crescer, ter as dívidas sob controle e querer empreender é uma combinação muito forte. Falta só um ajuste.",
+     "fortaleza": "Empreender com o dinheiro crescendo e as dívidas sob controle é um ponto de partida privilegiado.",
+     "riesgo": "As dívidas levam dinheiro que poderia ir para o negócio. Calcule bem quanto pode colocar em cada coisa.",
+     "primer_paso": "Este mês, faça o plano financeiro do negócio e inclua o que as dívidas tiram do dinheiro disponível."
     },
     "tranquilidad": {
      "score": 72,
      "titulo": "Crescendo em direção à tranquilidade total.",
-     "resumen": "Crescimento financeiro com dívidas controladas buscando tranquilidade. Você está muito perto do objetivo.",
-     "fortaleza": "Crescer enquanto gerencia dívidas e mira a tranquilidade é executar as três coisas ao mesmo tempo.",
-     "riesgo": "A tranquilidade real chega quando as dívidas desaparecem. É o último passo que falta.",
-     "primer_paso": "Este mês calcule a data exata em que fica livre de dívidas se priorizar o pagamento."
+     "resumen": "Seu dinheiro cresce, as dívidas estão controladas e você quer tranquilidade. Você está muito perto do objetivo.",
+     "fortaleza": "Crescer, cuidar das dívidas e buscar tranquilidade: você está fazendo as três coisas ao mesmo tempo.",
+     "riesgo": "A tranquilidade de verdade chega quando as dívidas acabam. É o último passo que falta.",
+     "primer_paso": "Este mês, calcule em que data você fica livre das dívidas se der prioridade a elas."
     },
     "libertad": {
      "score": 69,
-     "titulo": "Crescendo para a liberdade, muito bem posicionado.",
-     "resumen": "Crescimento com dívidas administráveis e visão de liberdade. O mapa está claro e o caminho também.",
-     "fortaleza": "Crescer financeiramente enquanto mira a liberdade total é exatamente a atitude correta.",
-     "riesgo": "As dívidas freiam a liberdade mesmo sendo administráveis. Fechá-las acelera tudo.",
-     "primer_paso": "Este mês monte um calendário: data de zero dívidas e data do primeiro investimento em ativos."
+     "titulo": "Crescendo rumo à liberdade, em ótima posição.",
+     "resumen": "Seu dinheiro cresce, as dívidas estão sob controle e você sonha com liberdade. O mapa está claro e o caminho também.",
+     "fortaleza": "Crescer com a liberdade em vista é a atitude certa.",
+     "riesgo": "Mesmo sob controle, as dívidas atrasam a liberdade. Quitar acelera tudo.",
+     "primer_paso": "Este mês, monte um calendário: a data para zerar as dívidas e a data do primeiro investimento."
     }
    },
    "deuda_chica": {
     "casa": {
      "score": 74,
-     "titulo": "A um fechamento do nível ideal.",
-     "resumen": "Crescendo, com dívida mínima e meta de casa. Feche essa dívida e o cenário fica praticamente perfeito.",
-     "fortaleza": "Chegar a crescer financeiramente com só uma dívida pequena é resultado de um trabalho muito bem feito.",
-     "riesgo": "Essa dívida pequena pode esperar, mas quanto antes fechar, mais cedo 100% da poupança vai para a casa.",
-     "primer_paso": "Este mês calcule se vale mais a pena quitar a dívida de uma vez ou continuar as parcelas."
+     "titulo": "A uma dívida do cenário ideal.",
+     "resumen": "Crescendo, com uma dívida mínima e o sonho da casa própria. Quite essa dívida e o cenário fica praticamente perfeito.",
+     "fortaleza": "Crescer com só uma dívida pequena é resultado de um trabalho muito bem feito.",
+     "riesgo": "Essa dívida pequena pode esperar, mas quanto antes você quitar, mais cedo tudo o que guarda vai para a casa.",
+     "primer_paso": "Este mês, calcule se vale mais a pena quitar a dívida de uma vez ou continuar com as parcelas."
     },
     "emprender": {
      "score": 76,
      "titulo": "Quase no ponto ideal para começar.",
-     "resumen": "Crescendo com dívida mínima e vontade de empreender. Feche essa dívida e você tem o cenário perfeito.",
-     "fortaleza": "Uma única dívida pequena com crescimento financeiro e visão empreendedora é a combinação vencedora.",
-     "riesgo": "A impaciência de empreender pode fazer você ignorar essa dívida. Não faça isso.",
-     "primer_paso": "Coloque uma data: em X semanas quito a dívida, em Y semanas lanço o negócio."
+     "resumen": "Crescendo, com uma dívida mínima e vontade de empreender. Quite essa dívida e você terá o cenário perfeito.",
+     "fortaleza": "Uma única dívida pequena com o dinheiro crescendo e vontade de empreender é uma combinação vencedora.",
+     "riesgo": "A pressa de empreender pode fazer você ignorar essa dívida. Não faça isso.",
+     "primer_paso": "Defina as datas: em X semanas quito a dívida, em Y semanas abro o negócio."
     },
     "tranquilidad": {
      "score": 77,
      "titulo": "A tranquilidade já é quase sua.",
-     "resumen": "Crescendo com uma dívida mínima buscando tranquilidade. Você está a semanas de ter exatamente o que busca.",
-     "fortaleza": "Ter chegado a este ponto a partir de uma situação mais difícil demonstra que você executa bem os planos.",
-     "riesgo": "Relaxar antes de fechar essa dívida pequena e ter o fundo completo seria o único erro possível.",
-     "primer_paso": "Este mês feche a dívida de uma vez se puder, e no mês seguinte comece o fundo de emergência."
+     "resumen": "Crescendo, com uma dívida mínima e em busca de tranquilidade. Você está muito perto do que procura.",
+     "fortaleza": "Crescer e ter só uma dívida pequena mostra que você cumpre o que planeja.",
+     "riesgo": "Relaxar antes de quitar essa dívida pequena e ter o fundo completo seria o único erro possível.",
+     "primer_paso": "Este mês, quite a dívida de uma vez, se puder, e no mês seguinte comece o fundo de emergência."
     },
     "libertad": {
      "score": 75,
-     "titulo": "Um passo da liberdade financeira total.",
-     "resumen": "Crescendo, quase sem dívidas e com meta de liberdade. Você está literalmente a um passo do cenário ideal.",
-     "fortaleza": "Crescer financeiramente com quase zero dívidas e visão de liberdade é exatamente o estado mental vencedor.",
-     "riesgo": "O único risco é não capitalizar este momento privilegiado com um investimento concreto.",
-     "primer_paso": "Este mês pesquise o primeiro investimento em um ativo que pode fazer com sua poupança atual."
+     "titulo": "A um passo da liberdade financeira.",
+     "resumen": "Crescendo, quase sem dívidas e com a liberdade como meta. Você está literalmente a um passo do cenário ideal.",
+     "fortaleza": "Crescer quase sem dívidas e com a liberdade em vista é a atitude de quem chega lá.",
+     "riesgo": "O único risco é não aproveitar este bom momento com um investimento concreto.",
+     "primer_paso": "Este mês, pesquise qual pode ser seu primeiro investimento com o que você já tem guardado."
     }
    },
    "sin_deudas": {
     "casa": {
      "score": 82,
-     "titulo": "Crescendo e limpo, o momento é agora.",
-     "resumen": "Você poupa, não tem dívidas e quer casa própria. Você está no melhor cenário possível. Só falta executar.",
+     "titulo": "Crescendo e sem dívidas: o momento é agora.",
+     "resumen": "Você guarda dinheiro, não tem dívidas e quer a casa própria. É o melhor cenário possível. Só falta pôr em prática.",
      "fortaleza": "Crescer financeiramente sem dívidas é o resultado de decisões consistentes. Você já sabe o que funciona.",
-     "riesgo": "Sem um plano específico para a casa, a poupança pode ir para outras coisas. Você precisa de um objetivo fixo.",
-     "primer_paso": "Este mês abra uma conta exclusiva para a casa e calcule a data em que pode comprar."
+     "riesgo": "Sem um plano específico para a casa, o dinheiro guardado pode ir para outras coisas. Você precisa de um objetivo fixo.",
+     "primer_paso": "Este mês, abra uma conta exclusiva para a casa e calcule a data em que pode comprar."
     },
     "emprender": {
      "score": 85,
      "titulo": "Pronto para o próximo nível.",
      "resumen": "Crescendo sem dívidas e com vontade de empreender. Este é o cenário ideal. A pergunta é quando, não se.",
-     "fortaleza": "Empreender a partir do crescimento e sem dívidas multiplica exponencialmente as probabilidades de sucesso.",
-     "riesgo": "A autoconfiança num bom momento pode levar a não planejar bem. O plano sempre importa.",
-     "primer_paso": "Este mês defina a data de lançamento, o produto mínimo viável e o primeiro cliente."
+     "fortaleza": "Empreender com o dinheiro crescendo e sem dívidas aumenta muito as chances de dar certo.",
+     "riesgo": "Em um bom momento, o excesso de confiança pode fazer você planejar mal. O plano sempre importa.",
+     "primer_paso": "Este mês, defina a data de abertura, a versão mais simples do produto e quem será o primeiro cliente."
     },
     "tranquilidad": {
      "score": 84,
-     "titulo": "Crescendo e em paz, o objetivo foi cumprido.",
-     "resumen": "Você poupa, não tem dívidas e busca tranquilidade. Você provavelmente já tem mais do que percebe.",
+     "titulo": "Crescendo e em paz: objetivo cumprido.",
+     "resumen": "Você guarda dinheiro, não tem dívidas e busca tranquilidade. Você provavelmente já tem mais do que percebe.",
      "fortaleza": "Crescer sem dívidas buscando tranquilidade é a combinação mais sólida que existe em finanças pessoais.",
-     "riesgo": "A tranquilidade real requer um fundo de emergência sólido além da poupança regular.",
-     "primer_paso": "Este mês verifique se tem pelo menos 3 meses de gastos guardados em um lugar separado."
+     "riesgo": "A tranquilidade de verdade pede um fundo de emergência sólido, além do que você guarda todo mês.",
+     "primer_paso": "Este mês, verifique se tem pelo menos 3 meses de gastos guardados em um lugar separado."
     },
     "libertad": {
      "score": 83,
-     "titulo": "No caminho direto para a liberdade financeira.",
-     "resumen": "Crescendo, sem dívidas e com meta de liberdade. Você está exatamente onde precisa estar para alcançá-la.",
-     "fortaleza": "A liberdade financeira a partir do crescimento e sem dívidas não é um sonho, é um plano com data.",
-     "riesgo": "A liberdade requer renda passiva ou ativos que trabalhem por você. A poupança sozinha não basta.",
-     "primer_paso": "Este mês pesquise o primeiro investimento concreto que pode fazer com sua poupança atual."
+     "titulo": "A caminho da liberdade financeira.",
+     "resumen": "Crescendo, sem dívidas e com a liberdade como meta. Você está exatamente onde precisa estar para chegar lá.",
+     "fortaleza": "Com o dinheiro crescendo e sem dívidas, a liberdade financeira não é um sonho, é um plano com data.",
+     "riesgo": "A liberdade pede renda passiva ou investimentos que trabalhem por você. Só guardar não basta.",
+     "primer_paso": "Este mês, pesquise qual pode ser seu primeiro investimento com o que você já tem guardado."
     }
    }
   }

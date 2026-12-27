@@ -260,7 +260,7 @@ export function avisos(e, movs, plata, lang, hoy = iso()) {
   const r = resumenMes(e, movs, hoy);
   const out = [];
   const vencidos = vencimientos(e, movs, hoy).filter((v) => !v.pagado && v.faltan < 0);
-  if (vencidos.length) out.push({ tono: "mal", txt: vencidos.length === 1 ? t(`${vencidos[0].nombre} venció el ${vencidos[0].dia} y sigue sin pagar.`, `${vencidos[0].nombre} venceu dia ${vencidos[0].dia} e ainda não foi pago.`) : t(`Tenés ${vencidos.length} pagos vencidos por ${plata(suma(vencidos))}.`, `Você tem ${vencidos.length} pagamentos vencidos: ${plata(suma(vencidos))}.`) });
+  if (vencidos.length) out.push({ tono: "mal", txt: vencidos.length === 1 ? t(`${vencidos[0].nombre} venció el ${vencidos[0].dia} y sigue sin pagar.`, `${vencidos[0].nombre} venceu no dia ${vencidos[0].dia} e ainda não foi pago.`) : t(`Tenés ${vencidos.length} pagos vencidos por ${plata(suma(vencidos))}.`, `Você tem ${vencidos.length} pagamentos vencidos: ${plata(suma(vencidos))}.`) });
   const nom = (id) => cat(id)[lang];
   if (r.presupuesto > 0 && r.gastos.length >= 3 && r.proyeccion > r.presupuesto)
     out.push({ tono: "mal", txt: t(`A este ritmo cerrás el mes ${plata(r.proyeccion - r.presupuesto)} por encima de tu presupuesto.`, `Nesse ritmo você fecha o mês ${plata(r.proyeccion - r.presupuesto)} acima do orçamento.`) });
@@ -275,6 +275,6 @@ export function avisos(e, movs, plata, lang, hoy = iso()) {
   if (sube) out.push({ tono: "ojo", txt: t(`${nom(sube.id)} va ${plata(sube.d)} arriba del mes pasado a esta misma altura.`, `${nom(sube.id)} está ${plata(sube.d)} acima do mês passado nesta mesma altura.`) });
   const chicos = r.presupuesto > 0 ? r.gastos.filter((g) => g.monto <= r.presupuesto * 0.01 && cat(g.cat).tipo === "variable") : [];
   if (chicos.length >= 6) out.push({ tono: "ojo", txt: t(`${chicos.length} gastos chicos ya suman ${plata(suma(chicos))} este mes.`, `${chicos.length} gastos pequenos já somam ${plata(suma(chicos))} neste mês.`) });
-  if (r.estado === "calma" && r.gastos.length >= 5) out.push({ tono: "bien", txt: t(`Vas bien: a este ritmo te sobran ${plata(r.presupuesto - r.proyeccion)} además de tu ahorro.`, `Está indo bem: nesse ritmo sobram ${plata(r.presupuesto - r.proyeccion)} além da sua poupança.`) });
+  if (r.estado === "calma" && r.gastos.length >= 5) out.push({ tono: "bien", txt: t(`Vas bien: a este ritmo te sobran ${plata(r.presupuesto - r.proyeccion)} además de tu ahorro.`, `Você está indo bem: nesse ritmo sobram ${plata(r.presupuesto - r.proyeccion)} além da sua poupança.`) });
   return out.slice(0, 4);
 }

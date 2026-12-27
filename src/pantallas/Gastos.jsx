@@ -18,7 +18,7 @@ function OtraMoneda({ base, x, setX }) {
   return <div className="otra"><Segmentos etiqueta={t("Moneda en que pagaste", "Moeda em que pagou")} valor={x.mon} onCambio={(mon) => setX({ ...x, mon, tasa: 0 })} opciones={Object.keys(CORTO).filter((m) => m !== base).map((m) => [m, CORTO[m]])} />
     <div className="par"><Numero key={x.mon} id="mov-orig" moneda={x.mon} autoFocus valor={x.n} onCambio={(n) => setX({ ...x, n })} etiqueta={t("Pagaste", "Você pagou")} />
       <Numero key={x.mon + (e.tasas?.fecha || "") + alReves} id="mov-tasa" dec={2} valor={!k ? 0 : alReves ? redondear(1 / k, "USD") : redondear(k, "USD")} onCambio={(n) => setX({ ...x, tasa: n ? (alReves ? 1 / n : n) : 0 })} etiqueta={alReves ? `1 ${CORTO[base]} = ? ${CORTO[x.mon]}` : `1 ${CORTO[x.mon]} = ? ${CORTO[base]}`} /></div>
-    <small className="nota">{!k ? t("No tenemos la cotización de esa moneda. Escribila vos.", "Não temos a cotação dessa moeda. Digite você.") : t(`Referencia del ${fechaCorta((e.tasas || TASAS_REF).fecha || TASAS_REF.fecha)}. Si te cobraron otra, cambiala.`, `Referência de ${fechaCorta((e.tasas || TASAS_REF).fecha || TASAS_REF.fecha)}. Se cobraram outra, mude.`)}</small></div>;
+    <small className="nota">{!k ? t("No tenemos la cotización de esa moneda. Escribila vos.", "Não temos a cotação dessa moeda. Digite a sua.") : t(`Referencia del ${fechaCorta((e.tasas || TASAS_REF).fecha || TASAS_REF.fecha)}. Si te cobraron otra, cambiala.`, `Referência de ${fechaCorta((e.tasas || TASAS_REF).fecha || TASAS_REF.fecha)}. Se cobraram outra, troque aqui.`)}</small></div>;
 }
 
 export function HojaMov({ mov, onCerrar }) {
@@ -57,7 +57,7 @@ function HojaLimites({ onCerrar }) {
     <Hoja titulo={t("Tu presupuesto", "Seu orçamento")} onCerrar={onCerrar}>
       <form onSubmit={(ev) => { ev.preventDefault(); set({ ingreso: ing, ahorroPct: Math.min(80, pct), limites: l }); onCerrar(); }}>
         <div className="par"><Numero id="lim-ing" moneda valor={ing} onCambio={setIng} etiqueta={t("Ingreso del mes", "Renda do mês")} /><Numero id="lim-pct" valor={pct} onCambio={setPct} sufijo="%" etiqueta={t("Quiero ahorrar", "Quero poupar")} /></div>
-        <p className="nota">{t("Para gastar te quedan ", "Para gastar ficam ")}<b>{plata(pres, e.moneda)}</b>. {t("Repartiste ", "Você distribuiu ")}<b>{plata(total, e.moneda)}</b>{total > pres + 1 ? t(", más de lo que hay.", ", mais do que há.") : "."}</p>
+        <p className="nota">{t("Para gastar te quedan ", "Para gastar ficam ")}<b>{plata(pres, e.moneda)}</b>. {t("Repartiste ", "Você distribuiu ")}<b>{plata(total, e.moneda)}</b>{total > pres + 1 ? t(", más de lo que hay.", ", mais do que tem.") : "."}</p>
         <button type="button" className="btn sec" disabled={!ing} onClick={() => setL(limitesSugeridos(pres, MONEDAS[e.moneda].paso))}>{t("Proponeme un reparto", "Sugira uma divisão")}</button>
         <div className="limites">{CATEGORIAS.map((c) => <div key={c.id}><IconoCat id={c.id} /><Numero id={"lim-" + c.id} moneda valor={l[c.id] || 0} onCambio={(n) => setL((v) => ({ ...v, [c.id]: n }))} etiqueta={c[e.lang]} /></div>)}</div>
         <button className="btn">{t("Guardar presupuesto", "Salvar orçamento")}</button>

@@ -18,10 +18,10 @@ export const TEMAS = [
     pt: {
      titulo: "O que as festas deixaram", cat: "Dívidas",
      gancho: "Janeiro pesa menos quando você sabe o número exato.",
-     cuerpo: "As festas terminam de ser pagas em janeiro: o cartão, as parcelas dos presentes, o fiado do churrasco e o que um primo emprestou.\n\nSeparadas parecem pouca coisa. Por isso vale ver tudo em uma lista só, com três dados: para quem você deve, quanto e quando vence.\n\nNão é para se culpar. Uma dívida com valor e data dá para planejar. Uma que fica rodando na cabeça, não.\n\nAnote também o que deve à família. Não cobrar juros não quer dizer que não estejam esperando.",
+     cuerpo: "As festas terminam de ser pagas em janeiro: o cartão, as parcelas dos presentes, o fiado do churrasco e o que um primo emprestou.\n\nSeparadas parecem pouca coisa. Por isso vale ver tudo em uma lista só, com três informações: para quem você deve, quanto e quando vence.\n\nNão é para se culpar. Uma dívida com valor e data dá para planejar. Uma que fica só rodando na cabeça, não.\n\nAnote também o que deve à família. Não cobrar juros não quer dizer que não estejam contando com ele.",
      dato: "Cartão R$ 800, parcelas R$ 350, fiado R$ 200 e um primo R$ 150: são R$ 1.500.",
-     accion: "Este mês cadastre em Plano, Dívidas, tudo o que sobrou das festas. Até o menor valor.",
-     quiz: { p: "Quais três dados você precisa de cada dívida?", o: ["Para quem deve, quanto e quando vence", "Com o que gastou, quando e com quem", "Só o total, mais ou menos"], r: 0, e: "Com esses três dados você já pode decidir qual pagar primeiro." },
+     accion: "Este mês, cadastre em Plano, Dívidas, tudo o que sobrou das festas. Até o menor valor.",
+     quiz: { p: "Quais três informações você precisa ter de cada dívida?", o: ["Para quem deve, quanto e quando vence", "Com o que gastou, quando e com quem", "Só o total, mais ou menos"], r: 0, e: "Com essas três informações, você já consegue decidir qual pagar primeiro." },
     },
    },
    {
@@ -37,9 +37,9 @@ export const TEMAS = [
     pt: {
      titulo: "Qual pagar primeiro", cat: "Dívidas",
      gancho: "Dividir um pouquinho para cada uma é o jeito mais lento de sair.",
-     cuerpo: "Com a lista pronta, dá vontade de pôr um pouco em cada dívida. O problema é que assim todas continuam vivas e as que cobram juros continuam somando.\n\nFunciona melhor pagar o mínimo de todas e mandar o que sobra para uma só. Há dois jeitos de escolher.\n\nA mais cara: a que tem os juros mais altos, muitas vezes o cartão. É o jeito em que você perde menos dinheiro.\n\nA menor: você termina rápido e isso dá vontade de seguir, embora possa sair um pouco mais em juros.\n\nSe uma cobra muito mais juros que as outras, comece por ela.",
+     cuerpo: "Com a lista pronta, dá vontade de pôr um pouco em cada dívida. O problema é que assim todas continuam vivas e as que cobram juros continuam crescendo.\n\nFunciona melhor pagar o mínimo de todas e mandar o que sobra para uma só. Há dois jeitos de escolher.\n\nA mais cara: a que tem os juros mais altos, muitas vezes o cartão. É o jeito em que você perde menos dinheiro.\n\nA menor: você termina rápido e isso dá vontade de seguir, embora possa sair um pouco mais em juros.\n\nSe uma cobra muito mais juros que as outras, comece por ela.",
      dato: "R$ 1.000 a 4% ao mês geram R$ 40 de juros por mês. A 2%, R$ 20. A dívida é igual, mas uma custa o dobro.",
-     accion: "Este mês escolha uma única dívida para atacar e pague o mínimo das outras. Em Plano, Dívidas, você pode comparar os dois caminhos.",
+     accion: "Este mês, escolha uma única dívida para atacar e pague o mínimo das outras. Em Plano, Dívidas, você pode comparar os dois caminhos.",
      quiz: { p: "Você deve um cartão a 4% ao mês e um empréstimo a 2%. Sobram R$ 200. Onde colocar para perder menos?", o: ["Metade em cada um", "Tudo no empréstimo", "Tudo no cartão"], r: 2, e: "O que você abate do cartão economiza o dobro de juros do que abate do empréstimo." },
     },
    },
@@ -58,7 +58,7 @@ export const TEMAS = [
      gancho: "Quem avisa antes negocia. Quem some paga mais.",
      cuerpo: "Se você já sabe que este mês não vai dar para uma parcela, avise antes do vencimento. É mais fácil conseguir um acordo assim do que aparecer três meses depois.\n\nVá com uma proposta que dê para cumprir: «Este mês posso pagar esta parte, e o resto em duas vezes».\n\nPergunte três coisas: quanto vai pagar no total, o que acontece com a multa por atraso e se colocam por escrito.\n\nCuidado ao aceitar só porque a parcela diminui. Às vezes ela diminui porque você vai pagar muitos meses a mais.",
      dato: "Você deve R$ 1.200. Em 6 parcelas de R$ 230 paga R$ 1.380. Em 12 parcelas de R$ 135 paga R$ 1.620. A parcela desce e o total sobe.",
-     accion: "Este mês fale com o credor que mais preocupa você, antes do vencimento, e peça o acordo por escrito.",
+     accion: "Este mês, fale com o credor que mais preocupa você, antes do vencimento, e peça o acordo por escrito.",
      quiz: { p: "Oferecem baixar a parcela quase pela metade. O que você pergunta antes de aceitar?", o: ["Que dia posso ir assinar", "Quanto pago no total", "Se a oferta é para todos"], r: 1, e: "Uma parcela menor pode esconder muitos meses a mais e bem mais juros." },
     },
    },
@@ -77,7 +77,7 @@ export const TEMAS = [
      gancho: "As festas caem sempre na mesma data. Não são um imprevisto.",
      cuerpo: "Todo ano é igual: chega dezembro e sai dinheiro de onde não tem.\n\nCalcule quanto gastou desta vez com comida, presentes e saídas. Divida pelos 11 meses que vão de janeiro a novembro. É isso que você teria que separar por mês.\n\nSe ainda está pagando dívidas caras, termine essas primeiro e comece com um valor pequeno. O que importa é que o dinheiro das festas tenha seu lugar desde já.\n\nAssim o 13º fica para algo seu, e não para tapar buraco.",
      dato: "Se você gastou R$ 1.650, separando R$ 150 por mês de janeiro a novembro chega a dezembro com tudo.",
-     accion: "Este mês crie na Hendy uma meta chamada Festas, com data de 1º de dezembro.",
+     accion: "Este mês, crie na Hendy uma meta chamada Festas, com data de 1º de dezembro.",
      quiz: { p: "Você gastou R$ 1.100 nas festas. Quanto separa por mês, de janeiro a novembro, para não se endividar na próxima?", o: ["R$ 50", "R$ 100", "R$ 200"], r: 1, e: "R$ 1.100 divididos em 11 meses são R$ 100." },
     },
    },
@@ -114,7 +114,7 @@ export const TEMAS = [
      "gancho": "A matrícula é o que se vê. O resto aparece depois.",
      "cuerpo": "Quando você pensa na volta às aulas, pensa na matrícula e no material. Falta somar o uniforme, o calçado, o transporte, o lanche e a mensalidade.\n\nFaça duas listas. Em uma, coloque o que paga uma vez só: matrícula, material, uniforme. Na outra, o que volta todo mês: mensalidade, transporte, lanche.\n\nA segunda parece menor e por isso é esquecida, mas se repete o ano todo.\n\nVale também se quem estuda é você: faculdade, curso técnico ou um curso rápido.",
      "dato": "Uma vez: matrícula R$ 400, material R$ 250 e uniforme R$ 350, são R$ 1.000. Por mês: mensalidade R$ 300, transporte R$ 250 e lanche R$ 350, são R$ 900. Em 10 meses, R$ 9.000.",
-     "accion": "Este mês faça as duas listas e cadastre em Plano, Fixos, o que se repete todo mês.",
+     "accion": "Este mês, faça as duas listas e cadastre em Plano, Fixos, o que se repete todo mês.",
      "quiz": {
       "p": "Qual destes gastos volta todo mês?",
       "o": [
@@ -153,7 +153,7 @@ export const TEMAS = [
      "gancho": "O material não se compra todo no mesmo dia.",
      "cuerpo": "A lista da escola vem inteira, mas não precisa comprar tudo antes do primeiro dia.\n\nSepare em três: o que você já tem em casa de outro ano, o que se usa na primeira semana e o que vai ser usado mais para a frente. Olhe primeiro o que tem em casa.\n\nSe não souber para quando é alguma coisa, pergunte na escola. Muita coisa pode esperar algumas semanas, quando a correria já passou.\n\nE vá à papelaria com a lista escrita e um valor máximo. Com as crianças do lado, o dinheiro some.",
      "dato": "Lista completa: R$ 450. Em casa você já tem R$ 90 e outros R$ 160 podem esperar. Agora gasta R$ 200.",
-     "accion": "Este mês marque na lista o que pedem para a primeira semana e compre só isso.",
+     "accion": "Este mês, marque na lista o que pedem para a primeira semana e compre só isso.",
      "quiz": {
       "p": "Você está com a lista de material na mão. Por onde começa?",
       "o": [
@@ -192,7 +192,7 @@ export const TEMAS = [
      "gancho": "As crianças crescem mais rápido do que o uniforme se gasta.",
      "cuerpo": "Um uniforme em bom estado pode servir para mais de uma criança. Com os livros e as mochilas é igual.\n\nPergunte no grupo de pais, aos primos ou aos vizinhos. Sempre tem alguém que quer vender e não tem coragem de oferecer.\n\nAntes de comprar, olhe as costuras, o zíper e o tamanho. Se for um livro, veja se é a edição que a escola pede.\n\nFaça também o contrário: o que já não serve nos seus, venda ou troque por algo de que precise.",
      "dato": "Uniforme novo: R$ 350. Usado e em bom estado: R$ 150. Com dois filhos você economiza R$ 400.",
-     "accion": "Este mês ofereça em um grupo algo que na sua casa já não usam e pergunte por algo que esteja faltando.",
+     "accion": "Este mês, ofereça em um grupo algo que na sua casa já não usam e pergunte por algo que esteja faltando.",
      "quiz": {
       "p": "Você vai comprar um livro usado. O que olha primeiro?",
       "o": [
@@ -231,7 +231,7 @@ export const TEMAS = [
      "gancho": "A mensalidade tem data. Dá para se preparar.",
      "cuerpo": "A mensalidade vence todo mês no mesmo dia. O problema começa quando se paga com o que sobra, porque quase nunca sobra.\n\nSepare no dia em que recebe. Se você recebe por semana ou por dia, divida: é mais fácil guardar um pouco de cada vez do que juntar tudo no fim.\n\nPergunte três coisas na secretaria: se há desconto para pagar antes, quanto cobram por atraso e se podem passar o vencimento para depois do dia em que você recebe.\n\nSe em algum mês não vai dar, avise antes de vencer.",
      "dato": "Uma mensalidade de R$ 300 são R$ 75 por semana, durante 4 semanas. Se a multa é de R$ 20, atrasar 5 vezes custa R$ 100.",
-     "accion": "Este mês cadastre a mensalidade em Plano, Fixos, com o dia do vencimento, assim a Hendy lembra você.",
+     "accion": "Este mês, cadastre a mensalidade em Plano, Fixos, com o dia do vencimento, assim a Hendy lembra você.",
      "quiz": {
       "p": "Você recebe por semana e a mensalidade é de R$ 300. O que compensa?",
       "o": [
@@ -316,7 +316,7 @@ export const TEMAS = [
      "gancho": "Cobrar muito barato para ser escolhido pode sair caro.",
      "cuerpo": "Quando você começa, a dúvida é sempre a mesma: quanto eu peço. E por medo de ouvir não, às vezes pede menos do que custa.\n\nAntes de dar um preço, some o que gasta em material e deslocamento. Depois conte as horas, incluindo o trajeto, e multiplique pelo que quer ganhar por hora.\n\nPergunte também quanto outros cobram pela mesma coisa na sua região. Assim você sabe se está muito abaixo ou muito acima.\n\nDeixe claro o que o preço inclui e quando pagam. Uma mensagem de WhatsApp já deixa por escrito.",
      "dato": "4 horas a R$ 25 são R$ 100. Some R$ 30 de material e R$ 10 de deslocamento: você tem que cobrar R$ 140.",
-     "accion": "Este mês faça esta conta com um trabalho que você já fez e veja se cobrou bem.",
+     "accion": "Este mês, faça esta conta com um trabalho que você já fez e veja se cobrou bem.",
      "quiz": {
       "p": "É um trabalho de 3 horas. Você quer ganhar R$ 20 por hora e gasta R$ 100 em material. Quanto cobra?",
       "o": [
@@ -350,12 +350,12 @@ export const TEMAS = [
      }
     },
     "pt": {
-     "titulo": "Ajudar em casa sem ficar no zero",
+     "titulo": "Ajudar em casa sem ficar zerado",
      "cat": "Básicos",
      "gancho": "Você pode ajudar em casa e também guardar algo para você.",
      "cuerpo": "Quando você começa a ganhar, é normal que em casa esperem uma ajuda. Em muitas famílias esse dinheiro faz falta de verdade.\n\nOs problemas vêm quando não se conversa. Um mês você dá muito, no outro nada, e todos acabam chateados.\n\nProponha um valor fixo, ou assuma uma conta, como a internet ou o gás. Assim em casa sabem com o que contar e você sabe quanto sobra.\n\nSe pedirem mais do que você pode, mostre seus números. Com a conta à vista fica mais fácil conversar.",
      "dato": "Você ganha R$ 3.000. Contribui com R$ 450, gasta R$ 600 em transporte, comida e estudo, e guarda R$ 300. Sobram R$ 1.650 para você.",
-     "accion": "Este mês converse em casa e combine um valor, ou uma conta, que você possa pagar sempre.",
+     "accion": "Este mês, converse em casa e combine um valor, ou uma conta, que você possa pagar sempre.",
      "quiz": {
       "p": "O que mais ajuda a evitar problemas em casa?",
       "o": [
@@ -391,10 +391,10 @@ export const TEMAS = [
     "pt": {
      "titulo": "Sua primeira poupança, mesmo que pequena",
      "cat": "Poupança",
-     "gancho": "R$ 5 por dia parecem nada. Veja em um ano.",
+     "gancho": "R$ 5 por dia parece nada. Veja em um ano.",
      "cuerpo": "Muita gente espera ganhar bem para começar a poupar. O problema é que quando você ganha mais, também gasta mais.\n\nComece com um valor que não pese e dê um motivo a ele: um celular, um curso, a entrada de uma moto. É mais fácil poupar quando você sabe para quê.\n\nGuarde separado do dinheiro do dia a dia. Se está tudo junto, mistura e acaba.\n\nE se em um mês precisar usar, tudo bem. Comece de novo no mês seguinte.",
      "dato": "R$ 5 por dia são R$ 150 em um mês de 30 dias e R$ 1.825 em um ano.",
-     "accion": "Este mês crie na Hendy sua primeira meta, dê um nome e some algo, mesmo que pouco.",
+     "accion": "Este mês, crie na Hendy sua primeira meta, dê um nome e some algo, mesmo que pouco.",
      "quiz": {
       "p": "O que facilita começar a poupar?",
       "o": [

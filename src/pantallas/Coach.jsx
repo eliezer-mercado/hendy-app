@@ -36,7 +36,7 @@ export default function Coach() {
       <div ref={fin} />
     </div>
     {quedan ? <form className="escribir" onSubmit={(ev) => { ev.preventDefault(); enviar(borrador); }}><label className="oculto" htmlFor="coach-q">{t("Tu pregunta", "Sua pergunta")}</label><textarea id="coach-q" rows={1} maxLength={600} value={borrador} onChange={(ev) => setBorrador(ev.target.value)} onKeyDown={(ev) => { if (ev.key === "Enter" && !ev.shiftKey) { ev.preventDefault(); enviar(borrador); } }} placeholder={t("Escribí tu pregunta", "Escreva sua pergunta")} /><button className="btn chico" disabled={!borrador.trim() || c} aria-label={t("Enviar", "Enviar")}><SendHorizontal size={20} /></button></form>
-      : <div className="medida"><p>{t("Usaste tus preguntas de este mes. Se renuevan el día 1.", "Você usou suas perguntas deste mês. Renovam no dia 1.")}</p>{!pro && <button className="btn" onClick={() => ir("pro")}>{t("Ver Hendy Pro", "Ver Hendy Pro")}</button>}</div>}
+      : <div className="medida"><p>{t("Usaste tus preguntas de este mes. Se renuevan el día 1.", "Você usou suas perguntas deste mês. Elas voltam no dia 1º.")}</p>{!pro && <button className="btn" onClick={() => ir("pro")}>{t("Ver Hendy Pro", "Ver Hendy Pro")}</button>}</div>}
     <small className="nota">{t("Para responder, la IA recibe tu pregunta y tus totales, nunca tus notas ni tu nombre. Es orientación educativa, no asesoramiento.", "Para responder, a IA recebe sua pergunta e seus totais, nunca suas notas nem seu nome. É orientação educativa, não consultoria.")}</small>
   </div>;
 }

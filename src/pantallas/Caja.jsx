@@ -13,7 +13,7 @@ function HojaCaja({ mano, onCerrar }) {
   const dia5 = (Number(hoy.slice(8, 10)) < 5 ? mesDe(hoy) : sumarMeses(mesDe(hoy), 1)) + "-05"; // lo más común es cobrar hasta el 5
   const [n, setN] = useState(mano ? Math.max(0, mano.tiene) : 0), [cobro, setCobro] = useState(mano ? mano.cobro : dia5), ok = cobro >= manana;
   return <Hoja titulo={t("Tu plata de hoy", "Seu dinheiro de hoje")} onCerrar={onCerrar}>
-    <form onSubmit={(ev) => { ev.preventDefault(); if (!ok) return; set({ caja: { n, neto: neto(movs), cobro } }); avisar(t("Listo, ya calculo con lo que tenés", "Pronto, já calculo com o que você tem")); onCerrar(); }}>
+    <form onSubmit={(ev) => { ev.preventDefault(); if (!ok) return; set({ caja: { n, neto: neto(movs), cobro } }); avisar(t("Listo, ya calculo con lo que tenés", "Pronto, agora calculo com o que você tem")); onCerrar(); }}>
       <Numero grande id="caja-n" moneda autoFocus valor={n} onCambio={setN} etiqueta={t("¿Cuánta plata tenés hoy para vivir?", "Quanto dinheiro você tem hoje para viver?")} ayuda={t("Efectivo y cuentas. No sumes lo que guardás para tus metas.", "Dinheiro e contas. Não some o que guarda para suas metas.")} />
       <Texto id="caja-dia" type="date" min={manana} etiqueta={t("¿Hasta qué día te tiene que alcanzar?", "Até que dia precisa durar?")} valor={cobro} onCambio={setCobro} />
       <p className="nota">{t("Poné el día que cobrás. ¿Está atrasado y no sabés cuándo llega? Elegí un plazo con margen:", "Coloque o dia em que recebe. Está atrasado e você não sabe quando chega? Escolha um prazo com folga:")}</p>

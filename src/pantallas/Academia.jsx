@@ -45,7 +45,7 @@ export function Semanal() {
   return <section className="panel semanal"><h2>{s.ganada ? t("Ganaste la lección de la semana", "Você ganhou a lição da semana") : t("Tu lección de la semana", "Sua lição da semana")}</h2>
     <div className="puntitos" role="img" aria-label={t(`${n} de ${DIAS_PREMIO} días`, `${n} de ${DIAS_PREMIO} dias`)}>{Array.from({ length: DIAS_PREMIO }, (_, i) => <i key={i} className={i < n || s.ganada ? "on" : ""}>{i < n || s.ganada ? <Check size={18} /> : i + 1}</i>)}</div>
     {s.ganada ? <><p>{t("Anotaste gastos 3 días. El lunes empieza la próxima.", "Você anotou gastos em 3 dias. Na segunda começa a próxima.")}</p><button className="btn" onClick={() => ir("academia", ult.id)}>{ult[e.lang].titulo}</button></>
-      : <><p>{t(`Anotá gastos en ${DIAS_PREMIO} días de esta semana y se abre `, `Anote gastos em ${DIAS_PREMIO} dias desta semana e abre `)}<b>{prox[e.lang].titulo}</b>. {t(`Vas ${n} de ${DIAS_PREMIO}.`, `Você tem ${n} de ${DIAS_PREMIO}.`)}</p><button className="btn sec" onClick={() => abrirMov()}>{t("Anotar gasto", "Anotar gasto")}</button></>}
+      : <><p>{t(`Anotá gastos en ${DIAS_PREMIO} días de esta semana y se abre `, `Anote gastos em ${DIAS_PREMIO} dias desta semana e você abre `)}<b>{prox[e.lang].titulo}</b>. {t(`Vas ${n} de ${DIAS_PREMIO}.`, `Você tem ${n} de ${DIAS_PREMIO}.`)}</p><button className="btn sec" onClick={() => abrirMov()}>{t("Anotar gasto", "Anotar gasto")}</button></>}
   </section>;
 }
 
@@ -54,7 +54,7 @@ const Fila = ({ l, sig, nota }) => { const { e, pro, setSub } = useHendy(), h = 
 
 function Tema({ x }) {
   const { e, t, hoy, pro } = useHendy(), actual = x.mes === mesDe(hoy), mia = e.elegidas?.[x.mes], n = x.lecciones.filter((l) => e.lecciones.includes(l.id)).length;
-  const nota = (l) => (e.lecciones.includes(l.id) ? t("Hecha, podés repasarla", "Feita, você pode revisar") : leccionAbierta(e, l.id, pro) ? t("Lista para leer, 2 minutos", "Pronta para ler, 2 minutos") : actual && !mia ? t("Podés elegir esta", "Você pode escolher esta") : t("Con Hendy Pro", "Com o Hendy Pro"));
+  const nota = (l) => (e.lecciones.includes(l.id) ? t("Hecha, podés repasarla", "Concluída, dá para rever") : leccionAbierta(e, l.id, pro) ? t("Lista para leer, 2 minutos", "Pronta para ler, 2 minutos") : actual && !mia ? t("Podés elegir esta", "Você pode escolher esta") : t("Con Hendy Pro", "Com o Hendy Pro"));
   return <><p>{pro ? t(`Llevás ${n} de ${x.lecciones.length}.`, `Você fez ${n} de ${x.lecciones.length}.`) : actual && !mia ? t("Elegí una gratis este mes. Con Pro tenés las 4.", "Escolha uma grátis este mês. Com o Pro você tem as 4.") : t("Con Pro tenés las 4.", "Com o Pro você tem as 4.")}</p>
     <ol className="lecciones">{x.lecciones.map((l) => <Fila key={l.id} l={l} sig nota={nota(l)} />)}</ol></>;
 }
@@ -83,7 +83,7 @@ export default function Academia() {
   const activa = lecciones(hoy).find((l) => String(l.id) === String(sub));
   const bloqueada = (l) => !leccionAbierta(e, l.id, pro);
   if (activa && !bloqueada(activa)) return <Leccion key={activa.id} l={activa} />;
-  const estado = (l) => (e.lecciones.includes(l.id) ? t("Hecha, podés repasarla", "Feita, você pode revisar") : !bloqueada(l) ? t("Lista para leer, 2 minutos", "Pronta para ler, 2 minutos") : l.id > 21 ? (temaDe(mesDe(hoy))?.lecciones.includes(l) && !e.elegidas?.[mesDe(hoy)] ? t("Podés elegir esta", "Você pode escolher esta") : t("Con Hendy Pro", "Com o Hendy Pro")) : l.id === abiertas(e) + 1 ? t("La próxima que ganás", "A próxima que você ganha") : t("Por abrir", "Para abrir"));
+  const estado = (l) => (e.lecciones.includes(l.id) ? t("Hecha, podés repasarla", "Concluída, dá para rever") : !bloqueada(l) ? t("Lista para leer, 2 minutos", "Pronta para ler, 2 minutos") : l.id > 21 ? (temaDe(mesDe(hoy))?.lecciones.includes(l) && !e.elegidas?.[mesDe(hoy)] ? t("Podés elegir esta", "Você pode escolher esta") : t("Con Hendy Pro", "Com o Hendy Pro")) : l.id === abiertas(e) + 1 ? t("La próxima que ganás", "A próxima que você ganha") : t("Por abrir", "Para abrir"));
   if (sub === "repaso" && e.lecciones.length >= 3) return <Repaso />;
   const tema = temaDe(mesDe(hoy)), viejos = temas(hoy).filter((x) => x !== tema), viene = temaDe(sumarMeses(mesDe(hoy), 1));
   const delTema = activa && activa.id > 21, puede = delTema && tema?.lecciones.includes(activa) && !e.elegidas?.[tema.mes];

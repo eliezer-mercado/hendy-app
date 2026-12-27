@@ -24,14 +24,14 @@ export const LECCIONES = [
    "titulo": "O truque do envelope",
    "cat": "Poupança",
    "gancho": "O que você não separa no dia em que recebe, some sozinho.",
-   "cuerpo": "O truque do envelope é simples: divida sua renda assim que receber, comida, transporte, contas e o que sobra.\n\nQuando o envelope de comida esvazia, acabou. Sem debate, sem cartão que salve.\n\nNo Paraguai funciona muito bem para feirantes e trabalhadores independentes.\n\nNão precisa de app. Um envelope de papel já basta.",
-   "dato": "Separar R$ 10 por dia são R$ 3.650 em um ano.",
+   "cuerpo": "O truque do envelope é simples: assim que receber, divida o dinheiro em comida, transporte, contas e o que sobra.\n\nQuando o envelope de comida esvazia, acabou. Sem debate, sem cartão que salve.\n\nFunciona muito bem para feirantes, autônomos e quem vive de bico.\n\nNão precisa de app. Um envelope de papel já basta.",
+   "dato": "Guardar R$ 10 por dia dá R$ 3.650 em um ano.",
    "accion": "Separe seu dinheiro em 4 partes assim que receber. Só isso.",
    "quiz": {
     "p": "Você recebeu hoje. O que faz primeiro com o truque do envelope?",
     "o": [
      "Pago o que for aparecendo",
-     "Divido o dinheiro por destino",
+     "Divido o dinheiro para cada coisa",
      "Guardo o que sobrar no fim do mês"
     ],
     "r": 1,
@@ -62,10 +62,10 @@ export const LECCIONES = [
   "pt": {
    "titulo": "O que é um orçamento real?",
    "cat": "Básicos",
-   "gancho": "Um orçamento não é para ricos, é para quem não quer continuar pobre.",
-   "cuerpo": "Saber quanto entra e quanto sai antes de sair. É só isso.\n\nO orçamento mais básico tem duas colunas: ENTRA e SAI. Toda semana você anota tudo.\n\nSem um orçamento, o dinheiro desaparece sem que você saiba para onde foi.\n\nComece com papel e lápis. Nada digital ainda.",
+   "gancho": "Orçamento não é coisa de rico, é de quem quer sair do aperto.",
+   "cuerpo": "É saber quanto entra e quanto vai sair, antes de gastar. Só isso.\n\nO orçamento mais básico tem duas colunas: ENTRA e SAI. Toda semana você anota tudo.\n\nSem um orçamento, o dinheiro desaparece sem que você saiba para onde foi.\n\nComece com papel e lápis. O digital vem depois.",
    "dato": "Um gasto de R$ 15 por dia parece pequeno. Em um mês de 30 dias são R$ 450.",
-   "accion": "Este mês anote no papel tudo que você gasta, sem se julgar. Só registre.",
+   "accion": "Este mês, anote no papel tudo o que você gasta, sem se julgar. Só registre.",
    "quiz": {
     "p": "Do que você precisa para ter um orçamento real?",
     "o": [
@@ -74,7 +74,7 @@ export const LECCIONES = [
      "Ganhar mais"
     ],
     "r": 1,
-    "e": "Duas colunas bastam: entra e sai. O resto se constrói em cima."
+    "e": "Duas colunas bastam: entra e sai. O resto vem depois."
    }
   }
  },
@@ -101,16 +101,16 @@ export const LECCIONES = [
   "pt": {
    "titulo": "A dívida que mais dói",
    "cat": "Dívidas",
-   "gancho": "Não é a dívida maior que te afunda, é a que você não vê.",
-   "cuerpo": "Os juros são o tipo de dívida que ninguém calcula bem. Quando compra parcelado sem perguntar o total, está a armadilha.\n\nNo Paraguai, as financeiras do bairro parecem fáceis mas algumas acabam custando o dobro do que você pediu.\n\nA regra: antes de aceitar qualquer crédito, pergunte quanto vai pagar no total.\n\nSe não consegue calcular, não assina.",
+   "gancho": "O que afunda você não é a dívida maior, é a que você não vê.",
+   "cuerpo": "Quase ninguém calcula direito os juros. A armadilha está em comprar parcelado sem perguntar o total.\n\nO crédito fácil, daquele que sai na hora, às vezes acaba custando o dobro do que você pediu.\n\nA regra: antes de aceitar qualquer crédito, pergunte quanto vai pagar no total.\n\nSe não conseguir calcular, não assine.",
    "dato": "Uma dívida a 30% ao ano que você não paga dobra em menos de 3 anos: 1,30 × 1,30 × 1,30 = 2,2.",
-   "accion": "Pegue uma dívida que você tem e calcule quanto já pagou vs quanto pediu.",
+   "accion": "Pegue uma dívida que você tem e compare quanto já pagou com quanto pediu.",
    "quiz": {
     "p": "Oferecem um crédito parcelado. O que você pergunta primeiro?",
     "o": [
      "O valor da parcela",
      "Quanto pago no total",
-     "Se sai hoje"
+     "Se libera hoje"
     ],
     "r": 1,
     "e": "Uma parcela baixa pode esconder um total enorme. O total mostra o preço verdadeiro."
@@ -140,19 +140,19 @@ export const LECCIONES = [
   "pt": {
    "titulo": "Remessas sem perder dinheiro",
    "cat": "Pagamentos",
-   "gancho": "Toda vez que você envia dinheiro para o exterior, alguém fica com parte.",
-   "cuerpo": "Enviar dinheiro ao exterior tem um custo, e varia muito conforme com quem você faz.\n\nNão é só a taxa visível, também há margem no câmbio e tarifas que nem sempre avisam.\n\nSempre compare pelo menos 2 opções antes de enviar.",
-   "dato": "Se você envia R$ 1.000 e perde 7% entre taxa e câmbio, ficam com R$ 70. Em 12 envios são R$ 840.",
+   "gancho": "Toda vez que você envia dinheiro para o exterior, alguém fica com uma parte.",
+   "cuerpo": "Enviar dinheiro ao exterior tem um custo, e ele varia muito de uma empresa para outra.\n\nNão é só a taxa que aparece: também há a diferença no câmbio e tarifas que nem sempre avisam.\n\nSempre compare pelo menos 2 opções antes de enviar.",
+   "dato": "Se você envia R$ 1.000 e perde 7% entre taxa e câmbio, são R$ 70 a menos. Em 12 envios, R$ 840.",
    "accion": "Na próxima vez que enviar dinheiro, compare o câmbio em pelo menos 2 lugares.",
    "quiz": {
-    "p": "Onde pode se esconder o custo de uma remessa?",
+    "p": "Onde pode estar escondido o custo de uma remessa?",
     "o": [
      "Só na taxa",
      "Na taxa e no câmbio",
-     "Não tem custo"
+     "Não existe custo"
     ],
     "r": 1,
-    "e": "Compare quanto chega ao destino. Esse número já inclui a taxa e o câmbio."
+    "e": "Compare quanto chega do outro lado. Esse número já inclui a taxa e o câmbio."
    }
   }
  },
@@ -180,18 +180,18 @@ export const LECCIONES = [
    "titulo": "O fundo de emergência mínimo",
    "cat": "Poupança",
    "gancho": "Você não precisa de milhões para um fundo de emergência.",
-   "cuerpo": "Um fundo de emergência é dinheiro guardado para imprevistos: doença, conserto, perda de cliente.\n\nCom um mês de gastos básicos já muda tudo.\n\nO importante: esse dinheiro precisa estar separado. Se estiver misturado, você gasta sem perceber.\n\nQuando usar, a primeira tarefa é repor.",
-   "dato": "Se seus gastos básicos são R$ 3.000, guardando R$ 250 por mês você junta um mês completo em um ano.",
-   "accion": "Calcule quanto são seus gastos básicos de um mês. Essa é sua primeira meta.",
+   "cuerpo": "Um fundo de emergência é dinheiro guardado para imprevistos: doença, conserto, perda de cliente.\n\nTer guardado um mês de gastos básicos já muda tudo.\n\nO importante: esse dinheiro precisa estar separado. Se estiver misturado, você gasta sem perceber.\n\nQuando usar, a primeira tarefa é repor.",
+   "dato": "Se seus gastos básicos são R$ 3.000, guardando R$ 250 por mês você junta o valor de um mês inteiro em um ano.",
+   "accion": "Calcule quanto você gasta com o básico em um mês. Essa é sua primeira meta.",
    "quiz": {
-    "p": "Onde convém ter o fundo de emergência?",
+    "p": "Onde é melhor deixar o fundo de emergência?",
     "o": [
      "Misturado com o dinheiro do mês",
      "Separado e fácil de sacar",
-     "Investido a longo prazo"
+     "Em um investimento de longo prazo"
     ],
     "r": 1,
-    "e": "Separado para não gastar, e disponível para o dia em que precisar."
+    "e": "Separado para você não gastar e disponível para o dia em que precisar."
    }
   }
  },
@@ -216,21 +216,21 @@ export const LECCIONES = [
    }
   },
   "pt": {
-   "titulo": "Fiado: quando sim e quando não",
+   "titulo": "Fiado: quando vale a pena e quando não",
    "cat": "Básicos",
    "gancho": "O fiado pode ser seu melhor aliado ou sua pior armadilha.",
-   "cuerpo": "No Paraguai o fiado faz parte da cultura. Bem usado, é liquidez gratuita.\n\nA regra de ouro: só fiade o que você já sabe como vai pagar.\n\nO problema vem quando o fiado cobre gastos que você não consegue pagar de outra forma.\n\nAí começa a espiral que prejudica relações e finanças.",
+   "cuerpo": "O fiado do mercadinho faz parte da vida de muita gente. Bem usado, é um prazo sem juros.\n\nA regra de ouro: só compre fiado o que você já sabe como vai pagar.\n\nO problema vem quando o fiado cobre gastos que você não consegue pagar de outra forma.\n\nAí começa a bola de neve, que estraga o bolso e as amizades.",
    "dato": "Cinco fiados de R$ 40 são R$ 200 que você já deve ao mês que vem.",
-   "accion": "Este mês verifique se tem fiados pendentes e anote todos com o valor exato.",
+   "accion": "Este mês, veja se tem fiado para pagar e anote cada um com o valor exato.",
    "quiz": {
-    "p": "Quando um fiado faz sentido?",
+    "p": "Quando vale a pena comprar fiado?",
     "o": [
-     "Quando já sei com o que vou pagar",
+     "Quando já sei de onde vai sair o dinheiro",
      "Quando o dinheiro não dá",
      "Sempre, porque não tem juros"
     ],
     "r": 0,
-    "e": "Se você não sabe com o que pagar, o fiado só empurra o problema para o mês seguinte."
+    "e": "Se você não sabe de onde vai sair o dinheiro, o fiado só empurra o problema para o mês seguinte."
    }
   }
  },
@@ -255,21 +255,21 @@ export const LECCIONES = [
    }
   },
   "pt": {
-   "titulo": "PIX e pagamentos digitais",
+   "titulo": "Pix e pagamentos digitais",
    "cat": "Pagamentos",
-   "gancho": "O PIX mudou o Brasil da noite para o dia.",
-   "cuerpo": "PIX é o sistema de pagamentos instantâneos do Brasil. Em poucos anos virou parte do dia a dia.\n\nO Paraguai tem SIPAP, a Argentina tem Transferências 3.0. A ideia: mover dinheiro na hora e a baixo custo.\n\nPara o trabalhador informal isso ajuda muito: você cobra sem lidar com dinheiro vivo e fica com um registro de cada venda.",
-   "dato": "Se você cobra R$ 100 e descontam 3%, recebe R$ 97. Em 50 vendas são R$ 150 a menos.",
-   "accion": "Este mês pergunte se você pode receber pagamentos por QR ou transferência instantânea.",
+   "gancho": "O Pix mudou o jeito de pagar no Brasil em pouco tempo.",
+   "cuerpo": "O Pix é o sistema de pagamentos instantâneos do Brasil. Em poucos anos virou parte do dia a dia.\n\nO Paraguai tem o SIPAP e a Argentina, o Transferencias 3.0. A ideia é a mesma: mandar dinheiro na hora e pagando pouco.\n\nPara quem trabalha por conta própria ajuda muito: você recebe sem mexer com dinheiro vivo e cada venda fica registrada.",
+   "dato": "Se você vende por R$ 100 e a maquininha desconta 3%, recebe R$ 97. Em 50 vendas, são R$ 150 a menos.",
+   "accion": "Este mês, veja como receber por QR Code ou transferência na hora, e quanto isso custa.",
    "quiz": {
-    "p": "Antes de cobrar por um meio digital, o que convém olhar?",
+    "p": "Antes de começar a receber por um meio digital, o que olhar?",
     "o": [
      "A cor do app",
-     "A taxa e quando cai na conta",
+     "A taxa e quando o dinheiro cai na conta",
      "Nada, são todos iguais"
     ],
     "r": 1,
-    "e": "A taxa e o prazo mudam o que realmente sobra para você."
+    "e": "A taxa e o prazo mudam quanto realmente sobra para você."
    }
   }
  },
@@ -296,10 +296,10 @@ export const LECCIONES = [
   "pt": {
    "titulo": "A regra 50-30-20",
    "cat": "Poupança",
-   "gancho": "Você sabe dizer agora para onde foi seu último salário?",
-   "cuerpo": "A regra 50-30-20 é simples: 50% da sua renda para necessidades básicas, 30% para lazer e 20% para poupança.\n\nNão é rígida. Se está em modo sobrevivência, começa com 70-20-10 e vai ajustando.\n\nO poderoso é ter um critério. Sem ele, cada real gasta sozinho.\n\nNo Paraguai e Brasil com renda variável, usa o percentual do mês anterior como referência.",
-   "dato": "Com renda de R$ 4.000, a regra dá R$ 2.000, R$ 1.200 e R$ 800.",
-   "accion": "Este mês calcule que percentual da sua renda vai para cada categoria. Só o diagnóstico.",
+   "gancho": "Você sabe dizer para onde foi seu último salário?",
+   "cuerpo": "A regra 50-30-20 é simples: 50% da sua renda para necessidades básicas, 30% para lazer e 20% para poupança.\n\nNão é rígida. Se o dinheiro está curto, comece com 70-20-10 e vá ajustando.\n\nO que vale é ter um critério. Sem ele, o dinheiro some sozinho.\n\nSe sua renda varia, use a do mês anterior como referência.",
+   "dato": "Com renda de R$ 4.000, a regra fica assim: R$ 2.000, R$ 1.200 e R$ 800.",
+   "accion": "Este mês, calcule quanto da sua renda, em porcentagem, vai para cada parte. Por enquanto, só olhe.",
    "quiz": {
     "p": "Na regra 50-30-20, o que é o 20?",
     "o": [
@@ -335,10 +335,10 @@ export const LECCIONES = [
   "pt": {
    "titulo": "Inflação: seu inimigo invisível",
    "cat": "Básicos",
-   "gancho": "Enquanto seu dinheiro dorme debaixo do colchão, a inflação o come.",
-   "cuerpo": "A inflação é o aumento geral dos preços. Se você guarda R$ 1.000 hoje, com 5% de inflação em um ano esse dinheiro vale como se fossem R$ 950.\n\nA inflação muda a cada ano e é diferente em cada país. Quando é positiva, significa que o dinheiro em espécie perde valor sozinho.\n\nA solução básica: ter o fundo de emergência em uma conta que dê pelo menos algum rendimento.\n\nNão precisa investir em bolsa. Só mover o dinheiro para uma poupança já faz diferença.",
+   "gancho": "Enquanto seu dinheiro dorme debaixo do colchão, a inflação vai comendo.",
+   "cuerpo": "A inflação é o aumento geral dos preços. Se você guarda R$ 1.000 hoje, com 5% de inflação, daqui a um ano esse dinheiro compra o que hoje se compra com uns R$ 950.\n\nA inflação muda a cada ano e é diferente em cada país. Quando os preços sobem, o dinheiro parado perde valor sozinho.\n\nA solução básica: ter o fundo de emergência em uma conta que renda pelo menos alguma coisa.\n\nNão precisa investir na bolsa. Só de passar o dinheiro para uma conta que rende já faz diferença.",
    "dato": "Com 5% de inflação ao ano, o que hoje custa R$ 100 custará cerca de R$ 127,60 em 5 anos.",
-   "accion": "Este mês busque qual taxa de juros seu banco ou cooperativa dá em uma conta poupança básica.",
+   "accion": "Este mês, veja quanto rende a poupança ou a conta do seu banco ou cooperativa.",
    "quiz": {
     "p": "Sua conta paga 3% e a inflação é 5%. O que acontece?",
     "o": [
@@ -375,18 +375,18 @@ export const LECCIONES = [
    "titulo": "Cooperativa ou banco?",
    "cat": "Básicos",
    "gancho": "Cooperativa ou banco? A resposta depende do que você precisa.",
-   "cuerpo": "Os bancos têm mais cobertura, mais tecnologia e mais produtos. Mas costumam cobrar mais tarifas e exigir mais requisitos.\n\nAs cooperativas podem oferecer boas taxas de poupança e mais flexibilidade para o trabalhador informal.\n\nA chave está em comparar: qual taxa de juros te pagam na poupança? Quais tarifas cobram? Quais condições têm os empréstimos?\n\nMuitos brasileiros têm os dois: a cooperativa para poupança e crédito, o banco para pagamentos digitais.",
-   "dato": "R$ 5.000 a 3% ao ano dão R$ 150. A 8% dão R$ 400. Por isso vale a pena perguntar.",
-   "accion": "Este mês compare a taxa de poupança do seu banco atual com a da cooperativa mais próxima.",
+   "cuerpo": "Os bancos têm mais agências, mais tecnologia e mais produtos. Mas costumam cobrar mais tarifas e fazer mais exigências.\n\nAs cooperativas podem pagar melhor pelo que você guarda e ser mais flexíveis com quem trabalha por conta própria.\n\nO segredo é comparar: quanto rende o dinheiro guardado? Que tarifas cobram? Quais são as condições dos empréstimos?\n\nDá para ter os dois: a cooperativa para guardar e pegar crédito, o banco para os pagamentos do dia a dia.",
+   "dato": "R$ 5.000 a 3% ao ano rendem R$ 150. A 8%, rendem R$ 400. Por isso vale a pena perguntar.",
+   "accion": "Este mês, compare quanto rende o dinheiro no seu banco e na cooperativa mais próxima.",
    "quiz": {
     "p": "Como escolher entre cooperativa e banco?",
     "o": [
      "Pela propaganda",
-     "Comparando taxa, custos e requisitos",
+     "Comparando taxas, custos e exigências",
      "Pela mais próxima"
     ],
     "r": 1,
-    "e": "As taxas mudam entre instituições. Peça a de poupança, a de crédito e os custos por escrito."
+    "e": "As taxas mudam de um lugar para outro. Peça por escrito a do rendimento, a do crédito e os custos."
    }
   }
  },
@@ -414,18 +414,18 @@ export const LECCIONES = [
    "titulo": "Cartão: ferramenta ou armadilha",
    "cat": "Dívidas",
    "gancho": "O cartão de crédito bem usado é de graça. Mal usado, é a armadilha mais cara do mercado.",
-   "cuerpo": "Um cartão de crédito tem um período de graça: se você pagar o total antes do vencimento, não paga juros. Esse é o único modo correto de usar.\n\nSe pagar o mínimo, os juros se acumulam a taxas que podem superar 100% ao ano no Brasil. Uma dívida de R$ 500 a 4% ao mês chega a R$ 1.000 em um ano e meio se você parar de pagar.\n\nA regra: nunca coloque no cartão o que você ainda não tem na conta. O cartão é método de pagamento, não crédito extra.\n\nSe já tem dívida no cartão, esse é seu inimigo número um.",
-   "dato": "R$ 1.000 a 4% ao mês geram R$ 40 de juros no primeiro mês. Se você paga R$ 50, a dívida cai só R$ 10.",
-   "accion": "Este mês verifique o saldo e os juros do seu cartão se tiver um. Quanto você paga a mais?",
+   "cuerpo": "O cartão de crédito tem um prazo sem juros: se você pagar o total antes do vencimento, não paga juros. Esse é o único jeito certo de usar.\n\nSe pagar o mínimo, os juros se acumulam a taxas que podem superar 100% ao ano no Brasil. Uma dívida de R$ 500 a 4% ao mês chega a R$ 1.000 em um ano e meio se você parar de pagar.\n\nA regra: nunca coloque no cartão o que você ainda não tem na conta. O cartão é um meio de pagamento, não uma renda extra.\n\nSe você já tem dívida no cartão, comece por ela.",
+   "dato": "Uma dívida de R$ 1.000 a 4% ao mês gera R$ 40 de juros no primeiro mês. Se você paga R$ 50, a dívida cai só R$ 10.",
+   "accion": "Este mês, se tiver cartão, confira quanto deve e quanto cobram de juros. Quanto você paga a mais?",
    "quiz": {
-    "p": "Como usar o cartão sem pagar juros de compra?",
+    "p": "Como usar o cartão sem pagar juros?",
     "o": [
      "Pagando o mínimo",
      "Pagando o total antes do vencimento",
      "Pagando a metade"
     ],
     "r": 1,
-    "e": "O mínimo mantém a dívida viva. O total antes do vencimento encerra a conta."
+    "e": "O mínimo mantém a dívida viva. Pagando o total antes do vencimento, não sobra nada para cobrar juros."
    }
   }
  },
@@ -452,12 +452,12 @@ export const LECCIONES = [
   "pt": {
    "titulo": "Como negociar uma dívida",
    "cat": "Dívidas",
-   "gancho": "Ligar antes de atrasar deixa você em melhor posição do que se esconder depois.",
-   "cuerpo": "Quando está atrasado em uma dívida ou sabe que não consegue pagar, a pior opção é sumir. A melhor: ligar antes que o problema cresça.\n\nOs credores preferem receber menos a não receber nada. Isso te dá poder de negociação.\n\nO que você pode pedir: extensão do prazo, redução de juros, desconto no principal, plano de parcelas especial.\n\nSempre peça tudo por escrito e guarde os comprovantes. Uma negociação verbal não vale nada.",
-   "dato": "Baixar uma taxa de 40% para 30% em uma dívida de R$ 5.000 são cerca de R$ 500 a menos de juros por ano.",
-   "accion": "Este mês identifique a dívida mais difícil e prepare um argumento para ligar para o credor.",
+   "gancho": "É melhor ligar antes de atrasar do que se esconder depois.",
+   "cuerpo": "Quando você atrasa uma dívida, ou já sabe que não vai conseguir pagar, o pior é sumir. O melhor é ligar antes que o problema cresça.\n\nMuitos credores preferem receber menos a não receber nada. Isso ajuda você a negociar.\n\nO que você pode pedir: mais prazo, juros menores, desconto no valor da dívida ou parcelas que caibam no bolso.\n\nSempre peça tudo por escrito e guarde os comprovantes. O que fica só na conversa é difícil de provar depois.",
+   "dato": "Baixar uma taxa de 40% para 30% em uma dívida de R$ 5.000 dá cerca de R$ 500 a menos de juros por ano.",
+   "accion": "Este mês, escolha a dívida mais difícil e prepare o que vai dizer ao credor.",
    "quiz": {
-    "p": "Você sabe que não vai conseguir pagar. O que convém?",
+    "p": "Você já sabe que não vai conseguir pagar. O que é melhor fazer?",
     "o": [
      "Esperar ligarem",
      "Ligar antes e propor um plano",
@@ -489,12 +489,12 @@ export const LECCIONES = [
    }
   },
   "pt": {
-   "titulo": "Comprar vs alugar: a verdade",
+   "titulo": "Comprar ou alugar: a verdade",
    "cat": "Poupança",
    "gancho": "Comprar casa nem sempre é melhor do que alugar. Depende de quanto tempo você fica.",
-   "cuerpo": "Existe uma regra financeira: se o preço da casa é mais de 20 vezes o aluguel anual, pode convir alugar e investir a diferença.\n\nExemplo: se uma casa custa R$ 300.000 e o aluguel é R$ 1.500 por mês (R$ 18.000 por ano), a relação é 16,7. Nesse caso comprar pode ser melhor.\n\nMas se planeja ficar mais de 7-10 anos no mesmo lugar, comprar geralmente ganha.\n\nNunca tome essa decisão sem calcular os números da sua situação específica.",
+   "cuerpo": "Existe uma regra prática: se o preço da casa passa de 20 vezes o aluguel de um ano, pode valer mais a pena alugar e investir a diferença.\n\nExemplo: se uma casa custa R$ 300.000 e o aluguel é R$ 1.500 por mês (R$ 18.000 por ano), a relação é 16,7. Nesse caso, comprar pode ser melhor.\n\nE, se você pretende ficar mais de 7 a 10 anos no mesmo lugar, comprar costuma compensar.\n\nNunca tome essa decisão sem fazer as contas do seu caso.",
    "dato": "Uma casa de R$ 300.000 com aluguel de R$ 1.500 por mês equivale a 16,7 anos de aluguel.",
-   "accion": "Este mês faça o cálculo com sua situação: preço da casa que te interessa dividido pelo aluguel anual.",
+   "accion": "Este mês, faça a conta no seu caso: o preço da casa que interessa a você dividido pelo aluguel de um ano.",
    "quiz": {
     "p": "Casa: R$ 240.000. Aluguel: R$ 12.000 por ano. Qual é a relação?",
     "o": [
@@ -530,10 +530,10 @@ export const LECCIONES = [
   "pt": {
    "titulo": "Dólar, real ou guarani: onde guardar?",
    "cat": "Pagamentos",
-   "gancho": "A moeda em que você guarda seu dinheiro pode te fazer ganhar ou perder sem fazer nada.",
-   "cuerpo": "No Mercosul convivem o guarani, o real, o peso argentino e o dólar. Cada um tem comportamentos diferentes.\n\nO dólar é muito usado como proteção na região, embora também caia. Mas se seus gastos são em reais, ter tudo em dólares te expõe ao câmbio.\n\nA estratégia mais comum para o trabalhador informal: guardar o fundo de emergência em reais para o gasto diário, e a poupança de longo prazo em dólares ou ativos dolarizados.\n\nNunca ponha todos os ovos em uma cesta só.",
-   "dato": "O câmbio vai para os dois lados: quem compra dólar também pode vê-lo cair.",
-   "accion": "Este mês pergunte no seu banco se pode abrir uma conta em dólares ou comprar uma pequena quantidade de forma segura.",
+   "gancho": "Dependendo da moeda em que guarda seu dinheiro, você pode ganhar ou perder sem fazer nada.",
+   "cuerpo": "No Mercosul convivem o guarani, o real, o peso argentino e o dólar. Cada um se comporta de um jeito.\n\nO dólar é muito usado como proteção na região, embora também caia. Se seus gastos são em reais, ter tudo em dólares deixa você exposto ao câmbio.\n\nUma estratégia comum é deixar o fundo de emergência em reais, a moeda dos seus gastos, e só uma parte do que é para longo prazo em dólar.\n\nNão coloque todos os ovos na mesma cesta.",
+   "dato": "O câmbio vai para os dois lados: quem compra dólar também pode ver a cotação cair.",
+   "accion": "Este mês, pergunte no seu banco que opções seguras existem para guardar uma parte em dólar e quanto custam.",
    "quiz": {
     "p": "Seus gastos são em reais. Em que moeda fica o fundo de emergência?",
     "o": [
@@ -542,7 +542,7 @@ export const LECCIONES = [
      "Na que mais subiu"
     ],
     "r": 1,
-    "e": "O fundo fica na moeda em que você paga. Assim uma queda do dólar não o reduz."
+    "e": "O fundo fica na moeda em que você paga. Assim, se o dólar cair, ele não diminui."
    }
   }
  },
@@ -570,9 +570,9 @@ export const LECCIONES = [
    "titulo": "Empreender com pouco capital",
    "cat": "Empreender",
    "gancho": "Seu primeiro cliente vale mais do que seu primeiro logo.",
-   "cuerpo": "O erro mais comum ao empreender é gastar muito antes de validar. Loja bonita, equipamentos novos, logo profissional, tudo isso pode esperar.\n\nO primeiro objetivo é conseguir o primeiro cliente que pague. Isso valida que o negócio existe.\n\nNo Brasil e Paraguai há setores com baixíssimo investimento inicial: serviços (delivery, limpeza, reparos), revenda de produtos, consultoria, aulas particulares.\n\nA regra: começa com o mínimo necessário para cobrar o primeiro real. Todo o resto o próprio negócio financia.",
-   "dato": "Se você investe R$ 500 e ganha R$ 25 por venda, precisa de 20 vendas para recuperar.",
-   "accion": "Este mês escreva no papel o serviço mais simples que poderia começar a oferecer hoje com o que já tem.",
+   "cuerpo": "O erro mais comum de quem empreende é gastar muito antes de testar a ideia. Loja bonita, equipamento novo, logo profissional: tudo isso pode esperar.\n\nO primeiro objetivo é conseguir um cliente que pague. É isso que mostra que existe negócio.\n\nDá para começar em muitas áreas com pouquíssimo dinheiro: serviços (entregas, limpeza, consertos), revenda de produtos, consultoria, aulas particulares.\n\nA regra: comece com o mínimo necessário para ganhar o primeiro real. O resto, o próprio negócio vai pagando.",
+   "dato": "Se você investe R$ 500 e ganha R$ 25 por venda, precisa de 20 vendas para recuperar o dinheiro.",
+   "accion": "Este mês, escreva no papel o serviço mais simples que você poderia oferecer hoje com o que já tem.",
    "quiz": {
     "p": "Qual é o primeiro objetivo ao empreender?",
     "o": [
@@ -606,21 +606,21 @@ export const LECCIONES = [
    }
   },
   "pt": {
-   "titulo": "Como validar sua ideia de negócio",
+   "titulo": "Como testar sua ideia de negócio",
    "cat": "Empreender",
-   "gancho": "Antes de investir um real, há uma pergunta que te economiza todo o dinheiro do mundo.",
-   "cuerpo": "A pergunta é: alguém pagaria por isso? Não se gostariam, não se usariam de graça, se pagariam.\n\nA forma mais rápida de validar: oferecer o produto ou serviço antes de tê-lo pronto. Se conseguir um cliente que pague antes de existir, a ideia é válida.\n\nOutra forma: perguntar a 10 pessoas se comprariam e a que preço. Se 3 ou mais dizem sim com preço razoável, há negócio.\n\nIsso te economiza meses de trabalho e todo o capital inicial em uma ideia que não funciona.",
+   "gancho": "Antes de investir um real, tem uma pergunta que pode salvar seu dinheiro.",
+   "cuerpo": "A pergunta é: alguém pagaria por isso? Não é se gostariam nem se usariam de graça. É se pagariam.\n\nO jeito mais rápido de testar é oferecer o produto ou serviço antes de investir nele, deixando claro quando você entrega. Se alguém pagar antecipado, a ideia tem futuro.\n\nOutra forma: perguntar a 10 pessoas se comprariam e a que preço. Se 3 ou mais disserem sim a um preço razoável, a ideia promete.\n\nAssim você não perde meses de trabalho e todo o seu dinheiro em uma ideia que não funciona.",
    "dato": "Se 3 de 10 pessoas compram a R$ 50, essas 10 conversas já valem R$ 150.",
-   "accion": "Este mês ofereça sua ideia a 5 pessoas reais e pergunte quanto pagariam. Sem vergonha.",
+   "accion": "Este mês, ofereça sua ideia a 5 pessoas reais e pergunte quanto pagariam. Sem vergonha.",
    "quiz": {
-    "p": "Que resposta valida melhor sua ideia?",
+    "p": "Qual resposta mostra melhor que sua ideia funciona?",
     "o": [
-     "«Que boa ideia»",
+     "«Que ideia boa»",
      "«Eu usaria de graça»",
      "«Pago agora»"
     ],
     "r": 2,
-    "e": "Elogios não custam nada. O pagamento é a única resposta que confirma a demanda."
+    "e": "Elogios não custam nada. Só o pagamento confirma que alguém quer mesmo."
    }
   }
  },
@@ -647,19 +647,19 @@ export const LECCIONES = [
   "pt": {
    "titulo": "Investimentos simples para o Mercosul",
    "cat": "Investimento",
-   "gancho": "Para investir não precisa ser rico. Precisa ter primeiro seu fundo de emergência.",
-   "cuerpo": "No Mercosul há opções de investimento para todo nível: fundos de investimento de baixo valor, Tesouro Direto no Brasil e ações fracionadas.\n\nA regra de ouro: nunca invista o que não pode perder. Primeiro o fundo de emergência, depois o investimento.\n\nO princípio mais poderoso é o juro composto: R$ 100 por mês durante 20 anos a 8% ao ano viram mais de R$ 58.000.\n\nO tempo é sua maior vantagem. Começar hoje com pouco vale mais do que esperar ter muito.",
-   "dato": "R$ 100 por mês a 8% ao ano dão cerca de R$ 58.900 em 20 anos e R$ 18.300 em 10. É um exemplo: nenhum rendimento é garantido.",
-   "accion": "Este mês pesquise uma opção de investimento local segura e anote qual seria o valor mínimo de entrada.",
+   "gancho": "Para investir, você não precisa ser rico. Precisa ter primeiro seu fundo de emergência.",
+   "cuerpo": "No Mercosul há opções para começar com pouco: fundos com valor inicial baixo, o Tesouro Direto no Brasil e frações de ações.\n\nA regra de ouro: nunca invista um dinheiro que você não pode perder. Primeiro o fundo de emergência, depois o investimento.\n\nA maior força são os juros compostos: R$ 100 por mês durante 20 anos a 8% ao ano viram mais de R$ 58.000.\n\nO tempo é sua maior vantagem. Começar hoje com pouco vale mais do que esperar até ter muito.",
+   "dato": "R$ 100 por mês a 8% ao ano viram cerca de R$ 58.900 em 20 anos e R$ 18.300 em 10. É um exemplo: nenhum rendimento é garantido.",
+   "accion": "Este mês, pesquise uma opção de investimento de baixo risco e anote o valor mínimo para começar.",
    "quiz": {
     "p": "O que vem antes de investir?",
     "o": [
      "O fundo de emergência",
      "Escolher a ação da moda",
-     "Pedir um crédito"
+     "Pegar um empréstimo"
     ],
     "r": 0,
-    "e": "Sem fundo, um imprevisto obriga a vender no pior momento."
+    "e": "Sem o fundo, um imprevisto pode obrigar você a vender na pior hora."
    }
   }
  },
@@ -684,12 +684,12 @@ export const LECCIONES = [
    }
   },
   "pt": {
-   "titulo": "Renda passiva: mito vs realidade",
+   "titulo": "Renda passiva: mito e realidade",
    "cat": "Investimento",
-   "gancho": "A maioria das rendas passivas exige trabalho. As reais são poucas, e valem muito.",
-   "cuerpo": "A renda passiva de verdade é aquela que gera dinheiro sem que você trabalhe ativamente: aluguel de imóveis, dividendos de ações, direitos autorais, negócios que funcionam sozinhos.\n\nAs rendas semi-passivas exigem trabalho inicial mas depois se automatizam: cursos online, conteúdo digital, afiliações.\n\nO que não é renda passiva real: marketing de rede que exige recrutamento constante, freelance que depende do seu tempo.\n\nPara chegar à renda passiva real, primeiro precisa de capital ou ativo. E isso se constrói com anos de poupança e investimento.",
+   "gancho": "Quase toda renda chamada de passiva dá trabalho. As de verdade são poucas e valem muito.",
+   "cuerpo": "A renda passiva de verdade é aquela que gera dinheiro sem que você trabalhe ativamente: aluguel de imóveis, dividendos de ações, direitos autorais, negócios que funcionam sozinhos.\n\nOutras dão trabalho no começo e depois andam quase sozinhas: cursos online, conteúdo digital, programas de afiliados.\n\nO que não é renda passiva: marketing multinível, que vive de recrutar gente, e trabalho freelance, que depende do seu tempo.\n\nPara chegar lá, primeiro você precisa de dinheiro investido ou de um bem que gere renda. E isso se constrói com anos guardando e investindo.",
    "dato": "Para receber R$ 1.000 por mês com rendimento de 6% ao ano você precisa de R$ 200.000 investidos.",
-   "accion": "Este mês identifique um ativo que você já tem (habilidade, espaço, conhecimento) que poderia gerar renda com pouco trabalho.",
+   "accion": "Este mês, pense em algo que você já tem (uma habilidade, um espaço, um conhecimento) e que poderia gerar renda com pouco trabalho.",
    "quiz": {
     "p": "Qual se parece mais com renda passiva?",
     "o": [
@@ -698,7 +698,7 @@ export const LECCIONES = [
      "Recrutar vendedores"
     ],
     "r": 1,
-    "e": "O aluguel continua entrando mesmo sem trabalhar no dia, mas antes foi preciso ter capital."
+    "e": "O aluguel continua entrando mesmo quando você não trabalha, mas antes foi preciso ter dinheiro para o imóvel."
    }
   }
  },
@@ -726,15 +726,15 @@ export const LECCIONES = [
    "titulo": "Seu histórico de crédito",
    "cat": "Básicos",
    "gancho": "Um bom histórico de crédito abre portas que o dinheiro sozinho não consegue abrir.",
-   "cuerpo": "O histórico de crédito é o registro de como você pagou suas dívidas no passado. Bancos, cooperativas e muitos empregadores o consultam.\n\nNo Brasil existe o Serasa, SPC e o SCR do Banco Central. Ter dívidas em atraso pode te bloquear por anos.\n\nPara construir bom histórico: pague sempre no prazo mesmo que seja o mínimo, use crédito pequeno e quite pontualmente, evite ter muitas dívidas abertas simultâneas.\n\nSe tem histórico negativo, o tempo e o pagamento das dívidas vão melhorando gradualmente.",
-   "dato": "Pagar 12 parcelas em dia são 12 registros a seu favor. Um atraso fica à vista de quem consultar.",
-   "accion": "Este mês peça no seu banco ou no Serasa seu relatório de histórico de crédito para saber em que situação está.",
+   "cuerpo": "O histórico de crédito é o registro de como você pagou suas dívidas no passado. Bancos, cooperativas e lojas consultam esse registro antes de dar crédito.\n\nNo Brasil existem a Serasa, o SPC e o SCR do Banco Central. Uma dívida em atraso pode fechar portas por anos.\n\nPara construir um bom histórico: pague sempre em dia, comece com créditos pequenos e evite ter muitas dívidas ao mesmo tempo.\n\nSe o seu histórico está ruim, ele vai melhorando com o tempo, à medida que você paga as dívidas.",
+   "dato": "Doze parcelas pagas em dia são 12 registros a seu favor. Um atraso fica à vista de quem consultar.",
+   "accion": "Este mês, consulte seu CPF de graça na Serasa ou no Registrato, do Banco Central, para saber como está.",
    "quiz": {
     "p": "O que mais ajuda seu histórico?",
     "o": [
      "Pagar sempre em dia",
      "Ter muitos cartões",
-     "Nunca abrir um crédito"
+     "Nunca usar crédito"
     ],
     "r": 0,
     "e": "A pontualidade pesa mais do que o tamanho do crédito."
@@ -762,12 +762,12 @@ export const LECCIONES = [
    }
   },
   "pt": {
-   "titulo": "Negócios internacionais do Mercosul",
+   "titulo": "Negócios entre países do Mercosul",
    "cat": "Empreender",
-   "gancho": "O Paraguai tem vantagens únicas para o comércio regional que pouquíssimas pessoas aproveitam.",
-   "cuerpo": "O Paraguai tem impostos gerais baixos em comparação com os vizinhos. O regime de maquila permite fabricar com benefícios fiscais especiais. Ciudad del Este é um dos grandes centros comerciais da região.\n\nPara o empreendedor brasileiro isso significa: possibilidades de triangular comércio entre Brasil, Argentina e o resto do mundo com vantagens que outros países não têm.\n\nNegócios que funcionam nesse contexto: importação e revenda, serviços de logística, e-commerce regional, representação de marcas estrangeiras.\n\nO conhecimento dessas vantagens é por si só um ativo competitivo.",
-   "dato": "Compra a R$ 100, soma 15% de frete e impostos e vende a R$ 150: sobram R$ 35, não R$ 50.",
-   "accion": "Este mês pesquise um produto ou serviço que poderia triangular entre o Brasil e o Paraguai.",
+   "gancho": "O Paraguai tem vantagens únicas para o comércio regional que pouca gente aproveita.",
+   "cuerpo": "O Paraguai tem impostos gerais baixos em comparação com os vizinhos. A Lei de Maquila permite fabricar para exportação pagando menos impostos. Ciudad del Este é um dos grandes centros comerciais da região.\n\nPara o empreendedor brasileiro, isso abre a possibilidade de fazer negócios entre o Brasil, o Paraguai e a Argentina com vantagens que outros países não têm.\n\nNegócios que funcionam nesse contexto: importação e revenda, serviços de logística, e-commerce regional, representação de marcas estrangeiras.\n\nConhecer essas vantagens já coloca você na frente.",
+   "dato": "Você compra por R$ 100, soma 15% de frete e impostos e vende por R$ 150: sobram R$ 35, não R$ 50.",
+   "accion": "Este mês, pesquise um produto ou serviço que você poderia comprar em um país e vender no outro, dentro da lei.",
    "quiz": {
     "p": "O que calcular antes de importar para revender?",
     "o": [
@@ -801,12 +801,12 @@ export const LECCIONES = [
    }
   },
   "pt": {
-   "titulo": "Seu plano financeiro para 5 anos",
+   "titulo": "Seu plano financeiro de 5 anos",
    "cat": "Investimento",
-   "gancho": "O plano financeiro para 5 anos não é para ricos. É o mapa que separa quem chega de quem nunca começa.",
-   "cuerpo": "Um plano financeiro pessoal para 5 anos tem três componentes: onde você está hoje (diagnóstico), onde quer estar em 5 anos (objetivos concretos com números), como vai chegar lá (ações anuais específicas).\n\nNão precisa ser perfeito. Precisa existir.\n\nO plano é revisado uma vez por ano e ajustado conforme o que aconteceu. A vida muda, o plano também.\n\nEste é o último passo da Academia Hendy. Se chegou até aqui, você já tem uma base que poucos se dão ao trabalho de construir.",
-   "dato": "Uma meta de R$ 60.000 em 5 anos são R$ 1.000 por mês. Dividida assim, já dá para planejar.",
-   "accion": "Este mês escreva no papel: onde você está hoje em dinheiro, onde quer estar em 5 anos, e uma ação concreta para o próximo mês.",
+   "gancho": "Um plano de 5 anos não é coisa de rico. É o mapa que separa quem chega de quem nunca começa.",
+   "cuerpo": "Um plano financeiro de 5 anos tem três partes: onde você está hoje (diagnóstico), onde quer estar em 5 anos (objetivos com números) e como vai chegar lá (o que fazer a cada ano).\n\nNão precisa ser perfeito. Precisa existir.\n\nRevise o plano uma vez por ano e ajuste conforme o que aconteceu. A vida muda, o plano também.\n\nEste é o último passo da Academia Hendy. Se chegou até aqui, você já tem uma base que pouca gente se dá ao trabalho de construir.",
+   "dato": "Para juntar R$ 60.000 em 5 anos, são R$ 1.000 por mês. Dividindo assim, já dá para planejar.",
+   "accion": "Este mês, escreva no papel: onde você está hoje em dinheiro, onde quer estar em 5 anos, e uma ação concreta para o próximo mês.",
    "quiz": {
     "p": "O que transforma um sonho em plano?",
     "o": [
@@ -815,7 +815,7 @@ export const LECCIONES = [
      "Esperar o momento ideal"
     ],
     "r": 0,
-    "e": "Com valor e data você sabe quanto por mês. Com o primeiro passo, começa."
+    "e": "Com valor e data, você sabe quanto guardar por mês. Com o primeiro passo, você começa."
    }
   }
  }
