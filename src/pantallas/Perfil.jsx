@@ -10,7 +10,8 @@ import { MONEDAS, TASAS_REF } from "../lib/dinero.js";
 import { deBase, racha, vivos, ahorradoEn } from "../lib/calculos.js";
 import { cat } from "../data/categorias.js";
 import { irAPerfil, nuevoPerfil, perfilActivo, perfiles, validarRespaldo } from "../lib/estado.js";
-import { bajar, calendario } from "../lib/archivos.js";
+import { bajar, calendario, enlaceGoogle } from "../lib/archivos.js";
+import { sumarDias } from "../lib/fecha.js";
 import { AjustePin } from "./Bloqueo.jsx";
 import { diagnostico } from "../data/diagnosticos.js";
 
@@ -48,9 +49,20 @@ function Ajuste({ Icono, titulo, sub, children }) {
   return <details><summary className="fila"><span className="icat"><Icono size={20} /></span><span><b>{titulo}</b><small>{sub}</small></span><ChevronDown size={20} className="flecha" /></summary><div className="aj-c">{children}</div></details>;
 }
 
+// En iPhone el archivo se abre solo en Calendario; en Android solo se descarga, así que ahí va directo a Google Calendar.
+function Recordatorio({ hoy, intento }) {
+  const { t, avisar } = useHendy();
+  const [hora, setHora] = useState("20:00"), apple = /iPhone|iPad|Macintosh/.test(navigator.userAgent), ahora = new Date().toTimeString().slice(0, 5);
+  const ev = { id: "recordatorio-diario", titulo: t("Anotá tus gastos en Hendy", "Anote seus gastos na Hendy"), dia: hora <= ahora ? sumarDias(hoy, 1) : hoy, hora, regla: "FREQ=DAILY" };
+  const archivo = () => intento(async () => { await bajar("hendy-recordatorio.ics", calendario([ev]), "text/calendar"); avisar(t("Abrí el archivo descargado y tocá Guardar.", "Abra o arquivo baixado e toque em Salvar.")); });
+  return <><p className="nota">{t("Queda en el calendario de tu teléfono y te avisa todos los días, aunque Hendy esté cerrada.", "Fica no calendário do seu celular e avisa todos os dias, mesmo com a Hendy fechada.")}</p>
+    <Texto id="perfil-hora" type="time" etiqueta={t("Hora", "Hora")} valor={hora} onCambio={setHora} />
+    {hora && (apple ? <button className="btn" onClick={archivo}>{t("Agregar al calendario", "Adicionar ao calendário")}</button> : <><a className="btn" target="_blank" rel="noreferrer" href={enlaceGoogle(ev)}>{t("Agregar a Google Calendar", "Adicionar ao Google Agenda")}</a><p className="nota mt">{t("Se abre con todo escrito. Revisá que diga «Todos los días» y tocá Guardar.", "Abre com tudo preenchido. Confira se está «Todos os dias» e toque em Salvar.")}</p><button className="enlace" onClick={archivo}>{t("Uso otro calendario", "Uso outro calendário")}</button></>)}</>;
+}
+
 export default function Perfil() {
   const { e, movs, t, set, hoy, pro, demo, cuenta, sync, abrirCuenta, salirDemo, ir, avisar, reemplazar, borrarTodo, rehacer } = useHendy();
-  const [hora, setHora] = useState("20:00"), [mon, setMon] = useState(false), [seguro, setSeguro] = useState(false);
+  const [mon, setMon] = useState(false), [seguro, setSeguro] = useState(false);
   const [quieta, setQuieta] = useState(llamaQuieta);
   const file = useRef(null);
   const n = racha(e.dias, hoy), d = e.respuestas && diagnostico(e.respuestas, e.lang);
@@ -92,8 +104,7 @@ export default function Perfil() {
         <button className="fila" onClick={() => setMon(true)}><span><b>{t("Moneda", "Moeda")}: {MONEDAS[e.moneda].nombre}</b><small>{t("Cambiar o convertir", "Mudar ou converter")}</small></span><strong>{MONEDAS[e.moneda].simbolo}</strong></button></Ajuste>
           {!EN_ARTIFACT && !demo && <><Ajuste Icono={Lock} titulo={t("Bloqueo con PIN", "Bloqueio com PIN")} sub={leerPin() ? t("Activado", "Ativado") : t("Sin PIN", "Sem PIN")}><AjustePin /></Ajuste>
           <Ajuste Icono={Users} titulo={t("Personas en este teléfono", "Pessoas neste celular")} sub={nPersonas > 1 ? t(`${nPersonas} perfiles`, `${nPersonas} perfis`) : t("Solo vos", "Só você")}><Personas /></Ajuste></>}
-          <Ajuste Icono={Bell} titulo={t("Recordatorio diario", "Lembrete diário")} sub={t("Para no olvidarte de anotar", "Para não esquecer de anotar")}><p className="nota">{t("Se agrega a tu calendario y suena aunque Hendy esté cerrada.", "Entra no seu calendário e toca mesmo com a Hendy fechada.")}</p>
-          <div className="par"><Texto id="perfil-hora" type="time" etiqueta={t("Hora", "Hora")} valor={hora} onCambio={setHora} /><button className="btn sec abajo" disabled={!hora} onClick={() => intento(() => bajar("hendy-recordatorio.ics", calendario([{ id: "recordatorio-diario", titulo: t("Anotá tus gastos en Hendy", "Anote seus gastos na Hendy"), dia: hoy, hora, regla: "FREQ=DAILY" }]), "text/calendar"))}>{t("Agregar", "Adicionar")}</button></div></Ajuste>
+          <Ajuste Icono={Bell} titulo={t("Recordatorio diario", "Lembrete diário")} sub={t("Para no olvidarte de anotar", "Para não esquecer de anotar")}><Recordatorio hoy={hoy} intento={intento} /></Ajuste>
           <Ajuste Icono={Database} titulo={t("Tus datos", "Seus dados")} sub={t("Excel, respaldo y borrado", "Excel, backup e exclusão")}><p className="nota">{EN_ARTIFACT ? t("Se guardan en tu espacio privado de esta app.", "Ficam no seu espaço privado deste app.") : cuenta ? t("Están en este teléfono y en tu cuenta. Si los borrás acá, se borran también en tu cuenta.", "Estão neste celular e na sua conta. Se apagar aqui, apagam também na sua conta.") : t("Se guardan solo en este teléfono. Si lo cambiás o borrás el navegador, se pierden: hacé un respaldo.", "Ficam só neste celular. Se trocar de aparelho ou limpar o navegador, perdem-se: faça um backup.")}</p>
         <button className="btn sec" onClick={() => intento(() => bajar("hendy-gastos-" + hoy + ".csv", csv(), "text/csv"))}>{t("Descargar para Excel", "Baixar para Excel")}</button>
         {demo ? <button className="btn" onClick={salirDemo}>{t("Empezar con mis datos", "Começar com meus dados")}</button> : <>
