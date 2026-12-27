@@ -186,3 +186,14 @@ test("el gráfico de ingresos muestra solo lo que ya entró; lo que falta cobrar
   assert.deepEqual(f([]), [{}, 3000]); assert.deepEqual(f([i(3000, "sueldo"), i(500, "extra")]), [{ sueldo: 3000, extra: 500 }, 0]);
   assert.deepEqual(f([i(500, "extra")]), [{ extra: 500 }, 3000]);
 });
+
+test("mientras falta cobrar, el día sale de la plata que hay y no del sueldo que no llegó", () => {
+  const fijos = [{ id: "a", nombre: "Luz", monto: 100, cat: "servicios", dia: 28 }, { id: "b", nombre: "Net", monto: 50, cat: "servicios", dia: 3 }, { id: "z", nombre: "Alq", monto: 900, cat: "casa", dia: 6 }];
+  const e = { ...vacio(), ingreso: 9000, ahorroPct: 10, fijos, caja: { n: 1150, neto: -40, cobro: "2027-01-05" } }, hoy = "2026-12-27", g = { id: "g", tipo: "g", monto: 40, cat: "comida", fecha: "2026-12-20" };
+  const de = (movs, x = e, h = hoy) => c.enMano(x, movs, resumenMes(x, movs, h), h);
+  const a = de([g]); assert.deepEqual([a.tiene, a.reservado, a.dias], [1150, 1100, 9]); // luz, net de diciembre y de enero, y el alquiler vencido
+  const e2 = { ...e, fijos: fijos.slice(0, 2) }; assert.deepEqual([de([g], e2).libre, de([g], e2).hoyQueda], [950, 950 / 9]);
+  const h = { ...g, id: "h", monto: 100, fecha: hoy }; assert.equal(de([g, h], e2).tiene, 1050); assert.ok(Math.abs(de([g, h], e2).hoyQueda - (950 / 9 - 100)) < 1e-9);
+  assert.equal(de([g, { id: "s", tipo: "i", cat: "sueldo", monto: 9000, fecha: hoy, aparte: false }], e2), null);
+  assert.equal(de([g], e2, "2027-01-05"), null); assert.equal(de([g], { ...e2, caja: null }), null); assert.equal(de([g], e2, "2027-01-02").dias, 3);
+});

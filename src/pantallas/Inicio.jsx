@@ -5,9 +5,10 @@ import { Barra, Numero, IconoCat } from "../componentes.jsx";
 import Tablero, { Anillo } from "./Tablero.jsx";
 import { ListaPagos } from "./Fijos.jsx";
 import Cierre from "./Cierre.jsx";
-import { acumulado, avisos, cierre, deBase, semana, limitesSugeridos, nivel, proximaLeccion, puntaje, temaDe, resumenMes, vencimientos } from "../lib/calculos.js";
+import Caja from "./Caja.jsx";
+import { acumulado, avisos, cierre, deBase, enMano, porEntrar, semana, limitesSugeridos, nivel, proximaLeccion, puntaje, temaDe, resumenMes, vencimientos } from "../lib/calculos.js";
 import { MONEDAS, plata } from "../lib/dinero.js";
-import { diaRelativo, mesDe, nombreMes, sumarMeses } from "../lib/fecha.js";
+import { diaRelativo, fechaCorta, mesDe, nombreMes, sumarMeses } from "../lib/fecha.js";
 import { cat } from "../data/categorias.js";
 
 function Curva({ r }) {
@@ -78,9 +79,14 @@ export default function Inicio() {
     tibio: t("Vas justo. Un par de días tranquilos te dan aire.", "Está no limite. Uns dias tranquilos dão folga."),
     calma: t("Llama bajo control. Seguí así.", "Chama sob controle. Continue assim."),
   };
+  const falta = porEntrar(r), mano = enMano(e, movs, r, hoy), dc = mano && fechaCorta(mano.cobro), manda = mano && mano.hoyQueda < r.hoyQueda;
   // [título, cifra, frase]: siempre tienen que decir lo mismo entre sí.
   const H = r.queda < 0 ? [t("Este mes te pasaste", "Neste mês você passou"), -r.queda, FRASE.fuego]
     : r.libre < 0 ? [t("Para tus gastos fijos te faltan", "Para seus gastos fixos faltam"), -r.libre, t("Lo que queda no alcanza para lo fijo que falta pagar.", "O que resta não cobre os fixos que faltam pagar.")]
+    : mano && mano.libre < 0 ? [t("Hasta que cobres te faltan", "Até você receber faltam"), -mano.libre, t(`Lo que tenés no cubre los pagos que vencen antes del ${dc}.`, `O que você tem não cobre os pagamentos que vencem antes de ${dc}.`)]
+    : manda && mano.hoyQueda >= 0 ? [t("Hoy podés gastar", "Hoje você pode gastar"), mano.hoyQueda, t(`Con lo que tenés, así llegás al ${dc}, cuando cobrás.`, `Com o que você tem, assim você chega a ${dc}, quando recebe.`)]
+    : manda ? [mano.dias > 1 ? t("Desde mañana, por día", "A partir de amanhã, por dia") : t("Te queda hasta cobrar", "Resta até receber"), mano.dias > 1 ? mano.desdeManana : mano.libre, t(`Lo de hoy ya lo usaste. Cobrás el ${dc}.`, `O de hoje você já usou. Você recebe em ${dc}.`)]
+    : falta > 0 && !mano && r.hoyQueda >= 0 ? [t("Según tu plan, hoy podés gastar", "Pelo seu plano, hoje você pode gastar"), r.hoyQueda, t(`Cuenta ${$(falta)} que todavía no te entraron.`, `Conta ${$(falta)} que ainda não entraram.`)]
     : r.hoyQueda >= 0 ? [t("Hoy podés gastar", "Hoje você pode gastar"), r.hoyQueda, FRASE[r.estado]]
     : r.diasQuedan > 1 ? [t("Desde mañana, por día", "A partir de amanhã, por dia"), r.desdeManana, t("Lo de hoy ya lo usaste. Con esto llegás a fin de mes.", "O de hoje você já usou. Com isso você chega ao fim do mês.")]
     : [t("Te queda del mes", "Resta do mês"), r.queda, t("Último día. Lo que no gastes, guardalo.", "Último dia. O que não gastar, guarde.")];
@@ -107,10 +113,11 @@ export default function Inicio() {
       </section>
 
       <div className="ancho cuerpo panelgrid">
+        {!sin && falta > 0 && <Caja falta={falta} mano={mano} />}
         {!sin && <section className="panel mes">
           <p><b>{Math.round(usado * 100)}%</b> {t("de tu mes usado, y va el", "do seu mês usado, e já passou")} <b>{Math.round((r.dia / r.dias) * 100)}%</b> {t("de", "de")} {nombreMes(hoy, e.lang)}</p>
           <dl>
-            <div><dt>{t("Te queda", "Resta")}</dt><dd>{$(r.queda)}</dd></div>
+            <div><dt>{falta > 0 ? t("Queda del plan", "Resta do plano") : t("Te queda", "Resta")}</dt><dd>{$(r.queda)}</dd></div>
             <div><dt>{t("Tu ahorro", "Poupança")}</dt><dd>{$(r.apartar)}</dd></div>
             <div><dt>{t("Días", "Dias")}</dt><dd>{r.diasQuedan}</dd></div>
             {r.aparte > 0 && <div><dt>{t("Entró aparte", "Entrou à parte")}</dt><dd>+{$(r.aparte)}</dd></div>}
