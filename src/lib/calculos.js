@@ -32,13 +32,12 @@ export function reparto(porId, tope = 4) {
   [...partes].sort((a, b) => b.f * 100 - b.pct - (a.f * 100 - a.pct)).forEach((p) => { if (falta-- > 0) p.pct++; });
   return { total, partes };
 }
-// De dónde vino la plata: lo anotado por fuente y, aparte, lo que contás que entra pero todavía no anotaste.
-export function fuentes(r, movs, mes) {
+// De dónde vino la plata que ya entró. Lo que se espera y no llegó va aparte, en porEntrar.
+export function fuentes(movs, mes) {
   const por = {}; vivos(movs).forEach((m) => { if (m.tipo === "i" && mesDe(m.fecha) === mes) por[m.cat] = (por[m.cat] || 0) + m.monto; });
-  const falta = r.ingreso - r.entro;
-  if (falta > 0) por.estimado = falta;
   return por;
 }
+export const porEntrar = (r) => Math.max(0, r.ingreso - r.entro);
 
 export function resumenMes(e, movs, hoy = iso(), mes = mesDe(hoy)) {
   const delMes = vivos(movs).filter((m) => mesDe(m.fecha) === mes);

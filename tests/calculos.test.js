@@ -180,9 +180,9 @@ test("gráfico del mes: 4 partes y el resto, siempre suma 100", () => {
   const y = c.reparto({ a: 50, b: 20, c: 10, d: 8, e: 7, f: 5 }); assert.equal(y.partes.length, 5); assert.deepEqual([y.partes[4].id, y.partes[4].x, y.partes[4].pct, y.total], ["resto", 12, 12, 100]);
   assert.equal(c.reparto({ a: 5, b: 4, c: 3, d: 2, e: 1 }).partes[4].id, "e"); assert.deepEqual(c.reparto({}), { total: 0, partes: [] });
 });
-test("fuentes de ingreso: lo estimado sin anotar no se pierde ni se cuenta dos veces", () => {
+test("el gráfico de ingresos muestra solo lo que ya entró; lo que falta cobrar va aparte", () => {
   const e = { ...vacio(), ingreso: 3000, ahorroPct: 10 }, i = (monto, cat) => ({ id: cat, tipo: "i", monto, cat, fecha: "2026-12-05" });
-  const f = (movs) => c.fuentes(resumenMes(e, movs, "2026-12-20"), movs, "2026-12");
-  assert.deepEqual(f([]), { estimado: 3000 }); assert.deepEqual(f([i(3000, "sueldo"), i(500, "extra")]), { sueldo: 3000, extra: 500 });
-  assert.deepEqual(f([i(500, "extra")]), { extra: 500, estimado: 3000 });
+  const f = (movs) => [c.fuentes(movs, "2026-12"), c.porEntrar(resumenMes(e, movs, "2026-12-20"))];
+  assert.deepEqual(f([]), [{}, 3000]); assert.deepEqual(f([i(3000, "sueldo"), i(500, "extra")]), [{ sueldo: 3000, extra: 500 }, 0]);
+  assert.deepEqual(f([i(500, "extra")]), [{ extra: 500 }, 3000]);
 });

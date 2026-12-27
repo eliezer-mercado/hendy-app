@@ -110,3 +110,4 @@ html{background:var(--fondo)}body::after{content:"";position:fixed;z-index:19;le
 .panel.deuda{border:1px solid var(--linea);padding:12px 18px 18px}.panel .icat.puesto{background:linear-gradient(140deg,#c92c10,#f0562f);font:700 17px var(--tit);border-radius:50%}
 @media(min-width:760px){.camino>ol{max-width:640px}.proxima{padding:30px 34px;gap:28px}}
 .proxima .btn{white-space:nowrap;padding-inline:16px}.aparta .seg{margin:0;background:#0c0b0b80}.medida .btn.sec{background:#332b28}
+.porentrar{width:100%;display:flex;align-items:center;gap:14px;text-align:left;border-style:dashed;border-color:#7d7775}.porentrar>span:nth-child(2){flex:1;display:grid}.porentrar b{font:700 22px/1.3 var(--tit)}.porentrar small,.porentrar>svg{color:var(--sub)}
