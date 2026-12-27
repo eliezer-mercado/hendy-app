@@ -7,6 +7,7 @@ import { plata, porSemana, numero, MONEDAS, TASAS_REF as REF } from "../lib/dine
 import { nombreMes, sumarMeses, mesDe, fechaCorta } from "../lib/fecha.js";
 import { nuevoId } from "../lib/estado.js";
 import Fijos from "./Fijos.jsx";
+import Cobros from "./Cobros.jsx";
 import Robot from "../Robot.jsx";
 import Anillo from "../Anillo.jsx";
 import { HojaAhorro } from "./Ahorro.jsx";
@@ -162,8 +163,8 @@ function Simular() {
 
 export default function Plan() {
   const { t, sub, setSub } = useHendy();
-  const v = ["metas", "fijos", "deudas", "simular"].includes(sub) ? sub : "metas";
+  const debe = sub === "medeben", v = debe ? "deudas" : ["metas", "fijos", "deudas", "simular"].includes(sub) ? sub : "metas";
   return <div className="ancho cuerpo"><header className="cab"><h1>{t("Tu plan", "Seu plano")}</h1></header>
     <Segmentos etiqueta={t("Sección", "Seção")} valor={v} onCambio={setSub} opciones={[["metas", t("Metas", "Metas")], ["fijos", t("Fijos", "Fixos")], ["deudas", t("Deudas", "Dívidas")], ["simular", t("Simular", "Simular")]]} />
-    <div className="pila">{v === "metas" ? <Metas /> : v === "fijos" ? <Fijos /> : v === "deudas" ? <Deudas /> : <Simular />}</div></div>;
+    <div className="pila">{v === "metas" ? <Metas /> : v === "fijos" ? <Fijos /> : v === "deudas" ? <><Segmentos etiqueta={t("Qué deudas ver", "Que dívidas ver")} valor={debe} onCambio={(x) => setSub(x ? "medeben" : "deudas")} opciones={[[false, t("Yo debo", "Eu devo")], [true, t("Me deben", "Me devem")]]} />{debe ? <Cobros /> : <Deudas />}</> : <Simular />}</div></div>;
 }

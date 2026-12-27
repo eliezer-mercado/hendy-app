@@ -109,6 +109,14 @@ export function acumulado(r) {
   return v.map((x) => (s += x));
 }
 
+// Lo que te deben, lo más atrasado primero.
+export function cobros(e, hoy = iso()) {
+  const lista = (e.cobros || []).filter((c) => c.saldo > 0).map((c) => ({ ...c, atraso: c.fecha ? Math.round((deIso(hoy) - deIso(c.fecha)) / 864e5) : 0 })).sort((a, b) => b.atraso - a.atraso || b.saldo - a.saldo);
+  return { lista, total: suma(lista, (c) => c.saldo), vencido: suma(lista.filter((c) => c.atraso > 0), (c) => c.saldo) };
+}
+// Un sueldo de otro mes que llega tarde se suma aparte: no reemplaza al de este mes.
+export const movCobro = (c, monto, hoy) => ({ tipo: "i", monto, cat: { sueldo: "sueldo", cliente: "negocio" }[c.clase] || "otro_i", fecha: hoy, nota: c.quien, aparte: c.clase !== "sueldo" || (!!c.fecha && mesDe(c.fecha) < mesDe(hoy)), cobro: c.id });
+
 // Lección semanal: se gana anotando gastos en 3 días distintos de la misma semana (lunes a domingo).
 export const DIAS_PREMIO = 3;
 export const GRATIS = 5;

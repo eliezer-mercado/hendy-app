@@ -114,3 +114,5 @@ html{background:var(--fondo)}body::after{content:"";position:fixed;z-index:19;le
 .caja-hoy{display:grid;grid-template-columns:auto 1fr;gap:14px}.caja-hoy h2{font-size:19px;margin:0 0 4px}.caja-hoy p{margin:0;color:var(--sub)}.acciones{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}.acciones .btn{min-height:46px;padding:10px 18px}
 .caja-hoy .acciones{margin-left:-54px}.caja-hoy .acciones .btn{flex:1 1 auto}
 .hoja .chips button[aria-pressed=true]{background:var(--tinta);color:var(--fondo);border-color:var(--tinta)}
+.medeben{grid-template-columns:1fr}.cobro .acciones{margin-top:6px}.cobro .acciones .btn{flex:1 1 0}.cobro .tarde{color:var(--ojo);font-weight:600}
+.cobro .acciones .btn{padding-inline:12px}.btn svg{flex:none}

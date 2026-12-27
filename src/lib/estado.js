@@ -28,7 +28,7 @@ export const vacio = () => ({
   v: 6, ts: 0, lang: "es", moneda: "PYG", nombre: "", respuestas: null, ingreso: 0, ahorroPct: 10, ritmo: "mes",
   limites: {}, metas: [], deudas: [], fijos: [], extraDeuda: 0, lecciones: [], dias: [], mision: "", xp: 0,
   proHasta: 0, coach: { mes: "", n: 0 }, chat: [], tasas: null, leccionIA: null,
-  diasGasto: [], premios: [], cierres: {}, elegidas: {}, repaso: "", caja: null,
+  diasGasto: [], premios: [], cierres: {}, elegidas: {}, repaso: "", caja: null, cobros: [],
 });
 
 // Trae los datos de la versión anterior sin borrarlos: hendy_v5 queda intacto como respaldo.
@@ -105,7 +105,7 @@ export function unir3(base, a, b) {
   Object.keys(e).forEach((k) => {
     const [z, x, y] = [o[k], k in a.e ? a.e[k] : v[k], e[k]];
     e[k] = LOCALES.includes(k) ? x : k === "ts" ? Math.max(x || 0, y || 0) : k === "xp" ? (base ? Math.max(0, x + y - z) : Math.max(x, y))
-      : ["metas", "deudas", "fijos"].includes(k) ? porId(z, x, y) : ["lecciones", "dias", "diasGasto", "premios"].includes(k) ? conjunto(z, x, y) : ["limites", "cierres", "elegidas"].includes(k) ? objeto(z, x, y) : elegir(z, x, y);
+      : ["metas", "deudas", "fijos", "cobros"].includes(k) ? porId(z, x, y) : ["lecciones", "dias", "diasGasto", "premios"].includes(k) ? conjunto(z, x, y) : ["limites", "cierres", "elegidas"].includes(k) ? objeto(z, x, y) : elegir(z, x, y);
   });
   // Un teléfono recién abierto no tiene nada que aportar: manda la cuenta.
   return { e: !base && !a.e.nombre && b.e.nombre ? { ...v, ...b.e, ...Object.fromEntries(LOCALES.map((k) => [k, a.e[k]])) } : e, movs: unir(a, b).movs };
@@ -133,10 +133,11 @@ export function validarRespaldo(txt) {
       fijos: lista(e.fijos).map((x) => ({ id: str(x.id) || nuevoId(), nombre: str(x.nombre), monto: num(x.monto), cat: str(x.cat) || "otros", dia: dia(x.dia), ...(x.listo ? { listo: str(x.listo) } : {}) })),
       lecciones: lista(e.lecciones).map(num).filter((n) => Number.isInteger(n) && n >= 1 && n <= 999), dias: lista(e.dias).filter((f) => F.test(f)),
       diasGasto: lista(e.diasGasto).filter((f) => F.test(f)), elegidas: Object.fromEntries(Object.entries(e.elegidas || {}).filter(([k]) => /^\d{4}-\d{2}$/.test(k)).map(([k, v]) => [k, num(v)])),
+      cobros: lista(e.cobros).map((x) => ({ id: str(x.id) || nuevoId(), quien: str(x.quien), clase: ["sueldo", "cliente", "prestamo"].includes(x.clase) ? x.clase : "prestamo", saldo: num(x.saldo), fecha: F.test(x.fecha) ? x.fecha : "" })),
       caja: e.caja && F.test(e.caja.cobro) ? { n: num(e.caja.n), neto: num(e.caja.neto), cobro: e.caja.cobro } : null,
       premios: [...new Set(lista(e.premios).filter((f) => F.test(f)))].slice(0, 16),
     },
-    movs: d.movs.filter((m) => m && F.test(m.fecha) && num(m.monto) > 0).map((m) => ({ id: str(m.id) || nuevoId(), tipo: m.tipo === "i" ? "i" : "g", monto: num(m.monto), cat: str(m.cat), fecha: m.fecha, nota: str(m.nota), ts: num(m.ts) || 1, ...(typeof m.aparte === "boolean" ? { aparte: m.aparte } : {}), ...(m.deuda ? { deuda: { id: str(m.deuda.id), capital: num(m.deuda.capital) } } : {}), ...(m.fijo ? { fijo: str(m.fijo) } : {}), ...(m.orig && MON.includes(m.orig.mon) ? { orig: { mon: m.orig.mon, n: num(m.orig.n), t: num(m.orig.t) } } : {}), ...(m.del ? { del: true } : {}) })),
+    movs: d.movs.filter((m) => m && F.test(m.fecha) && num(m.monto) > 0).map((m) => ({ id: str(m.id) || nuevoId(), tipo: m.tipo === "i" ? "i" : "g", monto: num(m.monto), cat: str(m.cat), fecha: m.fecha, nota: str(m.nota), ts: num(m.ts) || 1, ...(typeof m.aparte === "boolean" ? { aparte: m.aparte } : {}), ...(m.deuda ? { deuda: { id: str(m.deuda.id), capital: num(m.deuda.capital) } } : {}), ...(m.fijo ? { fijo: str(m.fijo) } : {}), ...(m.cobro ? { cobro: str(m.cobro) } : {}), ...(m.orig && MON.includes(m.orig.mon) ? { orig: { mon: m.orig.mon, n: num(m.orig.n), t: num(m.orig.t) } } : {}), ...(m.del ? { del: true } : {}) })),
   };
 }
 

@@ -206,3 +206,10 @@ test("el sueldo cobrado a fin de mes es para vivir el mes siguiente", () => {
   assert.equal(falta([i("2026-12-05")], "2026-12-06"), 0); assert.equal(falta([i("2026-11-05")], "2026-12-27"), 3000);
   assert.equal(falta([i("2026-12-31")], "2027-02-01"), 3000); assert.equal(resumenMes(e, [i("2026-12-31")], "2027-01-01").ingreso, 3000);
 });
+
+test("me deben: orden por atraso, y un sueldo de otro mes no tapa el de este", () => {
+  const e = { ...vacio(), ingreso: 3000, cobros: [{ id: "a", quien: "X", clase: "cliente", saldo: 500, fecha: "" }, { id: "b", quien: "Y", clase: "sueldo", saldo: 3000, fecha: "2026-12-05" }, { id: "c", quien: "Z", clase: "prestamo", saldo: 0, fecha: "2026-01-01" }] };
+  const r = c.cobros(e, "2026-12-27"); assert.deepEqual([r.lista.map((x) => x.id), r.total, r.vencido, r.lista[0].atraso], [["b", "a"], 3500, 3000, 22]);
+  const paga = (hoy) => { const m = { id: "m", ...c.movCobro(e.cobros[1], 3000, hoy) }; return c.porEntrar(resumenMes(e, [m], hoy)); };
+  assert.equal(paga("2026-12-28"), 0); assert.equal(paga("2027-01-08"), 3000); assert.deepEqual([c.movCobro(e.cobros[0], 5, "2026-12-01").cat, c.movCobro(e.cobros[0], 5, "2026-12-01").aparte], ["negocio", true]);
+});

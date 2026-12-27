@@ -3,6 +3,7 @@ import { useState } from "react";
 import { Clock, Wallet } from "lucide-react";
 import { useHendy } from "../ctx.js";
 import { Hoja, Numero, Texto } from "../componentes.jsx";
+import { HojaCobro } from "./Cobros.jsx";
 import { neto } from "../lib/calculos.js";
 import { plata } from "../lib/dinero.js";
 import { fechaCorta, mesDe, nombreMes, sumarDias, sumarMeses } from "../lib/fecha.js";
@@ -23,11 +24,13 @@ function HojaCaja({ mano, onCerrar }) {
 }
 
 export default function Caja({ falta, mano }) {
-  const { e, t, hoy, abrirMov } = useHendy(), [ver, setVer] = useState(false), $ = (n) => plata(n, e.moneda);
-  const cobre = <button className={"btn" + (mano ? " sec" : "")} onClick={() => abrirMov({ tipo: "i", cat: "sueldo", monto: falta, aparte: false })}>{t("Ya cobré", "Já recebi")}</button>;
+  const { e, t, hoy, abrirMov, ir } = useHendy(), [ver, setVer] = useState(false), [deben, setDeben] = useState(false), ya = (e.cobros || []).some((c) => c.clase === "sueldo" && c.saldo > 0), $ = (n) => plata(n, e.moneda);
+  const cobre = <button className={"btn" + (mano ? " sec" : "")} onClick={() => (ya ? ir("plan", "medeben") : abrirMov({ tipo: "i", cat: "sueldo", monto: falta, aparte: false }))}>{t("Ya cobré", "Já recebi")}</button>;
   return <section className="panel todo caja-hoy"><span className="icat">{mano ? <Wallet size={20} /> : <Clock size={20} />}</span><div>
     {mano ? <><h2>{t(`Tenés ${$(Math.max(0, mano.tiene))}`, `Você tem ${$(Math.max(0, mano.tiene))}`)}</h2><p>{mano.reservado > 0 ? t(`Tiene que alcanzarte hasta el ${fechaCorta(mano.cobro)}. Antes vencen pagos por ${$(mano.reservado)}, ya están apartados.`, `Precisa durar até ${fechaCorta(mano.cobro)}. Antes vencem pagamentos de ${$(mano.reservado)}, já separados.`) : t(`Tiene que alcanzarte hasta el ${fechaCorta(mano.cobro)}.`, `Precisa durar até ${fechaCorta(mano.cobro)}.`)}</p></>
       : <><h2>{t(`¿Ya te entraron los ${$(falta)} que esperás en ${nombreMes(hoy, "es")}?`, `Já entraram os ${$(falta)} que você espera em ${nombreMes(hoy, "pt")}?`)}</h2><p>{t("Si todavía no, decime cuánta plata tenés y calculo con eso.", "Se ainda não, me diga quanto você tem e eu calculo com isso.")}</p></>}
-    <div className="acciones">{mano && <button className="btn sec" onClick={() => setVer(true)}>{t("Actualizar", "Atualizar")}</button>}{cobre}{!mano && <button className="btn sec" onClick={() => setVer(true)}>{t("Todavía no", "Ainda não")}</button>}</div></div>
+    <div className="acciones">{mano && <button className="btn sec" onClick={() => setVer(true)}>{t("Actualizar", "Atualizar")}</button>}{cobre}{!mano && <button className="btn sec" onClick={() => setVer(true)}>{t("Todavía no", "Ainda não")}</button>}</div>
+    {ya ? <button className="enlace" onClick={() => ir("plan", "medeben")}>{t("Ver lo que me deben", "Ver o que me devem")}</button> : Number(hoy.slice(8, 10)) > 5 && <button className="enlace" onClick={() => setDeben(true)}>{t("Está atrasado: llevarlo a Me deben", "Está atrasado: levar para Me devem")}</button>}</div>
+    {deben && <HojaCobro cobro={{ clase: "sueldo", saldo: falta, fecha: mesDe(hoy) + "-05" }} onCerrar={() => setDeben(false)} />}
     {ver && <HojaCaja mano={mano} onCerrar={() => setVer(false)} />}</section>;
 }
