@@ -5,7 +5,7 @@ import { llamaQuieta } from "./Fuego.jsx";
 export const TONOS = ["#ff5533", "#ffc24d", "#fff3ea", "#c22a17"], TONO_RESTO = "#8a827f";
 const TAU = Math.PI * 2, xy = (f, r) => [50 + r * Math.sin(f * TAU), 50 - r * Math.cos(f * TAU)];
 const n2 = (p) => p.map((v) => v.toFixed(2)).join(" ");
-const arco = (a, b, r) => `M${n2(xy(a, r))}A${r} ${r} 0 ${b - a > 0.5 ? 1 : 0} 1 ${n2(xy(b, r))}`;
+export const arco = (a, b, r) => `M${n2(xy(a, r))}A${r} ${r} 0 ${b - a > 0.5 ? 1 : 0} 1 ${n2(xy(b, r))}`;
 
 // Caras de la piedra: anillos de puntos sobre media esfera, apenas corridos para que no quede perfecta.
 const CARAS = (() => {

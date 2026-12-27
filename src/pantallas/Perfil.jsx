@@ -1,8 +1,11 @@
 import { useRef, useState } from "react";
-import { Check, CloudUpload, Lock, Share2, UserPlus, UserRound } from "lucide-react";
+import { Bell, BookOpen, Check, ChevronDown, ChevronRight, CloudUpload, Crown, Database, Flame, GraduationCap, KeyRound, Lock, PiggyBank, Receipt, Settings2, Share2, Trophy, UserPlus, UserRound, Users } from "lucide-react";
+import Robot from "../Robot.jsx";
+import { arco } from "../Brasa.jsx";
+import { leerPin } from "../lib/pin.js";
 import { llamaQuieta } from "../Fuego.jsx";
 import { useHendy, EN_ARTIFACT, PRO } from "../ctx.js";
-import { Hoja, Numero, Segmentos, Texto } from "../componentes.jsx";
+import { Barra, Hoja, Numero, Segmentos, Texto } from "../componentes.jsx";
 import { MONEDAS, TASAS_REF } from "../lib/dinero.js";
 import { deBase, racha, vivos, ahorradoEn } from "../lib/calculos.js";
 import { cat } from "../data/categorias.js";
@@ -32,9 +35,17 @@ export function Compartir() {
 
 function Personas() {
   const { t } = useHendy();
-  return <><h3 className="mt">{t("Personas en este teléfono", "Pessoas neste celular")}</h3><p className="nota">{t("Cada una con sus datos y su propio PIN, si lo pone. Sin PIN, cualquiera puede abrir su perfil.", "Cada uma com seus dados e seu próprio PIN, se colocar. Sem PIN, qualquer um pode abrir o perfil.")}</p>
+  return <><p className="nota">{t("Cada una con sus datos y su propio PIN, si lo pone. Sin PIN, cualquiera puede abrir su perfil.", "Cada uma com seus dados e seu próprio PIN, se colocar. Sem PIN, qualquer um pode abrir o perfil.")}</p>
     {perfiles().map((p) => <button key={p.id} className="fila" disabled={p.activo} onClick={() => irAPerfil(p.id)}><span className="icat"><UserRound size={20} /></span><span><b>{p.nombre}</b><small>{p.activo ? t("Estás acá", "Você está aqui") : t("Entrar", "Entrar")}</small></span>{p.activo && <Check size={20} />}</button>)}
     <button className="btn sec" onClick={nuevoPerfil}><UserPlus size={18} />{t("Agregar otra persona", "Adicionar outra pessoa")}</button></>;
+}
+
+// Tataí en el centro y un tramo de fuego por cada logro conseguido.
+function Aro({ hechos, total, etiqueta }) {
+  return <div className="aro"><svg viewBox="0 0 100 100" role="img" aria-label={etiqueta}><circle cx="50" cy="50" r="41" />{Array.from({ length: total }, (_, i) => <path key={i} className={i < hechos ? "si" : ""} style={{ animationDelay: i * 0.07 + "s" }} d={arco(i / total + 0.012, (i + 1) / total - 0.012, 46)} pathLength="1" />)}</svg><Robot animo={hechos ? "feliz" : "calma"} size={112} /></div>;
+}
+function Ajuste({ Icono, titulo, sub, children }) {
+  return <details><summary className="fila"><span className="icat"><Icono size={20} /></span><span><b>{titulo}</b><small>{sub}</small></span><ChevronDown size={20} className="flecha" /></summary><div className="aj-c">{children}</div></details>;
 }
 
 export default function Perfil() {
@@ -45,36 +56,51 @@ export default function Perfil() {
   const n = racha(e.dias, hoy), d = e.respuestas && diagnostico(e.respuestas, e.lang);
   const intento = async (f) => { try { await f(); } catch { avisar(t("No se pudo guardar el archivo.", "Não foi possível salvar o arquivo.")); } };
   const csv = () => "\ufeff" + [[t("fecha", "data"), t("tipo", "tipo"), t("categoria", "categoria"), t("monto", "valor"), t("moneda", "moeda"), t("nota", "nota"), t("pagado en", "pago em")], ...vivos(movs).sort((a, b) => a.fecha.localeCompare(b.fecha)).map((m) => [m.fecha, m.tipo === "g" ? t("gasto", "gasto") : t("ingreso", "renda"), cat(m.cat)[e.lang], String(m.monto).replace(".", ","), e.moneda, m.nota, m.orig ? m.orig.mon + " " + String(m.orig.n).replace(".", ",") : ""])].map((f) => f.map((x) => '"' + String(x).replace(/^[=+\-@]/, "'$&").replace(/"/g, '""') + '"').join(";")).join("\r\n");
+  const mejor = Math.max(0, ...e.metas.map((m) => (m.objetivo > 0 ? Math.min(1, ahorradoEn(m) / m.objetivo) : 0))), L = deBase(e);
+  // [ícono, nombre, cuánto lleva, cuánto hace falta]
   const logros = [
-    [t("Primer gasto anotado", "Primeiro gasto anotado"), vivos(movs).some((m) => m.tipo === "g")], [t("Primera lección", "Primeira lição"), e.lecciones.length > 0], [t("3 días seguidos", "3 dias seguidos"), n >= 3], [t("7 días seguidos", "7 dias seguidos"), n >= 7],
-    [t("Primera meta con ahorro", "Primeira meta com poupança"), e.metas.some((m) => ahorradoEn(m) > 0)], [t("Una meta cumplida", "Uma meta cumprida"), e.metas.some((m) => ahorradoEn(m) >= m.objetivo)], [t("11 lecciones", "11 lições"), deBase(e) >= 11], [t("Academia completa", "Academia completa"), deBase(e) >= 21],
+    [Receipt, t("Primer gasto anotado", "Primeiro gasto anotado"), vivos(movs).some((m) => m.tipo === "g") ? 1 : 0, 1], [BookOpen, t("Primera lección", "Primeira lição"), Math.min(1, e.lecciones.length), 1],
+    [Flame, t("3 días seguidos", "3 dias seguidos"), n, 3], [Flame, t("7 días seguidos", "7 dias seguidos"), n, 7],
+    [PiggyBank, t("Primera meta con ahorro", "Primeira meta com poupança"), mejor > 0 ? 1 : 0, 1], [Trophy, t("Una meta cumplida", "Uma meta cumprida"), Math.floor(mejor * 100), 100],
+    [BookOpen, t("11 lecciones", "11 lições"), L, 11], [GraduationCap, t("Academia completa", "Academia completa"), L, 21],
   ];
-  return <div className="ancho cuerpo"><header className="cab"><h1>{e.nombre || t("Tu perfil", "Seu perfil")}</h1></header>
-    <div className="tres"><div><span>{t("Racha", "Sequência")}</span><strong>{n} {n === 1 ? t("día", "dia") : t("días", "dias")}</strong></div><div><span>XP</span><strong>{e.xp}</strong></div><div><span>{t("Plan", "Plano")}</span><strong>{pro ? "Pro" : t("Gratis", "Grátis")}</strong></div></div>
-    {!EN_ARTIFACT && !demo && <section className="panel cuenta-perfil"><h2>{t("Tu cuenta", "Sua conta")}</h2>
-      <button className="fila" onClick={abrirCuenta}><span className="icat"><CloudUpload size={20} /></span><span><b>{cuenta ? cuenta.correo : t("Guardar mis datos en una cuenta", "Guardar meus dados em uma conta")}</b><small>{!cuenta ? t("Opcional. Para usar Hendy en otro teléfono y no perder nada.", "Opcional. Para usar a Hendy em outro celular e não perder nada.") : sync === "ok" ? t("Datos al día", "Dados em dia") : sync === "va" ? t("Guardando...", "Salvando...") : t("Pendiente de guardar. Se reintenta solo.", "Pendente de salvar. Tentamos de novo sozinhos.")}</small></span></button>
-      {cuenta?.dueno && <button className="btn" onClick={() => ir("codigos")}>Códigos Pro y cobros</button>}</section>}
+  const ok = (l) => l[2] >= l[3], hechos = logros.filter(ok).length, sigue = logros.filter((l) => !ok(l)).sort((a, b) => b[2] / b[3] - a[2] / a[3])[0];
+  const lleva = (l) => (l[3] === 100 ? l[2] + "%" : l[3] === 1 ? "" : `${l[2]} ${t("de", "de")} ${l[3]}`);
+  const nPersonas = perfiles().length;
+  return <div className="ancho cuerpo">
+    <section className="panel ficha">
+      <Aro hechos={hechos} total={logros.length} etiqueta={t(`${hechos} de ${logros.length} logros`, `${hechos} de ${logros.length} conquistas`)} />
+      <div className="ficha-d"><h1>{e.nombre || t("Tu perfil", "Seu perfil")}</h1><button className={"sello" + (pro ? " pro" : "")} onClick={() => ir("pro")}>{pro && <Crown size={16} />}{pro ? "Hendy Pro" : t("Plan gratis", "Plano grátis")}</button>
+        <div className="datos"><div><strong>{n}</strong><span>{n === 1 ? t("día seguido", "dia seguido") : t("días seguidos", "dias seguidos")}</span></div><div><strong>{e.xp}</strong><span>XP</span></div><div><strong>{L}<small>/21</small></strong><span>{t("lecciones", "lições")}</span></div></div>
+        {sigue ? <div className="sigue"><p><span>{t("Tu próximo logro", "Sua próxima conquista")}</span><b>{sigue[1]}</b></p>{lleva(sigue) && <strong>{lleva(sigue)}</strong>}<Barra pct={(sigue[2] / sigue[3]) * 100} /></div> : <p className="sigue">{t("Conseguiste todos los logros. ¡Qué crack!", "Você conseguiu todas as conquistas. Mandou bem!")}</p>}</div>
+    </section>
     <div className="dos">
-      <section>
-        {d && <><h2>{t("Tu diagnóstico", "Seu diagnóstico")}</h2><p><b>{d.titulo}</b></p><p>{d.primer_paso}</p><button className="enlace" onClick={rehacer}>{t("Responder de nuevo (no borra nada)", "Responder de novo (não apaga nada)")}</button></>}
-        <h2 className="mt">{t("Logros", "Conquistas")}</h2><ul className="logros">{logros.map(([x, ok]) => <li key={x} className={ok ? "ok" : ""}>{ok ? <Check size={18} /> : <Lock size={16} />}{x}</li>)}</ul>
-        <button className="btn sec" onClick={() => ir("pro")}>{pro && !demo ? t("Tu plan Pro", "Seu plano Pro") : t("Conocer Hendy Pro", "Conhecer Hendy Pro")}</button>
+      <section className="pila">
+        <section><h2>{t("Logros", "Conquistas")} <small className="cuantos">{hechos}/{logros.length}</small></h2><ul className="medallas">{logros.map((l) => { const I = l[0]; return <li key={l[1]} className={ok(l) ? "ok" : ""}><i><I size={24} />{!ok(l) && <Lock size={13} className="candado" />}</i><span>{l[1]}</span><small>{ok(l) ? t("Conseguido", "Conseguido") : lleva(l) || t("Pendiente", "Pendente")}</small></li>; })}</ul></section>
+        {d && <section className="panel diag"><small>{t("Tu diagnóstico", "Seu diagnóstico")}</small><h2>{d.titulo}</h2><p>{d.primer_paso}</p><button className="enlace" onClick={rehacer}>{t("Responder de nuevo (no borra nada)", "Responder de novo (não apaga nada)")}</button></section>}
       </section>
-      <section>
-        <h2>{t("Ajustes", "Ajustes")}</h2>
+      <section className="pila">
+        <section className="panel lista"><h2>{t("Tu cuenta", "Sua conta")}</h2>
+          {!EN_ARTIFACT && !demo && <button className="fila" onClick={abrirCuenta}><span className="icat"><CloudUpload size={20} /></span><span><b>{cuenta ? cuenta.correo : t("Guardar mis datos en una cuenta", "Guardar meus dados em uma conta")}</b><small>{!cuenta ? t("Opcional. Para usar Hendy en otro teléfono y no perder nada.", "Opcional. Para usar a Hendy em outro celular e não perder nada.") : sync === "ok" ? t("Datos al día", "Dados em dia") : sync === "va" ? t("Guardando...", "Salvando...") : t("Pendiente de guardar. Se reintenta solo.", "Pendente de salvar. Tentamos de novo sozinhos.")}</small></span><ChevronRight size={20} className="flecha" /></button>}
+          <button className="fila" onClick={() => ir("pro")}><span className="icat"><Crown size={20} /></span><span><b>{pro && !demo ? t("Tu plan Pro", "Seu plano Pro") : t("Conocer Hendy Pro", "Conhecer Hendy Pro")}</b><small>{pro && !demo ? t("Qué incluye y hasta cuándo", "O que inclui e até quando") : t("Todas las lecciones y más Coach", "Todas as lições e mais Coach")}</small></span><ChevronRight size={20} className="flecha" /></button>
+          {!demo && cuenta?.dueno && <button className="fila" onClick={() => ir("codigos")}><span className="icat"><KeyRound size={20} /></span><span><b>Códigos Pro y cobros</b><small>Solo lo ves vos</small></span><ChevronRight size={20} className="flecha" /></button>}</section>
+        <section className="panel lista"><h2>{t("Ajustes", "Ajustes")}</h2>
+          <Ajuste Icono={Settings2} titulo={t("Nombre, idioma y moneda", "Nome, idioma e moeda")} sub={`${e.lang === "pt" ? "Português" : "Español"} · ${MONEDAS[e.moneda].nombre}`}>
         <Texto id="perfil-nombre" etiqueta={t("Nombre", "Nome")} valor={e.nombre} maxLength={40} onCambio={(nombre) => set({ nombre })} />
         <span className="et">{t("Idioma", "Idioma")}</span><Segmentos etiqueta={t("Idioma", "Idioma")} valor={e.lang} onCambio={(lang) => set({ lang })} opciones={[["es", "Español"], ["pt", "Português"]]} />
         <span className="et">{t("Llama", "Chama")}</span><Segmentos etiqueta={t("Llama", "Chama")} valor={quieta} onCambio={(q) => { setQuieta(q); try { localStorage.setItem("hendy_llama", q ? "no" : ""); } catch { /* sin acceso */ } }} opciones={[[false, t("En movimiento", "Em movimento")], [true, t("Quieta", "Parada")]]} />
-        <button className="fila" onClick={() => setMon(true)}><span><b>{t("Moneda", "Moeda")}: {MONEDAS[e.moneda].nombre}</b><small>{t("Cambiar o convertir", "Mudar ou converter")}</small></span><strong>{MONEDAS[e.moneda].simbolo}</strong></button>
-        {!EN_ARTIFACT && !demo && <><AjustePin /><Personas /></>}
-        <h3 className="mt">{t("Recordatorio diario", "Lembrete diário")}</h3><p className="nota">{t("Se agrega a tu calendario y suena aunque Hendy esté cerrada.", "Entra no seu calendário e toca mesmo com a Hendy fechada.")}</p>
-        <div className="par"><Texto id="perfil-hora" type="time" etiqueta={t("Hora", "Hora")} valor={hora} onCambio={setHora} /><button className="btn sec abajo" disabled={!hora} onClick={() => intento(() => bajar("hendy-recordatorio.ics", calendario([{ id: "recordatorio-diario", titulo: t("Anotá tus gastos en Hendy", "Anote seus gastos na Hendy"), dia: hoy, hora, regla: "FREQ=DAILY" }]), "text/calendar"))}>{t("Agregar", "Adicionar")}</button></div>
-        <h3 className="mt">{t("Tus datos", "Seus dados")}</h3><p className="nota">{EN_ARTIFACT ? t("Se guardan en tu espacio privado de esta app.", "Ficam no seu espaço privado deste app.") : cuenta ? t("Están en este teléfono y en tu cuenta. Si los borrás acá, se borran también en tu cuenta.", "Estão neste celular e na sua conta. Se apagar aqui, apagam também na sua conta.") : t("Se guardan solo en este teléfono. Si lo cambiás o borrás el navegador, se pierden: hacé un respaldo.", "Ficam só neste celular. Se trocar de aparelho ou limpar o navegador, perdem-se: faça um backup.")}</p>
+        <button className="fila" onClick={() => setMon(true)}><span><b>{t("Moneda", "Moeda")}: {MONEDAS[e.moneda].nombre}</b><small>{t("Cambiar o convertir", "Mudar ou converter")}</small></span><strong>{MONEDAS[e.moneda].simbolo}</strong></button></Ajuste>
+          {!EN_ARTIFACT && !demo && <><Ajuste Icono={Lock} titulo={t("Bloqueo con PIN", "Bloqueio com PIN")} sub={leerPin() ? t("Activado", "Ativado") : t("Sin PIN", "Sem PIN")}><AjustePin /></Ajuste>
+          <Ajuste Icono={Users} titulo={t("Personas en este teléfono", "Pessoas neste celular")} sub={nPersonas > 1 ? t(`${nPersonas} perfiles`, `${nPersonas} perfis`) : t("Solo vos", "Só você")}><Personas /></Ajuste></>}
+          <Ajuste Icono={Bell} titulo={t("Recordatorio diario", "Lembrete diário")} sub={t("Para no olvidarte de anotar", "Para não esquecer de anotar")}><p className="nota">{t("Se agrega a tu calendario y suena aunque Hendy esté cerrada.", "Entra no seu calendário e toca mesmo com a Hendy fechada.")}</p>
+          <div className="par"><Texto id="perfil-hora" type="time" etiqueta={t("Hora", "Hora")} valor={hora} onCambio={setHora} /><button className="btn sec abajo" disabled={!hora} onClick={() => intento(() => bajar("hendy-recordatorio.ics", calendario([{ id: "recordatorio-diario", titulo: t("Anotá tus gastos en Hendy", "Anote seus gastos na Hendy"), dia: hoy, hora, regla: "FREQ=DAILY" }]), "text/calendar"))}>{t("Agregar", "Adicionar")}</button></div></Ajuste>
+          <Ajuste Icono={Database} titulo={t("Tus datos", "Seus dados")} sub={t("Excel, respaldo y borrado", "Excel, backup e exclusão")}><p className="nota">{EN_ARTIFACT ? t("Se guardan en tu espacio privado de esta app.", "Ficam no seu espaço privado deste app.") : cuenta ? t("Están en este teléfono y en tu cuenta. Si los borrás acá, se borran también en tu cuenta.", "Estão neste celular e na sua conta. Se apagar aqui, apagam também na sua conta.") : t("Se guardan solo en este teléfono. Si lo cambiás o borrás el navegador, se pierden: hacé un respaldo.", "Ficam só neste celular. Se trocar de aparelho ou limpar o navegador, perdem-se: faça um backup.")}</p>
         <button className="btn sec" onClick={() => intento(() => bajar("hendy-gastos-" + hoy + ".csv", csv(), "text/csv"))}>{t("Descargar para Excel", "Baixar para Excel")}</button>
         {demo ? <button className="btn" onClick={salirDemo}>{t("Empezar con mis datos", "Começar com meus dados")}</button> : <>
           <button className="btn sec" onClick={() => intento(() => bajar("hendy-respaldo-" + hoy + ".json", JSON.stringify({ app: "hendy", e: { ...e, chat: [], proHasta: 0 }, movs }), "application/json"))}>{t("Hacer respaldo", "Fazer backup")}</button>
           <button className="btn sec" onClick={() => file.current.click()}>{t("Restaurar respaldo", "Restaurar backup")}</button><input ref={file} type="file" id="restaurar-file" accept=".json,application/json" hidden onChange={async (ev) => { const x = ev.target.files[0]; ev.target.value = ""; if (!x) return; try { reemplazar(validarRespaldo(await x.text())); avisar(t("Respaldo restaurado", "Backup restaurado")); } catch { avisar(t("Ese archivo no es un respaldo de Hendy.", "Esse arquivo não é um backup da Hendy.")); } }} />
-          <button className="btn sec peligro" onClick={() => setSeguro(true)}>{perfilActivo && !EN_ARTIFACT ? t("Quitar este perfil", "Remover este perfil") : t("Borrar todos mis datos", "Apagar todos os meus dados")}</button></>}
+          <button className="btn sec peligro" onClick={() => setSeguro(true)}>{perfilActivo && !EN_ARTIFACT ? t("Quitar este perfil", "Remover este perfil") : t("Borrar todos mis datos", "Apagar todos os meus dados")}</button></>}</Ajuste>
+        </section>
       </section>
     </div>
     <Compartir />
