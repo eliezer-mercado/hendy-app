@@ -1,7 +1,8 @@
 import { Component, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Bot, Flame, GraduationCap, House, ReceiptText, Target, UserRound } from "lucide-react";
 import { Ctx, EN_ARTIFACT } from "./ctx.js";
-import { Marca } from "./componentes.jsx";
+import { Hoja, Marca } from "./componentes.jsx";
+import Robot from "./Robot.jsx";
 import { cargar, conectarNube, ejemplo, guardar, nuevoId, perfilActivo, quitarPerfil, unir, vacio } from "./lib/estado.js";
 import { cobros, enMano, movCobro, porEntrar, abiertas, anotarDia, avanceMeta, esAparte, pagarCuota, planDeudas, proximaLeccion, puntaje, racha, resumenMes, vencimientos } from "./lib/calculos.js";
 import { iso, mesDe } from "./lib/fecha.js";
@@ -54,7 +55,7 @@ export default function App({ previo }) {
   const [real, setReal] = useState(cargar);
   const [ej, setEj] = useState(previo?.demo ? ejemplo(previo.lang || "es") : null);
   const [[tab, sub], setRuta] = useState(deHash);
-  const [mov, setMov] = useState(previo?.mov || null), [toast, setToast] = useState(null), [borrador, setBorrador] = useState(previo?.borrador || ""), [preg, setPreg] = useState(false);
+  const [mov, setMov] = useState(previo?.mov || null), [toast, setToast] = useState(null), [apagada, setApagada] = useState(null), [borrador, setBorrador] = useState(previo?.borrador || ""), [preg, setPreg] = useState(false);
   const [cuenta, setCuentaE] = useState(() => { const s = !EN_ARTIFACT && sesion(); return s ? { correo: s.correo, ...s.cuenta } : null; }), [verCuenta, setVerCuenta] = useState(false), [sync, setSync] = useState("");
   const [cerrado, setCerrado] = useState(() => !EN_ARTIFACT && !!leerPin());
   const [hoy, setHoy] = useState(iso);
@@ -119,7 +120,9 @@ export default function App({ previo }) {
     const m = anotar && { id: nuevoId(), tipo: "g", monto: x.pago, cat: "deudas", fecha: hoy, nota: deuda.nombre, ts: Date.now(), deuda: { id: deuda.id, capital: x.capital } };
     set((s) => ({ deudas: s.deudas.map((d) => (d.id === deuda.id ? x.deuda : d)) }));
     if (m) { ponMov(m); actividad("gasto"); }
-    avisar(x.deuda.saldo > 0 ? t("Cuota pagada. Debés ", "Parcela paga. Você deve ") + plata(x.deuda.saldo, e.moneda) : t("¡Deuda saldada! Una menos.", "Dívida quitada! Uma a menos."), () => { set((s) => ({ deudas: s.deudas.map((d) => (d.id === deuda.id ? deuda : d)) })); if (m) ponMov({ ...m, del: true, ts: Date.now() }); });
+    const deshacer = () => { set((s) => ({ deudas: s.deudas.map((d) => (d.id === deuda.id ? deuda : d)) })); if (m) ponMov({ ...m, del: true, ts: Date.now() }); };
+    if (x.deuda.saldo > 0) return avisar(t("Cuota pagada. Debés ", "Parcela paga. Você deve ") + plata(x.deuda.saldo, e.moneda), deshacer);
+    setApagada({ nombre: deuda.nombre, quedan: e.deudas.filter((d) => d.id !== deuda.id && d.saldo > 0).length, deshacer });
   };
   const pagarFijo = (fijo, monto, anotar) => {
     const m = anotar && { id: nuevoId(), tipo: "g", monto, cat: fijo.cat, fecha: hoy, nota: fijo.nombre, ts: Date.now(), fijo: fijo.id };
@@ -176,6 +179,13 @@ export default function App({ previo }) {
     </div>}
     {mov && listo && <HojaMov mov={mov} onCerrar={() => setMov(null)} />}
     {verCuenta && <Cuenta onCerrar={() => setVerCuenta(false)} />}
+    {apagada && <Hoja titulo={t("¡Embogue!", "Embogue!")} onCerrar={() => setApagada(null)}><div className="embogue">
+      <div className="e-escena" aria-hidden="true"><svg className="e-llama" viewBox="-100 -300 210 305"><path fill="#ff5533" d="M0 0C-62 0-92-42-88-92c3-40 30-58 34-98 22 14 30 34 30 54 22-28 26-72 6-112 66 24 116 88 110 158C88-34 56 0 0 0Z" /></svg><Robot animo="feliz" size={128} /></div>
+      <h3>{t("Apagaste ", "Você apagou ")}{apagada.nombre}</h3>
+      <p>{apagada.quedan ? t(apagada.quedan === 1 ? "Un incendio menos. Te queda una deuda por apagar." : `Un incendio menos. Te quedan ${apagada.quedan} deudas por apagar.`, apagada.quedan === 1 ? "Um incêndio a menos. Falta apagar uma dívida." : `Um incêndio a menos. Faltam ${apagada.quedan} dívidas para apagar.`) : t("Era la última. Ya no te queda ninguna deuda anotada.", "Era a última. Você não tem mais nenhuma dívida anotada.")}</p>
+      <small>{t("Embogue: «apagalo» en guaraní.", "Embogue: «apague» em guarani.")}</small>
+      <button className="btn" onClick={() => setApagada(null)}>{t("Seguir", "Continuar")}</button>
+      <button className="enlace" onClick={() => { apagada.deshacer(); setApagada(null); }}>{t("Deshacer el pago", "Desfazer o pagamento")}</button></div></Hoja>}
     <div className="toast" role="status">{toast && <div><span>{toast.txt}</span>{toast.deshacer && <button onClick={() => { toast.deshacer(); setToast(null); }}>{t("Deshacer", "Desfazer")}</button>}{toast.accion && <button onClick={() => { toast.accion[1](); setToast(null); }}>{toast.accion[0]}</button>}</div>}</div>
   </Red></Ctx.Provider>;
 }

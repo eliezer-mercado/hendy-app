@@ -116,3 +116,5 @@ html{background:var(--fondo)}body::after{content:"";position:fixed;z-index:19;le
 .hoja .chips button[aria-pressed=true]{background:var(--tinta);color:var(--fondo);border-color:var(--tinta)}
 .medeben{grid-template-columns:1fr}.cobro .acciones{margin-top:6px}.cobro .acciones .btn{flex:1 1 0}.cobro .tarde{color:var(--ojo);font-weight:600}
 .cobro .acciones .btn{padding-inline:12px}.btn svg{flex:none}
+
+.embogue{display:grid;justify-items:center;text-align:center;gap:8px}.embogue h3{margin:6px 0 0;font-size:24px;overflow-wrap:anywhere}.embogue p{margin:0}.embogue .btn{margin-top:14px}.e-escena{position:relative;height:150px;display:grid;place-items:center}.e-escena .robot{animation:eEntra .5s 1.15s cubic-bezier(.2,.9,.3,1.2) backwards}.e-llama{position:absolute;bottom:0;height:140px;transform-origin:50% 100%;opacity:0;animation:eApaga 1.25s ease-in}@keyframes eApaga{0%{opacity:1;transform:scale(1)}25%{opacity:1;transform:scale(1.06,.96)}45%{opacity:1;transform:scale(.8,.78)}100%{opacity:0;transform:scale(.1,.02)}}@keyframes eEntra{from{opacity:0;transform:scale(.7)}}
