@@ -1,4 +1,4 @@
-// El robot de Hendy. Dibujado en vectores para que se mueva y se vea nítido en cualquier tamaño.
+// El robot de Tataí. Dibujado en vectores para que se mueva y se vea nítido en cualquier tamaño.
 // animo: "hola" saluda, "calma" espera, "piensa" mientras responde la IA, "feliz" festeja, "uy" cuando algo falla.
 import { useId } from "react";
 import { llamaQuieta } from "./Fuego.jsx";

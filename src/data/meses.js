@@ -69,7 +69,7 @@ export const TEMAS = [
      gancho: "Las fiestas caen siempre en la misma fecha. No son un imprevisto.",
      cuerpo: "Todos los años pasa lo mismo: llega diciembre y sale plata de donde no hay.\n\nCalculá cuánto gastaste esta vez entre comida, regalos y salidas. Dividilo por los 11 meses que van de enero a noviembre. Eso es lo que tendrías que separar por mes.\n\nSi todavía estás pagando deudas caras, terminá primero con esas y arrancá con un monto chico. Lo que importa es que la plata de las fiestas tenga su lugar desde ahora.\n\nAsí el aguinaldo te queda para algo tuyo, y no para tapar agujeros.",
      dato: "Si gastaste G 1.650.000, separando G 150.000 por mes de enero a noviembre llegás a diciembre con todo.",
-     accion: "Este mes creá en Hendy una meta que se llame Fiestas, con fecha 1 de diciembre.",
+     accion: "Este mes creá en Tataí una meta que se llame Fiestas, con fecha 1 de diciembre.",
      quiz: { p: "Gastaste G 1.100.000 en las fiestas. ¿Cuánto separás por mes, de enero a noviembre, para no endeudarte la próxima?", o: ["G 50.000", "G 100.000", "G 200.000"], r: 1, e: "G 1.100.000 dividido en 11 meses son G 100.000." },
     },
     pt: {
@@ -77,7 +77,7 @@ export const TEMAS = [
      gancho: "As festas caem sempre na mesma data. Não são um imprevisto.",
      cuerpo: "Todo ano é igual: chega dezembro e sai dinheiro de onde não tem.\n\nCalcule quanto gastou desta vez com comida, presentes e saídas. Divida pelos 11 meses que vão de janeiro a novembro. É isso que você teria que separar por mês.\n\nSe ainda está pagando dívidas caras, termine essas primeiro e comece com um valor pequeno. O que importa é que o dinheiro das festas tenha seu lugar desde já.\n\nAssim o 13º fica para algo seu, e não para tapar buraco.",
      dato: "Se você gastou R$ 1.650, separando R$ 150 por mês de janeiro a novembro chega a dezembro com tudo.",
-     accion: "Este mês, crie na Hendy uma meta chamada Festas, com data de 1º de dezembro.",
+     accion: "Este mês, crie no Tataí uma meta chamada Festas, com data de 1º de dezembro.",
      quiz: { p: "Você gastou R$ 1.100 nas festas. Quanto separa por mês, de janeiro a novembro, para não se endividar na próxima?", o: ["R$ 50", "R$ 100", "R$ 200"], r: 1, e: "R$ 1.100 divididos em 11 meses são R$ 100." },
     },
    },
@@ -213,7 +213,7 @@ export const TEMAS = [
      "gancho": "La cuota tiene fecha. Se puede preparar.",
      "cuerpo": "La cuota vence todos los meses el mismo día. El problema empieza cuando se paga con lo que sobra, porque casi nunca sobra.\n\nSeparala el día que cobrás. Si cobrás por semana o por día, dividila: es más fácil guardar un poco cada vez que juntar todo al final.\n\nPreguntá tres cosas en la administración: si hay descuento por pagar antes, cuánto cobran por atraso y si pueden pasar el vencimiento para después de tu día de cobro.\n\nSi un mes no vas a llegar, avisá antes de que venza.",
      "dato": "Una cuota de G 300.000 son G 75.000 por semana, durante 4 semanas. Si el recargo es de G 20.000, atrasarte 5 veces te cuesta G 100.000.",
-     "accion": "Este mes cargá la cuota en Plan, Fijos, con su día de vencimiento, así Hendy te la recuerda.",
+     "accion": "Este mes cargá la cuota en Plan, Fijos, con su día de vencimiento, así Tataí te la recuerda.",
      "quiz": {
       "p": "Cobrás por semana y la cuota es de G 300.000. ¿Qué te conviene?",
       "o": [
@@ -231,7 +231,7 @@ export const TEMAS = [
      "gancho": "A mensalidade tem data. Dá para se preparar.",
      "cuerpo": "A mensalidade vence todo mês no mesmo dia. O problema começa quando se paga com o que sobra, porque quase nunca sobra.\n\nSepare no dia em que recebe. Se você recebe por semana ou por dia, divida: é mais fácil guardar um pouco de cada vez do que juntar tudo no fim.\n\nPergunte três coisas na secretaria: se há desconto para pagar antes, quanto cobram por atraso e se podem passar o vencimento para depois do dia em que você recebe.\n\nSe em algum mês não vai dar, avise antes de vencer.",
      "dato": "Uma mensalidade de R$ 300 são R$ 75 por semana, durante 4 semanas. Se a multa é de R$ 20, atrasar 5 vezes custa R$ 100.",
-     "accion": "Este mês, cadastre a mensalidade em Plano, Fixos, com o dia do vencimento, assim a Hendy lembra você.",
+     "accion": "Este mês, cadastre a mensalidade em Plano, Fixos, com o dia do vencimento, assim o Tataí lembra você.",
      "quiz": {
       "p": "Você recebe por semana e a mensalidade é de R$ 300. O que compensa?",
       "o": [
@@ -376,7 +376,7 @@ export const TEMAS = [
      "gancho": "G 5.000 por día parecen nada. Miralos en un año.",
      "cuerpo": "Mucha gente espera a ganar bien para empezar a ahorrar. El problema es que cuando ganás más, también gastás más.\n\nEmpezá con un monto que no te pese y ponele un motivo: un celular, un curso, la entrega de una moto. Cuesta menos ahorrar cuando sabés para qué.\n\nGuardalo aparte de la plata de todos los días. Si está todo junto, se mezcla y se gasta.\n\nY si un mes tenés que usarlo, no pasa nada. Volvé a empezar el mes siguiente.",
      "dato": "G 5.000 por día son G 150.000 en un mes de 30 días y G 1.825.000 en un año.",
-     "accion": "Este mes creá en Hendy tu primera meta, ponele nombre y sumale algo, aunque sea poco.",
+     "accion": "Este mes creá en Tataí tu primera meta, ponele nombre y sumale algo, aunque sea poco.",
      "quiz": {
       "p": "¿Qué hace más fácil empezar a ahorrar?",
       "o": [
@@ -394,7 +394,7 @@ export const TEMAS = [
      "gancho": "R$ 5 por dia parece nada. Veja em um ano.",
      "cuerpo": "Muita gente espera ganhar bem para começar a poupar. O problema é que quando você ganha mais, também gasta mais.\n\nComece com um valor que não pese e dê um motivo a ele: um celular, um curso, a entrada de uma moto. É mais fácil poupar quando você sabe para quê.\n\nGuarde separado do dinheiro do dia a dia. Se está tudo junto, mistura e acaba.\n\nE se em um mês precisar usar, tudo bem. Comece de novo no mês seguinte.",
      "dato": "R$ 5 por dia são R$ 150 em um mês de 30 dias e R$ 1.825 em um ano.",
-     "accion": "Este mês, crie na Hendy sua primeira meta, dê um nome e some algo, mesmo que pouco.",
+     "accion": "Este mês, crie no Tataí sua primeira meta, dê um nome e some algo, mesmo que pouco.",
      "quiz": {
       "p": "O que facilita começar a poupar?",
       "o": [

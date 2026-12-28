@@ -1,4 +1,4 @@
-// La llama de Hendy en 3D: un shader dibuja monedas sólidas y fuego volumétrico. Si el equipo no puede, queda el dibujo plano.
+// La llama de Tataí en 3D: un shader dibuja monedas sólidas y fuego volumétrico. Si el equipo no puede, queda el dibujo plano.
 import { useEffect, useRef, useState } from "react";
 import { LlamaPlana } from "./componentes.jsx";
 

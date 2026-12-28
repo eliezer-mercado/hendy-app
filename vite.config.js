@@ -6,10 +6,10 @@ import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 // hendy.lat/pt: la misma app con la vista previa en portugués (WhatsApp arma la tarjeta leyendo estas etiquetas).
 const PT = [
   ['<html lang="es">', '<html lang="pt-BR">'],
-  ['Hendy: cuánto podés gastar hoy, en qué se va tu plata y cuándo terminás de pagar tus deudas.', 'Hendy: quanto você pode gastar hoje, para onde vai seu dinheiro e quando você termina de pagar suas dívidas.'],
-  ['Hendy: tu coach financiero con IA', 'Hendy: seu coach financeiro com IA'],
-  ['Sabé cuánto podés gastar hoy y ordená tus gastos, deudas y metas con Tataí. Gratis.', 'Saiba quanto você pode gastar hoje e organize seus gastos, dívidas e metas com o Tataí. Grátis.'],
-  ['https://hendy.lat/og-tatai.jpg', 'https://hendy.lat/og-tatai-pt.jpg'],
+  ['Tataí: cuánto podés gastar hoy, en qué se va tu plata y cuándo terminás de pagar tus deudas.', 'Tataí: quanto você pode gastar hoje, para onde vai seu dinheiro e quando você termina de pagar suas dívidas.'],
+  ['Tataí: tu coach financiero con IA', 'Tataí: seu coach financeiro com IA'],
+  ['Sabé cuánto podés gastar hoy y ordená tus gastos, deudas y metas. Gratis.', 'Saiba quanto você pode gastar hoje e organize seus gastos, dívidas e metas. Grátis.'],
+  ['https://hendy.lat/og-tatai.jpg?v=2', 'https://hendy.lat/og-tatai-pt.jpg?v=2'],
   ['content="https://hendy.lat/"', 'content="https://hendy.lat/pt"'],
 ]
 const paginaPt = () => ({
@@ -35,8 +35,8 @@ export default defineConfig({
       registerType: 'autoUpdate',
       includeAssets: ['favicon.svg', 'apple-touch-icon.png'],
       manifest: {
-        name: 'Hendy: dejá de estarlo',
-        short_name: 'Hendy',
+        name: 'Tataí: tu coach de plata',
+        short_name: 'Tataí',
         description: 'Cuánto podés gastar hoy, en qué se va tu plata y cuándo terminás de pagar tus deudas.',
         theme_color: '#0e0e0e',
         background_color: '#0e0e0e',

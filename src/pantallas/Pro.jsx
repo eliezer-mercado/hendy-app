@@ -9,18 +9,18 @@ export default function Pro() {
   const { e, t, ir, pro, proHasta, cuenta, setCuenta, abrirCuenta, avisar } = useHendy();
   const [cod, setCod] = useState(""), [err, setErr] = useState(""), [c, setC] = useState(false), [plan, setPlan] = useState("mes");
   const precio = plan === "anual" ? PRO.anual : PRO.precio, [dura, duraPt] = plan === "anual" ? ["por un año", "por um ano"] : ["por 30 días", "por 30 dias"];
-  const msg = t(`¡Hola! Quiero activar Hendy Pro ${dura} (Gs. ${precio}) y pagar por transferencia. ¿Me pasás los datos? Mi nombre en la app es ${e.nombre}.`, `Olá! Quero ativar o Hendy Pro ${duraPt} (Gs. ${precio}) e pagar por transferência. Pode me passar os dados? Meu nome no app é ${e.nombre}.`);
+  const msg = t(`¡Hola! Quiero activar Tataí Pro ${dura} (Gs. ${precio}) y pagar por transferencia. ¿Me pasás los datos? Mi nombre en la app es ${e.nombre}.`, `Olá! Quero ativar o Tataí Pro ${duraPt} (Gs. ${precio}) e pagar por transferência. Pode me passar os dados? Meu nome no app é ${e.nombre}.`);
   const activar = async (ev) => {
     ev.preventDefault(); if (!cod.trim() || c) return; setC(true); setErr("");
     try {
       const d = await rpc("activar_codigo", { p_codigo: cod });
-      if (!d.error) { setCuenta(d); avisar(t("Hendy Pro activado", "Hendy Pro ativado")); ir("academia"); }
+      if (!d.error) { setCuenta(d); avisar(t("Tataí Pro activado", "Tataí Pro ativado")); ir("academia"); }
       else setErr({ vencido: t("Este código venció. Pedí uno nuevo por WhatsApp.", "Este código venceu. Peça um novo pelo WhatsApp."), usado: t("Este código ya se usó. Cada uno sirve una sola vez.", "Este código já foi usado. Cada um vale uma única vez.") }[d.error] || t("Código inválido. Revisá que esté bien escrito.", "Código inválido. Confira se está certo."));
-    } catch (x) { setErr(x.codigo === "sesion_vencida" || x.codigo === "sin_sesion" ? t("Tu sesión terminó. Volvé a entrar desde Perfil.", "Sua sessão terminou. Entre de novo pelo Perfil.") : x.codigo === "sin_conexion" ? t("Sin conexión. Probá de nuevo.", "Sem conexão. Tente de novo.") : t("No se pudo activar y tu código sigue sin usar. Cerrá Hendy, abrila de nuevo y probá otra vez. Si sigue igual, escribinos.", "Não foi possível ativar e seu código continua sem uso. Feche a Hendy, abra de novo e tente outra vez. Se continuar, escreva para nós.")); }
+    } catch (x) { setErr(x.codigo === "sesion_vencida" || x.codigo === "sin_sesion" ? t("Tu sesión terminó. Volvé a entrar desde Perfil.", "Sua sessão terminou. Entre de novo pelo Perfil.") : x.codigo === "sin_conexion" ? t("Sin conexión. Probá de nuevo.", "Sem conexão. Tente de novo.") : t("No se pudo activar y tu código sigue sin usar. Cerrá la app, abrila de nuevo y probá otra vez. Si sigue igual, escribinos.", "Não foi possível ativar e seu código continua sem uso. Feche o app, abra de novo e tente outra vez. Se continuar, escreva para nós.")); }
     setC(false);
   };
   const v = iso(new Date(proHasta)).split("-").reverse().join("/");
-  return <div className="ancho lectura"><button className="enlace" onClick={() => ir("perfil")}><ArrowLeft size={18} />{t("Perfil", "Perfil")}</button><h1>Hendy Pro</h1>
+  return <div className="ancho lectura"><button className="enlace" onClick={() => ir("perfil")}><ArrowLeft size={18} />{t("Perfil", "Perfil")}</button><h1>Tataí Pro</h1>
     {pro && <p className="gancho">{cuenta && !(cuenta.pro_hasta > Date.now()) && cuenta.regalo_hasta > Date.now() ? t("Lo estás probando gratis hasta el ", "Você está testando grátis até ") : t("Activo hasta el ", "Ativo até ")}{v}.</p>}
     <Segmentos etiqueta={t("Plan", "Plano")} valor={plan} onCambio={setPlan} opciones={[["mes", t("30 días", "30 dias")], ["anual", t("Un año", "Um ano")]]} />
     <p className="grandote">Gs. {precio} <small>{t(dura + ", sin renovación automática", duraPt + ", sem renovação automática")}</small></p>

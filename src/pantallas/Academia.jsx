@@ -34,7 +34,7 @@ function Medida() {
   const pedir = async () => { setC(true); setErr(false); try { const txt = await preguntar([{ role: "user", content: t("Escribime una lección corta para mi situación actual, usando mi resumen. Un título, tres párrafos y una tarea para esta semana.", "Escreva uma lição curta para minha situação atual, usando meu resumo. Um título, três parágrafos e uma tarefa para esta semana.") }]); set({ leccionIA: { mes: mesDe(hoy), txt } }); } catch { setErr(true); } setC(false); };
   return <section className="medida"><h2>{t("Tu lección a medida del mes", "Sua lição sob medida do mês")}</h2>
     {mia ? mia.split(/\n+/).filter(Boolean).map((p, i) => <p key={i}>{p}</p>) : <p>{t("La IA escribe una lección con tus propios números. Una por mes, incluida en Pro.", "A IA escreve uma lição com seus próprios números. Uma por mês, incluída no Pro.")}</p>}
-    {!mia && <button className="btn sec" disabled={c} onClick={pro ? pedir : () => ir("pro")}>{c ? t("Escribiendo...", "Escrevendo...") : pro ? t("Escribir mi lección", "Escrever minha lição") : t("Ver Hendy Pro", "Ver Hendy Pro")}</button>}
+    {!mia && <button className="btn sec" disabled={c} onClick={pro ? pedir : () => ir("pro")}>{c ? t("Escribiendo...", "Escrevendo...") : pro ? t("Escribir mi lección", "Escrever minha lição") : t("Ver Tataí Pro", "Ver Tataí Pro")}</button>}
     {err && <p className="alerta" role="alert">{t("No se pudo escribir ahora. Probá en un rato.", "Não foi possível escrever agora. Tente daqui a pouco.")}</p>}</section>;
 }
 
@@ -54,7 +54,7 @@ const Fila = ({ l, sig, nota }) => { const { e, pro, setSub } = useHendy(), h = 
 
 function Tema({ x }) {
   const { e, t, hoy, pro } = useHendy(), actual = x.mes === mesDe(hoy), mia = e.elegidas?.[x.mes], n = x.lecciones.filter((l) => e.lecciones.includes(l.id)).length;
-  const nota = (l) => (e.lecciones.includes(l.id) ? t("Hecha, podés repasarla", "Concluída, dá para rever") : leccionAbierta(e, l.id, pro) ? t("Lista para leer, 2 minutos", "Pronta para ler, 2 minutos") : actual && !mia ? t("Podés elegir esta", "Você pode escolher esta") : t("Con Hendy Pro", "Com o Hendy Pro"));
+  const nota = (l) => (e.lecciones.includes(l.id) ? t("Hecha, podés repasarla", "Concluída, dá para rever") : leccionAbierta(e, l.id, pro) ? t("Lista para leer, 2 minutos", "Pronta para ler, 2 minutos") : actual && !mia ? t("Podés elegir esta", "Você pode escolher esta") : t("Con Tataí Pro", "Com o Tataí Pro"));
   return <><p>{pro ? t(`Llevás ${n} de ${x.lecciones.length}.`, `Você fez ${n} de ${x.lecciones.length}.`) : actual && !mia ? t("Elegí una gratis este mes. Con Pro tenés las 4.", "Escolha uma grátis este mês. Com o Pro você tem as 4.") : t("Con Pro tenés las 4.", "Com o Pro você tem as 4.")}</p>
     <ol className="lecciones">{x.lecciones.map((l) => <Fila key={l.id} l={l} sig nota={nota(l)} />)}</ol></>;
 }
@@ -83,17 +83,17 @@ export default function Academia() {
   const activa = lecciones(hoy).find((l) => String(l.id) === String(sub));
   const bloqueada = (l) => !leccionAbierta(e, l.id, pro);
   if (activa && !bloqueada(activa)) return <Leccion key={activa.id} l={activa} />;
-  const estado = (l) => (e.lecciones.includes(l.id) ? t("Hecha, podés repasarla", "Concluída, dá para rever") : !bloqueada(l) ? t("Lista para leer, 2 minutos", "Pronta para ler, 2 minutos") : l.id > 21 ? (temaDe(mesDe(hoy))?.lecciones.includes(l) && !e.elegidas?.[mesDe(hoy)] ? t("Podés elegir esta", "Você pode escolher esta") : t("Con Hendy Pro", "Com o Hendy Pro")) : l.id === abiertas(e) + 1 ? t("La próxima que ganás", "A próxima que você ganha") : t("Por abrir", "Para abrir"));
+  const estado = (l) => (e.lecciones.includes(l.id) ? t("Hecha, podés repasarla", "Concluída, dá para rever") : !bloqueada(l) ? t("Lista para leer, 2 minutos", "Pronta para ler, 2 minutos") : l.id > 21 ? (temaDe(mesDe(hoy))?.lecciones.includes(l) && !e.elegidas?.[mesDe(hoy)] ? t("Podés elegir esta", "Você pode escolher esta") : t("Con Tataí Pro", "Com o Tataí Pro")) : l.id === abiertas(e) + 1 ? t("La próxima que ganás", "A próxima que você ganha") : t("Por abrir", "Para abrir"));
   if (sub === "repaso" && e.lecciones.length >= 3) return <Repaso />;
   const tema = temaDe(mesDe(hoy)), viejos = temas(hoy).filter((x) => x !== tema), viene = temaDe(sumarMeses(mesDe(hoy), 1));
   const delTema = activa && activa.id > 21, puede = delTema && tema?.lecciones.includes(activa) && !e.elegidas?.[tema.mes];
   const n = deBase(e), sig = LECCIONES.find((l) => !e.lecciones.includes(l.id) && !bloqueada(l));
   if (delTema) return <article className="ancho lectura"><button className="enlace" onClick={() => setSub("")}><ArrowLeft size={18} />{t("Todas las lecciones", "Todas as lições")}</button><p className="nota">{activa[e.lang].cat}</p><h1>{activa[e.lang].titulo}</h1><p className="gancho">{activa[e.lang].gancho}</p>
     {puede ? <><p>{t("Podés abrir una lección del tema por mes. Si elegís esta, las otras tres quedan para Pro.", "Você pode abrir uma lição do tema por mês. Se escolher esta, as outras três ficam para o Pro.")}</p><button className="btn" onClick={() => set((s) => ({ elegidas: { ...s.elegidas, [tema.mes]: activa.id } }))}>{t("Elegir esta", "Escolher esta")}</button> <button className="btn sec" onClick={() => ir("pro")}>{t("Abrir las 4 con Pro", "Abrir as 4 com o Pro")}</button></>
-      : <><p>{t("Esta lección es de Hendy Pro.", "Esta lição é do Hendy Pro.")}</p><button className="btn" onClick={() => ir("pro")}>{t("Ver Hendy Pro", "Ver Hendy Pro")}</button></>}</article>;
+      : <><p>{t("Esta lección es de Tataí Pro.", "Esta lição é do Tataí Pro.")}</p><button className="btn" onClick={() => ir("pro")}>{t("Ver Tataí Pro", "Ver Tataí Pro")}</button></>}</article>;
   return <div className="ancho cuerpo"><header className="cab"><h1>Academia</h1></header>
     <div className="ticks" role="img" aria-label={t(`${n} de 21 lecciones`, `${n} de 21 lições`)}><p><b>{n}</b> {t("de 21 lecciones", "de 21 lições")}</p><div>{LECCIONES.map((l, i) => <i key={l.id} className={i < n ? "si" : ""} />)}</div></div>
-    {activa && <section className="medida"><h2>{activa[e.lang].titulo}</h2><p>{t("Todavía está cerrada. Ganás una por semana usando Hendy, o las abrís todas hoy con Pro.", "Ainda está fechada. Você ganha uma por semana usando a Hendy, ou abre todas hoje com o Pro.")}</p><button className="btn" onClick={() => ir("pro")}>{t("Ver Hendy Pro", "Ver Hendy Pro")}</button></section>}
+    {activa && <section className="medida"><h2>{activa[e.lang].titulo}</h2><p>{t("Todavía está cerrada. Ganás una por semana usando Tataí, o las abrís todas hoy con Pro.", "Ainda está fechada. Você ganha uma por semana usando o Tataí, ou abre todas hoje com o Pro.")}</p><button className="btn" onClick={() => ir("pro")}>{t("Ver Tataí Pro", "Ver Tataí Pro")}</button></section>}
     <Proxima l={sig} />
     {tema ? <section className="panel tema"><p className="nota">{t(`Tema de ${nombreMes(hoy, "es")}`, `Tema de ${nombreMes(hoy, "pt")}`)}</p><h2>{tema[e.lang]}</h2><Tema x={tema} /></section>
       : viene && <p className="nota">{t(`El 1 de ${nombreMes(viene.mes, "es")} llega un tema nuevo: `, `Em 1º de ${nombreMes(viene.mes, "pt")} chega um tema novo: `)}<b>{viene[e.lang]}</b>.</p>}

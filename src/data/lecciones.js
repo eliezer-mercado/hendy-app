@@ -786,7 +786,7 @@ export const LECCIONES = [
    "titulo": "Tu plan financiero a 5 años",
    "cat": "Inversión",
    "gancho": "El plan financiero a 5 años no es para ricos. Es el mapa que separa a los que llegan de los que nunca arrancan.",
-   "cuerpo": "Un plan financiero personal a 5 años tiene tres componentes: dónde estás hoy (diagnóstico), dónde querés estar en 5 años (objetivos concretos con números), cómo vas a llegar (acciones anuales específicas).\n\nNo hace falta que sea perfecto. Hace falta que exista.\n\nEl plan se revisa una vez al año y se ajusta según lo que pasó. La vida cambia, el plan también.\n\nEste es el último paso de la Academia Hendy. Si llegaste acá, ya tenés una base que muy pocos se toman el trabajo de construir.",
+   "cuerpo": "Un plan financiero personal a 5 años tiene tres componentes: dónde estás hoy (diagnóstico), dónde querés estar en 5 años (objetivos concretos con números), cómo vas a llegar (acciones anuales específicas).\n\nNo hace falta que sea perfecto. Hace falta que exista.\n\nEl plan se revisa una vez al año y se ajusta según lo que pasó. La vida cambia, el plan también.\n\nEste es el último paso de la Academia Tataí. Si llegaste acá, ya tenés una base que muy pocos se toman el trabajo de construir.",
    "dato": "Una meta de G 60 millones en 5 años son G 1.000.000 por mes. Dividida así, ya se puede planear.",
    "accion": "Este mes escribí en papel: dónde estás hoy en dinero, dónde querés estar en 5 años, y una acción concreta para el próximo mes.",
    "quiz": {
@@ -804,7 +804,7 @@ export const LECCIONES = [
    "titulo": "Seu plano financeiro de 5 anos",
    "cat": "Investimento",
    "gancho": "Um plano de 5 anos não é coisa de rico. É o mapa que separa quem chega de quem nunca começa.",
-   "cuerpo": "Um plano financeiro de 5 anos tem três partes: onde você está hoje (diagnóstico), onde quer estar em 5 anos (objetivos com números) e como vai chegar lá (o que fazer a cada ano).\n\nNão precisa ser perfeito. Precisa existir.\n\nRevise o plano uma vez por ano e ajuste conforme o que aconteceu. A vida muda, o plano também.\n\nEste é o último passo da Academia Hendy. Se chegou até aqui, você já tem uma base que pouca gente se dá ao trabalho de construir.",
+   "cuerpo": "Um plano financeiro de 5 anos tem três partes: onde você está hoje (diagnóstico), onde quer estar em 5 anos (objetivos com números) e como vai chegar lá (o que fazer a cada ano).\n\nNão precisa ser perfeito. Precisa existir.\n\nRevise o plano uma vez por ano e ajuste conforme o que aconteceu. A vida muda, o plano também.\n\nEste é o último passo da Academia Tataí. Se chegou até aqui, você já tem uma base que pouca gente se dá ao trabalho de construir.",
    "dato": "Para juntar R$ 60.000 em 5 anos, são R$ 1.000 por mês. Dividindo assim, já dá para planejar.",
    "accion": "Este mês, escreva no papel: onde você está hoje em dinheiro, onde quer estar em 5 anos, e uma ação concreta para o próximo mês.",
    "quiz": {

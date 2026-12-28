@@ -18,11 +18,11 @@ export async function probarPin(pin) {
   const mal = p.mal + 1, seg = mal % 5 ? 0 : Math.min(900, 30 * 2 ** (mal / 5 - 1));
   guardar({ ...p, mal, hasta: seg ? Date.now() + seg * 1000 : 0 }); return { ok: false, espera: seg };
 }
-// Huella o cara: la verifica el propio teléfono. Hendy nunca la ve ni la guarda.
+// Huella o cara: la verifica el propio teléfono. Tataí nunca la ve ni la guarda.
 export const hayHuella = async () => { try { return !!(await window.PublicKeyCredential?.isUserVerifyingPlatformAuthenticatorAvailable?.()); } catch { return false; } };
 const azar = () => crypto.getRandomValues(new Uint8Array(32));
 export async function activarHuella(nombre) {
-  const c = await navigator.credentials.create({ publicKey: { challenge: azar(), rp: { name: "Hendy" }, user: { id: crypto.getRandomValues(new Uint8Array(16)), name: nombre || "Hendy", displayName: nombre || "Hendy" }, pubKeyCredParams: [{ type: "public-key", alg: -7 }, { type: "public-key", alg: -257 }], authenticatorSelection: { authenticatorAttachment: "platform", userVerification: "required", residentKey: "discouraged" }, timeout: 60000 } });
+  const c = await navigator.credentials.create({ publicKey: { challenge: azar(), rp: { name: "Tataí" }, user: { id: crypto.getRandomValues(new Uint8Array(16)), name: nombre || "Tataí", displayName: nombre || "Tataí" }, pubKeyCredParams: [{ type: "public-key", alg: -7 }, { type: "public-key", alg: -257 }], authenticatorSelection: { authenticatorAttachment: "platform", userVerification: "required", residentKey: "discouraged" }, timeout: 60000 } });
   guardar({ ...leerPin(), huella: b64(c.rawId) });
 }
 export const quitarHuella = () => { const { huella, ...p } = leerPin(); guardar(p); };

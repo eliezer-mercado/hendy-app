@@ -72,7 +72,7 @@ export default function Inicio() {
     ahorro: [t("Sumá aportes a tus metas. El máximo llega con 3 meses de gastos guardados.", "Guarde dinheiro nas suas metas. O máximo chega com 3 meses de gastos guardados."), "plan"],
     deudas: [t("Cargá tus deudas y seguí el plan para bajar las cuotas.", "Cadastre suas dívidas e siga o plano para baixar as parcelas."), "plan-deudas"],
     aprende: [t("Cada lección aprobada suma.", "Cada lição aprovada soma."), "academia"],
-    constancia: [t("Usá Hendy 10 días de los últimos 14.", "Use a Hendy 10 dias dos últimos 14."), "gastos"],
+    constancia: [t("Usá Tataí 10 días de los últimos 14.", "Use o Tataí 10 dias dos últimos 14."), "gastos"],
   };
   const FRASE = {
     fuego: t("Tu mes está hendy. Bajá el ritmo y la llama baja.", "Seu mês está em chamas. Diminua o ritmo e a chama baixa."),
@@ -128,12 +128,12 @@ export default function Inicio() {
         {Number(hoy.slice(8)) <= 10 && cierre(e, movs, previo, hoy).vale && <button className="panel todo aviso-cierre" onClick={() => setCie(true)}><span className="icat"><CalendarCheck size={22} /></span><span><b>{t(`Ya está tu cierre de ${nombreMes(previo, e.lang)}`, `Já saiu seu fechamento de ${nombreMes(previo, e.lang)}`)}</b><small>{t("Cómo te fue y qué cambió", "Como foi e o que mudou")}</small></span></button>}
         {prox.length > 0 && <section className="panel todo"><div className="entre"><h2>{t("Pagos que vencen", "Pagamentos que vencem")}</h2><button className="enlace" onClick={() => ir("plan-fijos")}>{t("Ver todos", "Ver todos")}</button></div><ListaPagos lista={prox} /></section>}
         {!EN_ARTIFACT && !demo && !cuenta && !sinCta && (e.diasGasto || []).length >= 2 && <section className="panel todo"><h2>{t("Que no se pierda lo que anotaste", "Não perca o que você anotou")}</h2><p>{t(`Con una cuenta gratis tenés tus datos en cualquier teléfono, y probás Pro ${PRO.regalo} días.`, `Com uma conta grátis você tem seus dados em qualquer celular e testa o Pro por ${PRO.regalo} dias.`)}</p><button className="btn" onClick={abrirCuenta}><CloudUpload size={20} />{t("Crear mi cuenta", "Criar minha conta")}</button> <button className="enlace" onClick={() => { setSinCta(true); try { localStorage.setItem("hendy_sin_cuenta", "1"); } catch { /* sin acceso */ } }}>{t("Ahora no", "Agora não")}</button></section>}
-        {ins.length > 0 && <section className="todo"><h2>{t("Lo que Hendy ve en tus números", "O que a Hendy vê nos seus números")}</h2><ul className="avisos">{ins.map((a) => <li key={a.txt} className={a.tono}>{a.tono === "mal" ? <TriangleAlert size={20} /> : a.tono === "ojo" ? <Eye size={20} /> : <ThumbsUp size={20} />}<span>{a.txt}</span></li>)}</ul>{mal && <button className="btn" onClick={pedirPlan}>{t("Armar plan de recorte", "Montar plano de corte")}</button>}</section>}
+        {ins.length > 0 && <section className="todo"><h2>{t("Lo que Tataí ve en tus números", "O que o Tataí vê nos seus números")}</h2><ul className="avisos">{ins.map((a) => <li key={a.txt} className={a.tono}>{a.tono === "mal" ? <TriangleAlert size={20} /> : a.tono === "ojo" ? <Eye size={20} /> : <ThumbsUp size={20} />}<span>{a.txt}</span></li>)}</ul>{mal && <button className="btn" onClick={pedirPlan}>{t("Armar plan de recorte", "Montar plano de corte")}</button>}</section>}
 
         {r.presupuesto > 0 && r.gastos.length > 0 && <section className="panel"><h2>{r.proyeccion > r.presupuesto ? t("A este ritmo, el mes no cierra", "Nesse ritmo, o mês não fecha") : t("A este ritmo, el mes cierra", "Nesse ritmo, o mês fecha")}</h2><Curva r={r} /></section>}
 
         <section className="panel">
-          <h2>{t("Tu Hendy Score", "Seu Hendy Score")}</h2>
+          <h2>{t("Tu Score", "Seu Score")}</h2>
           <div className="score"><Anillo n={p.total}><strong>{p.total}</strong><small>/100</small></Anillo>
             <div><p className="niv">{nv[e.lang]}</p>{p.partes.map((x) => <div className="parte" key={x.id}><span>{PARTES[x.id][e.lang === "pt" ? 1 : 0]}</span><span>{x.pts}/{x.max}</span><Barra pct={x.f * 100} /></div>)}</div></div>
           <button className="enlace" onClick={() => ir(TIPS[floja.id][1])}>{t("Para subir: ", "Para subir: ")}{TIPS[floja.id][0]}</button>

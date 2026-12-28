@@ -47,7 +47,7 @@ function resumenCoach(e, movs, hoy) {
     "gastos fijos sin pagar este mes: " + (vencimientos(e, movs, hoy).filter((x) => !x.pagado).slice(0, 10).map((x) => `${cat(x.cat).es} ${$(x.monto)} el ${x.dia}`).join(", ") || "ninguno cargado"),
     "le deben: " + (cobros(e, hoy).lista.slice(0, 6).map((x) => `${x.clase} ${$(x.saldo)}${x.atraso > 0 ? `, atrasado ${x.atraso} días` : ""}`).join("; ") || "nada cargado"),
     "deudas: " + (e.deudas.slice(0, 8).map((d, i) => `deuda ${i + 1}: saldo ${$(d.saldo)} al ${d.tasa}% anual, cuota ${$(d.min)}`).join("; ") || "ninguna cargada") + (p && !p.nunca ? `; termina en ${p.meses} meses` : p ? "; las cuotas no cubren los intereses" : ""),
-    `diagnóstico: situación ${q.situacion || "-"}, deudas ${q.deuda || "-"}, objetivo ${q.meta || "-"}; puntaje Hendy ${puntaje(e, movs, hoy).total}/100`].join(". ");
+    `diagnóstico: situación ${q.situacion || "-"}, deudas ${q.deuda || "-"}, objetivo ${q.meta || "-"}; puntaje ${puntaje(e, movs, hoy).total}/100`].join(". ");
 }
 
 export default function App({ previo }) {
@@ -69,7 +69,7 @@ export default function App({ previo }) {
   useEffect(() => { if (real.e.ts) guardar(real); nube.current?.(real); }, [real]);
   useEffect(() => { if (EN_ARTIFACT) conectarNube((x) => x && setReal((d) => unir(d, x))).then((f) => { nube.current = f; if (f) f(dRef.current); }).catch(() => {}); }, []);
   // Versión nueva: si la app está en segundo plano se recarga sola; si la estás usando, avisa y espera tu toque.
-  const avisarRef = useRef(); avisarRef.current = () => setToast({ txt: t("Hay una versión nueva de Hendy", "Há uma versão nova da Hendy"), accion: [t("Actualizar", "Atualizar"), () => location.reload()] });
+  const avisarRef = useRef(); avisarRef.current = () => setToast({ txt: t("Hay una versión nueva de Tataí", "Há uma versão nova do Tataí"), accion: [t("Actualizar", "Atualizar"), () => location.reload()] });
   useEffect(() => {
     const sw = !EN_ARTIFACT && navigator.serviceWorker; if (!sw) return;
     let habia = !!sw.controller, nueva = false;
@@ -167,9 +167,9 @@ export default function App({ previo }) {
   return <Ctx.Provider value={v}><Red>
     {!listo || preg ? <Bienvenida soloPreguntas={preg} onFin={() => { setPreg(false); scrollTo(0, 0); }} /> : <div className="app">
       <a className="salto" href="#inicio" onClick={(ev) => { ev.preventDefault(); document.querySelector("main").focus(); }}>{t("Ir al contenido", "Ir ao conteúdo")}</a>
-      <header className="barra-top"><button className="logo" onClick={() => ir("inicio")}><Marca />hendy</button>
+      <header className="barra-top"><button className="logo" onClick={() => ir("inicio")}><Marca />tataí</button>
         <nav aria-label={t("Secciones", "Seções")}>{NAV.map(([id, I, l]) => <button key={id} aria-current={tab === id ? "page" : undefined} onClick={() => ir(id)}><i><I size={22} strokeWidth={1.9} /></i><span>{l}</span></button>)}</nav>
-        <span className="racha" title={t("Días seguidos usando Hendy", "Dias seguidos usando a Hendy")}><Flame size={17} />{n}<span className="oculto"> {t("días seguidos", "dias seguidos")}</span></span>
+        <span className="racha" title={t("Días seguidos usando Tataí", "Dias seguidos usando o Tataí")}><Flame size={17} />{n}<span className="oculto"> {t("días seguidos", "dias seguidos")}</span></span>
         <button className="redondo" aria-label={t("Perfil", "Perfil")} aria-current={tab === "perfil" ? "page" : undefined} onClick={() => ir("perfil")}><UserRound size={20} /></button></header>
       {demo && <div className="demo"><span>{t("Datos de ejemplo, no se guardan", "Dados de exemplo, não são salvos")}</span><button onClick={v.salirDemo}>{t("Usar los míos", "Usar os meus")}</button></div>}
       <main tabIndex={-1}><P key={tab} /></main>

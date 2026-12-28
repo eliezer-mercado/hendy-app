@@ -1,4 +1,4 @@
-// Toda la matemática de Hendy. Funciones puras, con pruebas en tests/calculos.test.js
+// Toda la matemática de Tataí. Funciones puras, con pruebas en tests/calculos.test.js
 import { CATEGORIAS, cat } from "../data/categorias.js";
 import { LECCIONES } from "../data/lecciones.js";
 import { TEMAS } from "../data/meses.js";

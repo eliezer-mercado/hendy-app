@@ -64,7 +64,7 @@ function leerDatos() {
   // El cupo del Coach es por teléfono, no por perfil.
   const cupo = leer("hendy_coach"), con = (d) => (cupo && cupo.mes && (cupo.mes !== d.e.coach.mes || cupo.n > d.e.coach.n) ? { ...d, e: { ...d.e, coach: cupo } } : d);
   if (g && g.e) {
-    // Quien ya usaba Hendy conserva para el premio semanal los días en que anotó.
+    // Quien ya usaba Tataí conserva para el premio semanal los días en que anotó.
     const diasGasto = g.e.diasGasto || [...new Set((g.movs || []).filter((m) => m.tipo === "g" && !m.del && m.ts > 1e12).map((m) => iso(new Date(m.ts))))].sort();
     return con({ e: { ...vacio(), ...g.e, diasGasto }, movs: g.movs || [] });
   }

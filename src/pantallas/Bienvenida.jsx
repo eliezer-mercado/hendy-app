@@ -22,5 +22,5 @@ export default function Bienvenida({ soloPreguntas, onFin }) {
   const d = diagnostico(r, e.lang);
   const fin = () => { set((s) => ({ respuestas: r, nombre: nombre.trim() || s.nombre, ...(soloPreguntas ? {} : { ingreso: ing, ahorroPct: pct, limites: ing ? limitesSugeridos(ing * (1 - pct / 100), MONEDAS[s.moneda].paso) : {} }) })); onFin(); };
   return <main className="ancho lectura"><button className="enlace" onClick={atras}><ArrowLeft size={18} />{t("Volver", "Voltar")}</button><p className="nota">{t("Tu diagnóstico", "Seu diagnóstico")}</p><h1>{d.titulo}</h1><p className="gancho">{d.resumen}</p>
-    <h2>{t("Lo que tenés a favor", "O que você tem a favor")}</h2><p>{d.fortaleza}</p><h2>{t("A qué prestarle atención", "No que prestar atenção")}</h2><p>{d.riesgo}</p><aside><h2>{t("Tu primer paso", "Seu primeiro passo")}</h2><p>{d.primer_paso}</p></aside><button className="btn" onClick={fin}>{t("Entrar a Hendy", "Entrar na Hendy")}</button></main>;
+    <h2>{t("Lo que tenés a favor", "O que você tem a favor")}</h2><p>{d.fortaleza}</p><h2>{t("A qué prestarle atención", "No que prestar atenção")}</h2><p>{d.riesgo}</p><aside><h2>{t("Tu primer paso", "Seu primeiro passo")}</h2><p>{d.primer_paso}</p></aside><button className="btn" onClick={fin}>{t("Entrar a Tataí", "Entrar no Tataí")}</button></main>;
 }
