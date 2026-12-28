@@ -45,7 +45,7 @@ export function Semanal() {
   return <section className="panel semanal"><h2>{s.ganada ? t("Ganaste la lección de la semana", "Você ganhou a lição da semana") : t("Tu lección de la semana", "Sua lição da semana")}</h2>
     <div className="puntitos" role="img" aria-label={t(`${n} de ${DIAS_PREMIO} días`, `${n} de ${DIAS_PREMIO} dias`)}>{Array.from({ length: DIAS_PREMIO }, (_, i) => <i key={i} className={i < n || s.ganada ? "on" : ""}>{i < n || s.ganada ? <Check size={18} /> : i + 1}</i>)}</div>
     {s.ganada ? <><p>{t("Anotaste gastos 3 días. El lunes empieza la próxima.", "Você anotou gastos em 3 dias. Na segunda começa a próxima.")}</p><button className="btn" onClick={() => ir("academia", ult.id)}>{ult[e.lang].titulo}</button></>
-      : <><p>{t(`Anotá gastos en ${DIAS_PREMIO} días de esta semana y se abre `, `Anote gastos em ${DIAS_PREMIO} dias desta semana e você abre `)}<b>{prox[e.lang].titulo}</b>. {t(`Vas ${n} de ${DIAS_PREMIO}.`, `Você tem ${n} de ${DIAS_PREMIO}.`)}</p><button className="btn sec" onClick={() => abrirMov()}>{t("Anotar gasto", "Anotar gasto")}</button></>}
+      : <><p>{t(`Anotá gastos en ${DIAS_PREMIO} días de esta semana y se abre `, `Anote gastos em ${DIAS_PREMIO} dias desta semana e você abre `)}<b>{prox[e.lang].titulo}</b>. {t(`Vas ${n} de ${DIAS_PREMIO}.`, `Você tem ${n} de ${DIAS_PREMIO}.`)}</p><button className="btn sec" onClick={() => abrirMov()}>{t("Anotar gasto", "Registrar gasto")}</button></>}
   </section>;
 }
 

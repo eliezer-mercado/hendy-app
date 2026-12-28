@@ -106,7 +106,7 @@ export default function Inicio() {
               <p className="sube">{H[0]}</p>
               <h1 className="cifra">{$(H[1])}</h1>
               <p className="frase">{H[2]}</p>
-              <button className="btn" onClick={() => abrirMov()}><Plus size={20} />{t("Anotar gasto", "Anotar gasto")}</button>
+              <button className="btn" onClick={() => abrirMov()}><Plus size={20} />{t("Anotar gasto", "Registrar gasto")}</button>
             </>}
           </div>
         </div>
