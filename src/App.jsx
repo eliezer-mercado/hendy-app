@@ -179,11 +179,11 @@ export default function App({ previo }) {
     </div>}
     {mov && listo && <HojaMov mov={mov} onCerrar={() => setMov(null)} />}
     {verCuenta && <Cuenta onCerrar={() => setVerCuenta(false)} />}
-    {apagada && <Hoja titulo={t("¡Embogue!", "Embogue!")} onCerrar={() => setApagada(null)}><div className="embogue">
+    {apagada && <Hoja titulo={t("¡Rembogue!", "Rembogue!")} onCerrar={() => setApagada(null)}><div className="embogue">
       <div className="e-escena" aria-hidden="true"><svg className="e-llama" viewBox="-100 -300 210 305"><path fill="#ff5533" d="M0 0C-62 0-92-42-88-92c3-40 30-58 34-98 22 14 30 34 30 54 22-28 26-72 6-112 66 24 116 88 110 158C88-34 56 0 0 0Z" /></svg><Robot animo="feliz" size={128} /></div>
       <h3>{t("Apagaste ", "Você apagou ")}{apagada.nombre}</h3>
       <p>{apagada.quedan ? t(apagada.quedan === 1 ? "Un incendio menos. Te queda una deuda por apagar." : `Un incendio menos. Te quedan ${apagada.quedan} deudas por apagar.`, apagada.quedan === 1 ? "Um incêndio a menos. Falta apagar uma dívida." : `Um incêndio a menos. Faltam ${apagada.quedan} dívidas para apagar.`) : t("Era la última. Ya no te queda ninguna deuda anotada.", "Era a última. Você não tem mais nenhuma dívida anotada.")}</p>
-      <small>{t("Embogue: «apagalo» en guaraní.", "Embogue: «apague» em guarani.")}</small>
+      <small>{t("Rembogue: «lo apagaste» en guaraní.", "Rembogue: «você apagou» em guarani.")}</small>
       <button className="btn" onClick={() => setApagada(null)}>{t("Seguir", "Continuar")}</button>
       <button className="enlace" onClick={() => { apagada.deshacer(); setApagada(null); }}>{t("Deshacer el pago", "Desfazer o pagamento")}</button></div></Hoja>}
     <div className="toast" role="status">{toast && <div><span>{toast.txt}</span>{toast.deshacer && <button onClick={() => { toast.deshacer(); setToast(null); }}>{t("Deshacer", "Desfazer")}</button>}{toast.accion && <button onClick={() => { toast.accion[1](); setToast(null); }}>{toast.accion[0]}</button>}</div>}</div>
