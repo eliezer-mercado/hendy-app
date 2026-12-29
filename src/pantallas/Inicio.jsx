@@ -6,6 +6,7 @@ import Tablero, { Anillo } from "./Tablero.jsx";
 import { ListaPagos } from "./Fijos.jsx";
 import Cierre from "./Cierre.jsx";
 import Caja from "./Caja.jsx";
+import Cuadrar from "./Cuadrar.jsx";
 import { acumulado, avisos, cierre, deBase, enMano, porEntrar, semana, limitesSugeridos, nivel, proximaLeccion, puntaje, temaDe, resumenMes, vencimientos } from "../lib/calculos.js";
 import { MONEDAS, plata } from "../lib/dinero.js";
 import { diaRelativo, fechaCorta, mesDe, nombreMes, sumarMeses } from "../lib/fecha.js";
@@ -113,6 +114,7 @@ export default function Inicio() {
       </section>
 
       <div className="ancho cuerpo panelgrid">
+        {!sin && !mano && <Cuadrar falta={falta} />}
         {!sin && falta > 0 && <Caja falta={falta} mano={mano} />}
         {!sin && <section className="panel mes">
           <p><b>{Math.round(usado * 100)}%</b> {t("de tu mes usado, y va el", "do seu mês usado, e já passou")} <b>{Math.round((r.dia / r.dias) * 100)}%</b> {t("de", "de")} {nombreMes(hoy, e.lang)}</p>

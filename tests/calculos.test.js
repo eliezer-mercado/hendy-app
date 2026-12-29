@@ -228,3 +228,14 @@ test("deuda que empieza más adelante: no suma ni figura atrasada hasta su mes",
   assert.equal(c.proximaCuota({ ...d, dia: 31, desde: "2027-02" }, "2026-12-29"), "2027-02-28");
   const vieja = { ...d, desde: undefined }; assert.equal(vencimientos({ ...e, deudas: [vieja] }, [], "2026-12-29")[0].faltan, -21);
 });
+
+test("¿cuadra con tu banco?: cuenta desde el día que se cargó la plata", () => {
+  const H = "2026-12-20", m = (id, monto, fecha, tipo = "g") => ({ id, tipo, monto, cat: tipo === "g" ? "comida" : "sueldo", fecha, nota: "", ts: 1 });
+  const antes = [m("a", 50000, "2026-12-18"), m("b", 20000, H)], cu = c.contar(antes, 1000000, H);
+  assert.equal(c.esperado(cu, antes), 1000000);
+  assert.equal(c.esperado(cu, [...antes, m("c", 30000, "2026-12-19")]), 1000000); // un gasto viejo ya estaba en el saldo
+  assert.equal(c.esperado(cu, [...antes, m("d", 15000, H), m("e", 5000, "2026-12-22"), m("i", 200000, "2026-12-23", "i")]), 1180000);
+  assert.equal(c.esperado(cu, [antes[0], { ...antes[1], del: true }]), 1020000); // borrar uno de ese día devuelve la plata
+  assert.equal(c.esperado(c.contar(antes, 3000000, H, 2500000), [...antes, m("s", 2500000, H, "i")]), 3000000); // el sueldo que ya estaba no se suma dos veces
+  assert.deepEqual(c.cuadra(1000000, 955000), { dif: -45000, bien: false }); assert.equal(c.cuadra(1000000, 1000800).bien, true); assert.equal(c.cuadra(100.1, 98.5, 2).dif, -1.6);
+});

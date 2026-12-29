@@ -28,7 +28,7 @@ export const vacio = () => ({
   v: 6, ts: 0, lang: "es", moneda: "PYG", nombre: "", respuestas: null, ingreso: 0, ahorroPct: 10, ritmo: "mes",
   limites: {}, metas: [], deudas: [], fijos: [], extraDeuda: 0, lecciones: [], dias: [], mision: "", xp: 0,
   proHasta: 0, coach: { mes: "", n: 0 }, chat: [], tasas: null, leccionIA: null,
-  diasGasto: [], premios: [], cierres: {}, elegidas: {}, repaso: "", caja: null, cobros: [],
+  diasGasto: [], premios: [], cierres: {}, elegidas: {}, repaso: "", caja: null, cuenta: null, cobros: [],
 });
 
 // Trae los datos de la versión anterior sin borrarlos: hendy_v5 queda intacto como respaldo.
@@ -140,6 +140,7 @@ export function validarRespaldo(txt) {
       diasGasto: lista(e.diasGasto).filter((f) => F.test(f)), elegidas: Object.fromEntries(Object.entries(e.elegidas || {}).filter(([k]) => /^\d{4}-\d{2}$/.test(k)).map(([k, v]) => [k, num(v)])),
       cobros: lista(e.cobros).map((x) => ({ id: str(x.id) || nuevoId(), quien: str(x.quien), clase: ["sueldo", "cliente", "prestamo"].includes(x.clase) ? x.clase : "prestamo", saldo: num(x.saldo), fecha: F.test(x.fecha) ? x.fecha : "" })),
       caja: e.caja && F.test(e.caja.cobro) ? { n: num(e.caja.n), neto: num(e.caja.neto), cobro: e.caja.cobro } : null,
+      cuenta: e.cuenta && F.test(e.cuenta.fecha) ? { n: num(e.cuenta.n), dia: Number(e.cuenta.dia) || 0, fecha: e.cuenta.fecha, visto: F.test(e.cuenta.visto) ? e.cuenta.visto : e.cuenta.fecha } : null,
       premios: [...new Set(lista(e.premios).filter((f) => F.test(f)))].slice(0, 16),
     },
     movs: d.movs.filter((m) => m && F.test(m.fecha) && num(m.monto) > 0).map((m) => ({ id: str(m.id) || nuevoId(), tipo: m.tipo === "i" ? "i" : "g", monto: num(m.monto), cat: str(m.cat), fecha: m.fecha, nota: str(m.nota), ts: num(m.ts) || 1, ...(typeof m.aparte === "boolean" ? { aparte: m.aparte } : {}), ...(m.deuda ? { deuda: { id: str(m.deuda.id), capital: num(m.deuda.capital) } } : {}), ...(m.fijo ? { fijo: str(m.fijo) } : {}), ...(m.cobro ? { cobro: str(m.cobro) } : {}), ...(m.orig && MON.includes(m.orig.mon) ? { orig: { mon: m.orig.mon, n: num(m.orig.n), t: num(m.orig.t) } } : {}), ...(m.del ? { del: true } : {}) })),

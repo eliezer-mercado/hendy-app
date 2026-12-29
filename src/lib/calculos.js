@@ -46,6 +46,11 @@ export function fuentes(movs, mes) {
 }
 export const porEntrar = (r) => Math.max(0, r.ingreso - r.entro - r.adelantado);
 export const neto = (movs) => suma(vivos(movs), (m) => (m.tipo === "i" ? m.monto : -m.monto));
+// Toda la plata que la persona dijo tener un día. Lo de días anteriores ya estaba en ese número; de ese mismo día cuenta solo lo que cambie después.
+export const contar = (movs, n, hoy = iso(), extra = 0) => ({ n, dia: neto(movs.filter((m) => m.fecha === hoy)) + extra, fecha: hoy, visto: hoy });
+export const esperado = (c, movs) => c.n + neto(movs.filter((m) => m.fecha >= c.fecha)) - c.dia;
+// Unos guaraníes de diferencia no importan: se da por bueno hasta 1.000 (o 1 en monedas con centavos).
+export function cuadra(debe, real, dec = 0) { const k = 10 ** dec, dif = Math.round((real - debe) * k) / k; return { dif, bien: Math.abs(dif) <= (dec ? 1 : 1000) }; }
 // Mientras falta cobrar, el día se calcula con la plata que la persona dijo tener, más y menos lo que anotó después.
 export function enMano(e, movs, r, hoy = iso()) {
   const c = e.caja;
