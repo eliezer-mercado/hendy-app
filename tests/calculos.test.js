@@ -223,6 +223,10 @@ test("deuda que empieza más adelante: no suma ni figura atrasada hasta su mes",
   assert.equal(vencimientos(e, [], "2027-01-10")[0].faltan, -2);
   assert.equal(c.planDeudas([d], 0, "avalancha", "2026-12-29").meses, 5);
   assert.equal(c.planDeudas([{ ...d, desde: "2027-03" }], 0, "avalancha", "2026-12-29").meses, 7);
+  // la cuota de este mes, si todavía no se pagó, cuenta: 5 cuotas desde enero terminan en mayo se mire cuando se mire
+  assert.equal(c.planDeudas([d], 0, "avalancha", "2027-01-05").meses, 4);
+  assert.equal(c.planDeudas([c.pagarCuota(d, 246000, "2027-01").deuda], 0, "avalancha", "2027-01-08").meses, 4);
+  assert.equal(c.planDeudas([{ ...d, saldo: 200000 }], 0, "avalancha", "2027-01-05").meses, 0);
   const antes = c.pagarCuota(d, 246000, "2026-12").deuda; assert.equal(antes.desde, "2027-02"); assert.equal(c.proximaCuota(antes, "2026-12-29"), "2027-02-08");
   const enMes = c.pagarCuota(d, 246000, "2027-01").deuda; assert.equal(enMes.desde, "2027-01"); assert.equal(c.proximaCuota(enMes, "2027-01-08"), "2027-02-08");
   assert.equal(c.proximaCuota({ ...d, dia: 31, desde: "2027-02" }, "2026-12-29"), "2027-02-28");

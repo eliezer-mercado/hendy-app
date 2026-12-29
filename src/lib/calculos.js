@@ -179,6 +179,12 @@ export function planDeudas(deudas, extra = 0, orden = "avalancha", hoy = "") {
   const pago = suma(ds, (d) => d.min) + extra;
   const salida = [];
   let intereses = 0, mes = 0;
+  // Mes 0: la cuota de este mes que todavía no se pagó, con su interés (igual que pagarCuota).
+  if (hoy) ds.forEach((d) => {
+    if (mesDe(proximaCuota(d, hoy)) !== mesDe(hoy)) return;
+    const i = (d.saldo * (d.tasa || 0)) / 1200; intereses += i; d.saldo = Math.max(0, d.saldo + i - d.min);
+    if (d.saldo <= 0.005) { d.saldo = 0; salida.push({ id: d.id, nombre: d.nombre, mes: 0 }); }
+  });
   while (ds.some((d) => d.saldo > 0) && mes < 600) {
     mes++;
     const m = hoy && sumarMeses(mesDe(hoy), mes), ya = (d) => !m || empezo(d, m);
