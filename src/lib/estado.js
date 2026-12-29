@@ -134,7 +134,7 @@ export function validarRespaldo(txt) {
       ingreso: num(e.ingreso), ahorroPct: Math.min(80, Math.max(0, num(e.ahorroPct))), ritmo: e.ritmo === "semana" ? "semana" : "mes", extraDeuda: num(e.extraDeuda), xp: num(e.xp),
       limites: Object.fromEntries(Object.entries(e.limites || {}).map(([k, v]) => [str(k), num(v)])),
       metas: lista(e.metas).map((m) => ({ id: str(m.id) || nuevoId(), nombre: str(m.nombre), objetivo: num(m.objetivo) || 1, base: num(m.base), fecha: F.test(m.fecha) ? m.fecha : "", aportes: lista(m.aportes).map((a) => ({ f: str(a.f), m: num(a.m) })) })),
-      deudas: lista(e.deudas).map((x) => ({ id: str(x.id) || nuevoId(), nombre: str(x.nombre), saldo: num(x.saldo), tasa: num(x.tasa), min: num(x.min), ultPago: str(x.ultPago), ...(num(x.dia) ? { dia: dia(x.dia) } : {}) })),
+      deudas: lista(e.deudas).map((x) => ({ id: str(x.id) || nuevoId(), nombre: str(x.nombre), saldo: num(x.saldo), tasa: num(x.tasa), min: num(x.min), ultPago: str(x.ultPago), ...(num(x.dia) ? { dia: dia(x.dia) } : {}), ...(/^\d{4}-\d{2}$/.test(x.desde) ? { desde: x.desde } : {}) })),
       fijos: lista(e.fijos).map((x) => ({ id: str(x.id) || nuevoId(), nombre: str(x.nombre), monto: num(x.monto), cat: str(x.cat) || "otros", dia: dia(x.dia), ...(x.listo ? { listo: str(x.listo) } : {}) })),
       lecciones: lista(e.lecciones).map(num).filter((n) => Number.isInteger(n) && n >= 1 && n <= 999), dias: lista(e.dias).filter((f) => F.test(f)),
       diasGasto: lista(e.diasGasto).filter((f) => F.test(f)), elegidas: Object.fromEntries(Object.entries(e.elegidas || {}).filter(([k]) => /^\d{4}-\d{2}$/.test(k)).map(([k, v]) => [k, num(v)])),

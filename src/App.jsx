@@ -4,7 +4,7 @@ import { Ctx, EN_ARTIFACT } from "./ctx.js";
 import { Hoja, Marca } from "./componentes.jsx";
 import Robot from "./Robot.jsx";
 import { cargar, conectarNube, ejemplo, guardar, nuevoId, perfilActivo, quitarPerfil, unir, vacio } from "./lib/estado.js";
-import { cobros, enMano, movCobro, porEntrar, abiertas, anotarDia, avanceMeta, esAparte, pagarCuota, planDeudas, proximaLeccion, puntaje, racha, resumenMes, vencimientos } from "./lib/calculos.js";
+import { cobros, enMano, movCobro, porEntrar, abiertas, anotarDia, avanceMeta, esAparte, pagarCuota, planDeudas, proximaCuota, proximaLeccion, puntaje, racha, resumenMes, vencimientos } from "./lib/calculos.js";
 import { iso, mesDe } from "./lib/fecha.js";
 import { MONEDAS, plata } from "./lib/dinero.js";
 import { cat } from "./data/categorias.js";
@@ -40,14 +40,14 @@ const TABS = ["inicio", "gastos", "plan", "academia", "coach", "perfil", "pro", 
 const deHash = () => { const [a, b] = location.hash.slice(1).split("-"); return TABS.includes(a) ? [a, b || ""] : ["inicio", ""]; };
 
 function resumenCoach(e, movs, hoy) {
-  const $ = (n) => plata(n, e.moneda).replace(/\u00a0/g, " "), r = resumenMes(e, movs, hoy), p = planDeudas(e.deudas, e.extraDeuda), q = e.respuestas || {}, mano = enMano(e, movs, r, hoy);
+  const $ = (n) => plata(n, e.moneda).replace(/\u00a0/g, " "), r = resumenMes(e, movs, hoy), p = planDeudas(e.deudas, e.extraDeuda, "avalancha", hoy), q = e.respuestas || {}, mano = enMano(e, movs, r, hoy);
   return [`fecha ${hoy}; moneda ${e.moneda}`, r.ingreso ? `ingreso mensual ${$(r.ingreso)}, quiere ahorrar ${e.ahorroPct}%, gastado este mes ${$(r.gastado)}, proyección ${$(r.proyeccion)}, límite ${$(r.presupuesto)}` : "sin ingreso cargado",
     ...(porEntrar(r) > 0 ? [`de ese ingreso todavía no cobró ${$(porEntrar(r))}` + (mano ? `; hoy tiene ${$(mano.tiene)} para vivir hasta el ${mano.cobro}` : "")] : []),
     "por categoría: " + (Object.entries(r.porCat).map(([k, v]) => `${cat(k).es} ${$(v)}${e.limites[k] ? " de " + $(e.limites[k]) : ""}`).join(", ") || "sin gastos"),
     "metas: " + (e.metas.slice(0, 6).map((m, i) => { const a = avanceMeta(m, hoy); return `meta ${i + 1}: ${$(a.tiene)} de ${$(m.objetivo)}`; }).join("; ") || "ninguna"),
     "gastos fijos sin pagar este mes: " + (vencimientos(e, movs, hoy).filter((x) => !x.pagado).slice(0, 10).map((x) => `${cat(x.cat).es} ${$(x.monto)} el ${x.dia}`).join(", ") || "ninguno cargado"),
     "le deben: " + (cobros(e, hoy).lista.slice(0, 6).map((x) => `${x.clase} ${$(x.saldo)}${x.atraso > 0 ? `, atrasado ${x.atraso} días` : ""}`).join("; ") || "nada cargado"),
-    "deudas: " + (e.deudas.slice(0, 8).map((d, i) => `deuda ${i + 1}: saldo ${$(d.saldo)} al ${d.tasa}% anual, cuota ${$(d.min)}`).join("; ") || "ninguna cargada") + (p && !p.nunca ? `; termina en ${p.meses} meses` : p ? "; las cuotas no cubren los intereses" : ""),
+    "deudas: " + (e.deudas.slice(0, 8).map((d, i) => `deuda ${i + 1}: saldo ${$(d.saldo)} al ${d.tasa}% anual, cuota ${$(d.min)}${d.dia ? `, próxima el ${proximaCuota(d, hoy)}` : ""}`).join("; ") || "ninguna cargada") + (p && !p.nunca ? `; termina en ${p.meses} meses` : p ? "; las cuotas no cubren los intereses" : ""),
     `diagnóstico: situación ${q.situacion || "-"}, deudas ${q.deuda || "-"}, objetivo ${q.meta || "-"}; puntaje ${puntaje(e, movs, hoy).total}/100`].join(". ");
 }
 

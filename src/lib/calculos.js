@@ -12,13 +12,20 @@ export const vivos = (movs) => movs.filter((m) => !m.del);
 
 export const esAparte = (m) => m.aparte ?? m.cat !== "sueldo";
 
+// Una deuda puede empezar a pagarse más adelante: desde es el mes ("2027-01") de la primera cuota.
+export const empezo = (d, mes) => !d.desde || d.desde <= mes;
+export function proximaCuota(d, hoy = iso()) {
+  if (!(d.dia > 0)) return "";
+  const act = mesDe(hoy), mes = !empezo(d, act) ? d.desde : d.ultPago === act ? sumarMeses(act, 1) : act;
+  return mes + "-" + String(Math.min(d.dia, diasDelMes(mes))).padStart(2, "0");
+}
 // Gastos fijos del mes y cuotas con día de pago. Un fijo está pagado si hay un movimiento suyo este mes, o si se marcó a mano.
 export function vencimientos(e, movs, hoy = iso()) {
   const mes = mesDe(hoy), tope = diasDelMes(mes), pagos = new Set(vivos(movs).filter((m) => m.fijo && mesDe(m.fecha) === mes).map((m) => m.fijo));
   const de = (x, tipo, resto) => { const dia = Math.min(x.dia, tope); return { id: x.id, tipo, nombre: x.nombre, dia, fecha: mes + "-" + String(dia).padStart(2, "0"), faltan: dia - Number(hoy.slice(8, 10)), origen: x, ...resto }; };
   return [
     ...(e.fijos || []).map((f) => de(f, "fijo", { monto: f.monto, cat: f.cat, pagado: pagos.has(f.id) || f.listo === mes })),
-    ...e.deudas.filter((d) => d.dia > 0 && (d.saldo > 0 || d.ultPago === mes)).map((d) => de(d, "deuda", { monto: d.saldo > 0 ? Math.min(d.min, d.saldo) : d.min, cat: "deudas", pagado: d.ultPago === mes })),
+    ...e.deudas.filter((d) => d.dia > 0 && empezo(d, mes) && (d.saldo > 0 || d.ultPago === mes)).map((d) => de(d, "deuda", { monto: d.saldo > 0 ? Math.min(d.min, d.saldo) : d.min, cat: "deudas", pagado: d.ultPago === mes })),
   ].sort((a, b) => a.pagado - b.pagado || a.dia - b.dia);
 }
 
@@ -45,7 +52,7 @@ export function enMano(e, movs, r, hoy = iso()) {
   if (!c || !c.cobro || c.cobro <= hoy || porEntrar(r) <= 0) return null;
   const tiene = c.n + neto(movs) - c.neto, mes = mesDe(c.cobro), diaCobro = Number(c.cobro.slice(8, 10));
   const antes = vencimientos(e, movs, hoy).filter((v) => !v.pagado && v.fecha < c.cobro);
-  const otros = mes > mesDe(hoy) ? [...(e.fijos || []).map((f) => ({ dia: f.dia, monto: f.monto })), ...e.deudas.filter((d) => d.dia > 0 && d.saldo > 0).map((d) => ({ dia: d.dia, monto: Math.min(d.min, d.saldo) }))].filter((x) => x.dia < diaCobro) : [];
+  const otros = mes > mesDe(hoy) ? [...(e.fijos || []).map((f) => ({ dia: f.dia, monto: f.monto })), ...e.deudas.filter((d) => d.dia > 0 && d.saldo > 0 && empezo(d, mes)).map((d) => ({ dia: d.dia, monto: Math.min(d.min, d.saldo) }))].filter((x) => x.dia < diaCobro) : [];
   const reservado = suma(antes) + suma(otros), libre = tiene - reservado, dias = Math.round((deIso(c.cobro) - deIso(hoy)) / 864e5);
   return { tiene, reservado, libre, dias, cobro: c.cobro, hoyQueda: Math.max(0, (libre + r.gastadoHoy) / dias) - r.gastadoHoy, desdeManana: dias > 1 ? Math.max(0, libre / (dias - 1)) : 0 };
 }
@@ -156,7 +163,7 @@ export function racha(dias, hoy = iso()) {
 }
 
 // Interés simple mensual (tasa anual / 12) sobre saldo. orden: "avalancha" (tasa más alta) o "bola" (saldo más chico).
-export function planDeudas(deudas, extra = 0, orden = "avalancha") {
+export function planDeudas(deudas, extra = 0, orden = "avalancha", hoy = "") {
   const ds = deudas.filter((d) => d.saldo > 0).map((d) => ({ ...d }));
   if (!ds.length) return null;
   const pago = suma(ds, (d) => d.min) + extra;
@@ -164,10 +171,11 @@ export function planDeudas(deudas, extra = 0, orden = "avalancha") {
   let intereses = 0, mes = 0;
   while (ds.some((d) => d.saldo > 0) && mes < 600) {
     mes++;
-    let caja = pago;
+    const m = hoy && sumarMeses(mesDe(hoy), mes), ya = (d) => !m || empezo(d, m);
+    let caja = extra + suma(ds, (d) => (ya(d) ? d.min : 0));
     ds.forEach((d) => { if (d.saldo > 0) { const i = (d.saldo * (d.tasa || 0)) / 1200; d.saldo += i; intereses += i; } });
-    ds.forEach((d) => { if (d.saldo > 0) { const x = Math.min(d.saldo, d.min, caja); d.saldo -= x; caja -= x; } });
-    const cola = ds.filter((d) => d.saldo > 0.005).sort((a, b) => (orden === "bola" ? a.saldo - b.saldo : (b.tasa || 0) - (a.tasa || 0) || a.saldo - b.saldo));
+    ds.forEach((d) => { if (d.saldo > 0 && ya(d)) { const x = Math.min(d.saldo, d.min, caja); d.saldo -= x; caja -= x; } });
+    const cola = ds.filter((d) => d.saldo > 0.005 && ya(d)).sort((a, b) => (orden === "bola" ? a.saldo - b.saldo : (b.tasa || 0) - (a.tasa || 0) || a.saldo - b.saldo));
     for (const d of cola) { const x = Math.min(d.saldo, caja); d.saldo -= x; caja -= x; }
     ds.forEach((d) => { if (d.saldo <= 0.005 && !salida.some((s) => s.id === d.id)) { d.saldo = 0; salida.push({ id: d.id, nombre: d.nombre, mes }); } });
     if (mes === 599) return { nunca: true, pago };
@@ -180,7 +188,7 @@ export function pagarCuota(d, monto, mes, dec = 0) {
   const k = 10 ** dec, red = (n) => Math.round(n * k) / k;
   const interes = d.tasa > 0 && d.ultPago !== mes ? red((d.saldo * d.tasa) / 1200) : 0;
   const debe = red(d.saldo + interes), pago = Math.min(monto, debe), saldo = red(debe - pago);
-  return { deuda: { ...d, saldo, ultPago: mes }, interes, pago, debe, capital: red(d.saldo - saldo) };
+  return { deuda: { ...d, saldo, ultPago: mes, ...(d.desde > mes ? { desde: sumarMeses(d.desde, 1) } : {}) }, interes, pago, debe, capital: red(d.saldo - saldo) };
 }
 
 export function credito(P, anual, n) {

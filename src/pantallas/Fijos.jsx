@@ -4,9 +4,9 @@ import { CalendarClock, CalendarPlus, Check, Pencil, Plus } from "lucide-react";
 import { useHendy } from "../ctx.js";
 import { Hoja, IconoCat, Numero, Segmentos, Texto, Vacio } from "../componentes.jsx";
 import { CATEGORIAS } from "../data/categorias.js";
-import { vencimientos } from "../lib/calculos.js";
+import { empezo, proximaCuota, vencimientos } from "../lib/calculos.js";
 import { plata } from "../lib/dinero.js";
-import { mesDe, nombreMes } from "../lib/fecha.js";
+import { fechaCorta, mesDe, nombreMes } from "../lib/fecha.js";
 import { nuevoId } from "../lib/estado.js";
 import { bajar, calendario, reglaMensual } from "../lib/archivos.js";
 import { HojaPago } from "./Plan.jsx";
@@ -56,7 +56,8 @@ export default function Fijos() {
   const [ed, setEd] = useState(null);
   const l = vencimientos(e, movs, hoy), falta = l.filter((v) => !v.pagado).reduce((s, v) => s + v.monto, 0), total = l.reduce((s, v) => s + v.monto, 0);
   const prox = l.find((v) => !v.pagado);
-  const alCalendario = async () => { try { await bajar("tatai-vencimientos.ics", calendario(l.map((v) => ({ id: "fijo-" + v.id, titulo: t("Vence: ", "Vence: ") + v.nombre, dia: v.fecha, hora: "09:00", regla: reglaMensual(v.origen.dia), aviso: "-P1D" }))), "text/calendar"); avisar(t("Abrí el archivo descargado y tocá Guardar.", "Abra o arquivo baixado e toque em Salvar.")); } catch { avisar(t("No se pudo guardar el archivo.", "Não foi possível salvar o arquivo.")); } };
+  const luego = e.deudas.filter((d) => d.dia > 0 && d.saldo > 0 && !empezo(d, mesDe(hoy))).map((d) => ({ id: d.id, nombre: d.nombre, monto: Math.min(d.min, d.saldo), fecha: proximaCuota(d, hoy), origen: d })).sort((a, b) => (a.fecha < b.fecha ? -1 : 1));
+  const alCalendario = async () => { try { await bajar("tatai-vencimientos.ics", calendario([...l, ...luego].map((v) => ({ id: "fijo-" + v.id, titulo: t("Vence: ", "Vence: ") + v.nombre, dia: v.fecha, hora: "09:00", regla: reglaMensual(v.origen.dia), aviso: "-P1D" }))), "text/calendar"); avisar(t("Abrí el archivo descargado y tocá Guardar.", "Abra o arquivo baixado e toque em Salvar.")); } catch { avisar(t("No se pudo guardar el archivo.", "Não foi possível salvar o arquivo.")); } };
   return <>
     {!l.length ? <Vacio titulo={t("Lo que pagás todos los meses", "O que você paga todo mês")} texto={t("Alquiler, luz, internet, colegio. Cargalos una vez: Tataí te avisa antes de que venzan y aparta esa plata de lo que podés gastar hoy.", "Aluguel, luz, internet, escola. Cadastre uma vez: o Tataí avisa antes do vencimento e separa esse dinheiro do que você pode gastar hoje.")} /> : <>
       <section className="panel fijos"><div className="meta-cab"><Anillo pct={(l.filter((v) => v.pagado).length / l.length) * 100} size={104}><b>{l.filter((v) => v.pagado).length}/{l.length}</b><small>{t("pagos", "pagos")}</small></Anillo><div><p className="sube">{falta > 0 ? t(`Falta pagar en ${nombreMes(hoy, e.lang)}`, `Falta pagar em ${nombreMes(hoy, e.lang)}`) : t("Este mes ya pagaste todo", "Neste mês você já pagou tudo")}</p><p className="grandote">{plata(falta, e.moneda)}</p><small>{t("de", "de")} {plata(total, e.moneda)}</small></div></div>
@@ -64,8 +65,9 @@ export default function Fijos() {
         <ListaPagos lista={l} alEditar={setEd} /></section>
       <p className="nota">{t("En las categorías que tienen gastos fijos, Tataí aparta solo lo que cargaste acá. Por eso conviene cargarlos todos.", "Nas categorias com gastos fixos, o Tataí separa só o que você cadastrou aqui. Por isso vale cadastrar todos.")}</p></>}
     <button className="btn" onClick={() => setEd({})}><Plus size={18} />{t("Agregar gasto fijo", "Adicionar gasto fixo")}</button>
-    {l.length > 0 && <button className="btn sec" onClick={alCalendario}><CalendarPlus size={18} />{t("Avisarme un día antes, en mi calendario", "Avisar um dia antes, no meu calendário")}</button>}
-    {e.deudas.some((d) => d.saldo > 0 && !d.dia) && <p className="nota">{t("Para ver acá las cuotas de tus deudas, ponéles el día de pago en Deudas.", "Para ver aqui as parcelas das dívidas, coloque o dia de pagamento em Dívidas.")}</p>}
+    {l.length + luego.length > 0 && <button className="btn sec" onClick={alCalendario}><CalendarPlus size={18} />{t("Avisarme un día antes, en mi calendario", "Avisar um dia antes, no meu calendário")}</button>}
+    {luego.length > 0 && <p className="nota">{t("Empiezan más adelante y todavía no se suman: ", "Começam mais adiante e ainda não entram na conta: ")}{luego.map((v) => `${v.nombre}, ${plata(v.monto, e.moneda)} ${t("el", "em")} ${fechaCorta(v.fecha)}`).join("; ")}.</p>}
+    {e.deudas.some((d) => d.saldo > 0 && !d.dia) && <p className="nota">{t("Para ver acá las cuotas de tus deudas, poneles la fecha de la próxima cuota en Deudas.", "Para ver aqui as parcelas das dívidas, coloque a data da próxima parcela em Dívidas.")}</p>}
     {ed && <HojaFijo fijo={ed} onCerrar={() => setEd(null)} />}
   </>;
 }

@@ -213,3 +213,18 @@ test("me deben: orden por atraso, y un sueldo de otro mes no tapa el de este", (
   const paga = (hoy) => { const m = { id: "m", ...c.movCobro(e.cobros[1], 3000, hoy) }; return c.porEntrar(resumenMes(e, [m], hoy)); };
   assert.equal(paga("2026-12-28"), 0); assert.equal(paga("2027-01-08"), 3000); assert.deepEqual([c.movCobro(e.cobros[0], 5, "2026-12-01").cat, c.movCobro(e.cobros[0], 5, "2026-12-01").aparte], ["negocio", true]);
 });
+
+test("deuda que empieza más adelante: no suma ni figura atrasada hasta su mes", () => {
+  const d = { id: "j", nombre: "José", saldo: 1230000, tasa: 0, min: 246000, dia: 8, desde: "2027-01" }, e = { ...vacio(), ingreso: 4000000, ahorroPct: 0, deudas: [d] };
+  assert.equal(vencimientos(e, [], "2026-12-29").length, 0);
+  assert.equal(c.proximaCuota(d, "2026-12-29"), "2027-01-08");
+  assert.equal(resumenMes(e, [], "2026-12-29").quedaDia ?? 0, resumenMes({ ...e, deudas: [] }, [], "2026-12-29").quedaDia ?? 0);
+  const v = vencimientos(e, [], "2027-01-05")[0]; assert.equal(v.faltan, 3); assert.equal(v.pagado, false);
+  assert.equal(vencimientos(e, [], "2027-01-10")[0].faltan, -2);
+  assert.equal(c.planDeudas([d], 0, "avalancha", "2026-12-29").meses, 5);
+  assert.equal(c.planDeudas([{ ...d, desde: "2027-03" }], 0, "avalancha", "2026-12-29").meses, 7);
+  const antes = c.pagarCuota(d, 246000, "2026-12").deuda; assert.equal(antes.desde, "2027-02"); assert.equal(c.proximaCuota(antes, "2026-12-29"), "2027-02-08");
+  const enMes = c.pagarCuota(d, 246000, "2027-01").deuda; assert.equal(enMes.desde, "2027-01"); assert.equal(c.proximaCuota(enMes, "2027-01-08"), "2027-02-08");
+  assert.equal(c.proximaCuota({ ...d, dia: 31, desde: "2027-02" }, "2026-12-29"), "2027-02-28");
+  const vieja = { ...d, desde: undefined }; assert.equal(vencimientos({ ...e, deudas: [vieja] }, [], "2026-12-29")[0].faltan, -21);
+});
