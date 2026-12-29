@@ -13,16 +13,16 @@ const diasDe = (a, b) => Math.round((deIso(b) - deIso(a)) / 864e5);
 export function HojaCuadrar({ falta = 0, onCerrar }) {
   const { e, movs, set, t, hoy, avisar, abrirMov, guardarMov, ir } = useHendy(), $ = (n) => plata(n, e.moneda), c = e.cuenta;
   const [n, setN] = useState(0), [cobro, setCobro] = useState(false), [ver, setVer] = useState(false);
-  const debe = c ? esperado(c, movs) : 0, r = c && cuadra(debe, n, MONEDAS[e.moneda].dec);
+  const debe = c ? esperado(c, movs, e.metas) : 0, r = c && cuadra(debe, n, MONEDAS[e.moneda].dec);
   // Si estaba contando los días hasta cobrar, ese cálculo también pasa a usar la plata real.
-  const dejar = (extra = 0) => set((s) => ({ cuenta: contar(movs, n, hoy, extra), ...(s.caja && s.caja.cobro > hoy ? { caja: contarCaja(movs, n, s.caja.cobro) } : {}) }));
+  const dejar = (extra = 0) => set((s) => ({ cuenta: contar(movs, n, hoy, extra, s.metas), ...(s.caja && s.caja.cobro > hoy ? { caja: contarCaja(movs, n, s.caja.cobro) } : {}) }));
   const visto = () => set((s) => ({ cuenta: { ...s.cuenta, visto: hoy } }));
-  const ayuda = t("Tu banco, tu billetera y el efectivo, todo junto. No cuentes lo que guardás aparte para tus metas.", "Seu banco, sua carteira e o dinheiro vivo, tudo junto. Não conte o que você guarda à parte para suas metas.");
+  const ayuda = t("Tu banco, tu billetera y el efectivo, todo junto. Si ahí tenés también el ahorro de tus metas, restalo.", "Seu banco, sua carteira e o dinheiro vivo, tudo junto. Se a poupança das suas metas também está aí, desconte.");
   if (!c) return <Hoja titulo={t("Tu plata de hoy", "Seu dinheiro de hoje")} onCerrar={onCerrar}>
     <form onSubmit={(ev) => { ev.preventDefault(); if (cobro) guardarMov({ tipo: "i", cat: "sueldo", monto: falta, fecha: hoy, nota: "", aparte: false }); dejar(cobro ? falta : 0); avisar(t("Listo. Desde ahora te llevo la cuenta.", "Pronto. A partir de agora eu acompanho a conta.")); onCerrar(); }}>
       <Numero grande id="cuenta-n" moneda autoFocus valor={n} onCambio={setN} etiqueta={t("Abrí la app de tu banco. ¿Cuánto tenés en total?", "Abra o app do seu banco. Quanto você tem no total?")} ayuda={ayuda} />
       {falta > 0 && <><span className="et mt">{t(`¿Ya está ahí tu sueldo de ${nombreMes(hoy, "es")}, ${$(falta)}?`, `Seu salário de ${nombreMes(hoy, "pt")}, ${$(falta)}, já está aí?`)}</span><Segmentos etiqueta={t("¿Ya cobraste?", "Já recebeu?")} valor={cobro} onCambio={setCobro} opciones={[[true, t("Sí, ya cobré", "Sim, já recebi")], [false, t("Todavía no", "Ainda não")]]} /></>}
-      <p className="nota">{t("Cada vez que anotes un gasto lo resto, y cuando te entre plata la sumo. Una vez por semana comparás con tu banco y ves si se te pasó algo.", "Cada gasto que você registrar eu desconto, e quando entrar dinheiro eu somo. Uma vez por semana você compara com o banco e vê se esqueceu algo.")}</p>
+      <p className="nota">{t("Resto cada gasto que anotes y lo que guardes en tus metas, y sumo la plata que te entre. Una vez por semana comparás con tu banco y ves si se te pasó algo.", "Desconto cada gasto que você registrar e o que guardar nas metas, e somo o dinheiro que entrar. Uma vez por semana você compara com o banco e vê se esqueceu algo.")}</p>
       <button className="btn" disabled={!n}>{t("Empezar la cuenta", "Começar a conta")}</button>
     </form></Hoja>;
   if (!ver) return <Hoja titulo={t("¿Cuadra con tu banco?", "Bate com o seu banco?")} onCerrar={onCerrar}>
@@ -47,7 +47,7 @@ export function HojaCuadrar({ falta = 0, onCerrar }) {
 const contarCaja = (movs, n, cobro) => ({ n, neto: movs.filter((m) => !m.del).reduce((s, m) => s + (m.tipo === "i" ? m.monto : -m.monto), 0), cobro });
 
 export default function Cuadrar({ falta }) {
-  const { e, movs, t, hoy } = useHendy(), [ver, setVer] = useState(false), c = e.cuenta, d = c ? diasDe(c.visto, hoy) : 0, x = c && esperado(c, movs);
+  const { e, movs, t, hoy } = useHendy(), [ver, setVer] = useState(false), c = e.cuenta, d = c ? diasDe(c.visto, hoy) : 0, x = c && esperado(c, movs, e.metas);
   return <section className="panel todo caja-hoy"><span className="icat"><Landmark size={20} /></span><div>
     {!c ? <><h2>{t("¿Cuánta plata tenés hoy?", "Quanto dinheiro você tem hoje?")}</h2><p>{t("Cargala una vez y te llevo la cuenta. Después la comparás con tu banco.", "Informe uma vez e eu acompanho a conta. Depois você compara com o banco.")}</p></>
       : <><h2>{t("Deberías tener ", "Você deveria ter ")}{plata(x, e.moneda)}</h2><p>{d >= 7 ? t(`Hace ${d} días que no comparás con tu banco. ¿Lo vemos?`, `Faz ${d} dias que você não compara com o banco. Vamos ver?`) : t(`Comparaste el ${fechaCorta(c.visto)}. Hacelo una vez por semana.`, `Você comparou em ${fechaCorta(c.visto)}. Faça isso uma vez por semana.`)}</p></>}

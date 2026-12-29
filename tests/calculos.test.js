@@ -237,5 +237,10 @@ test("¿cuadra con tu banco?: cuenta desde el día que se cargó la plata", () =
   assert.equal(c.esperado(cu, [...antes, m("d", 15000, H), m("e", 5000, "2026-12-22"), m("i", 200000, "2026-12-23", "i")]), 1180000);
   assert.equal(c.esperado(cu, [antes[0], { ...antes[1], del: true }]), 1020000); // borrar uno de ese día devuelve la plata
   assert.equal(c.esperado(c.contar(antes, 3000000, H, 2500000), [...antes, m("s", 2500000, H, "i")]), 3000000); // el sueldo que ya estaba no se suma dos veces
+  const g = (...a) => [{ id: "g", nombre: "Viaje", objetivo: 1, base: 700000, aportes: a.map(([f, m]) => ({ f, m })) }];
+  const cm = c.contar(antes, 1000000, H, 0, g(["2026-12-10", 90000], [H, 30000])); assert.equal(cm.guardado, 30000);
+  assert.equal(c.esperado(cm, antes, g(["2026-12-10", 90000], [H, 30000])), 1000000); // lo guardado antes no se resta
+  assert.equal(c.esperado(cm, antes, g(["2026-12-10", 90000], [H, 30000], [H, 50000], ["2026-12-24", 100000], ["2026-12-26", -20000])), 870000); // guarda y retira
+  assert.equal(c.esperado({ ...cu }, antes, []), 1000000); const { guardado, ...vieja } = cm; assert.equal(c.esperado(vieja, antes, g([H, 30000])), 1000000);
   assert.deepEqual(c.cuadra(1000000, 955000), { dif: -45000, bien: false }); assert.equal(c.cuadra(1000000, 1000800).bien, true); assert.equal(c.cuadra(100.1, 98.5, 2).dif, -1.6);
 });

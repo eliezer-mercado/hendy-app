@@ -47,15 +47,20 @@ export function fuentes(movs, mes) {
 export const porEntrar = (r) => Math.max(0, r.ingreso - r.entro - r.adelantado);
 export const neto = (movs) => suma(vivos(movs), (m) => (m.tipo === "i" ? m.monto : -m.monto));
 // Toda la plata que la persona dijo tener un día. Lo de días anteriores ya estaba en ese número; de ese mismo día cuenta solo lo que cambie después.
-export const contar = (movs, n, hoy = iso(), extra = 0) => ({ n, dia: neto(movs.filter((m) => m.fecha === hoy)) + extra, fecha: hoy, visto: hoy });
-export const esperado = (c, movs) => c.n + neto(movs.filter((m) => m.fecha >= c.fecha)) - c.dia;
+// Lo que pasa a una meta sale de esta plata, y lo que retira vuelve. guardado es lo que ya había ido a metas ese mismo día.
+const aMetas = (metas, f) => suma(metas, (g) => suma((g.aportes || []).filter((a) => f(a.f)), (a) => a.m));
+export const contar = (movs, n, hoy = iso(), extra = 0, metas = []) => ({ n, dia: neto(movs.filter((m) => m.fecha === hoy)) + extra, guardado: aMetas(metas, (f) => f === hoy), fecha: hoy, visto: hoy });
+export function esperado(c, movs, metas = []) {
+  const eseDia = aMetas(metas, (f) => f === c.fecha);
+  return c.n + neto(movs.filter((m) => m.fecha >= c.fecha)) - c.dia - aMetas(metas, (f) => f > c.fecha) - (eseDia - (c.guardado ?? eseDia));
+}
 // Unos guaraníes de diferencia no importan: se da por bueno hasta 1.000 (o 1 en monedas con centavos).
 export function cuadra(debe, real, dec = 0) { const k = 10 ** dec, dif = Math.round((real - debe) * k) / k; return { dif, bien: Math.abs(dif) <= (dec ? 1 : 1000) }; }
 // Mientras falta cobrar, el día se calcula con la plata que la persona dijo tener, más y menos lo que anotó después.
 export function enMano(e, movs, r, hoy = iso()) {
   const c = e.caja;
   if (!c || !c.cobro || c.cobro <= hoy || porEntrar(r) <= 0) return null;
-  const tiene = c.n + neto(movs) - c.neto, mes = mesDe(c.cobro), diaCobro = Number(c.cobro.slice(8, 10));
+  const tiene = e.cuenta ? esperado(e.cuenta, movs, e.metas) : c.n + neto(movs) - c.neto, mes = mesDe(c.cobro), diaCobro = Number(c.cobro.slice(8, 10));
   const antes = vencimientos(e, movs, hoy).filter((v) => !v.pagado && v.fecha < c.cobro);
   const otros = mes > mesDe(hoy) ? [...(e.fijos || []).map((f) => ({ dia: f.dia, monto: f.monto })), ...e.deudas.filter((d) => d.dia > 0 && d.saldo > 0 && empezo(d, mes)).map((d) => ({ dia: d.dia, monto: Math.min(d.min, d.saldo) }))].filter((x) => x.dia < diaCobro) : [];
   const reservado = suma(antes) + suma(otros), libre = tiene - reservado, dias = Math.round((deIso(c.cobro) - deIso(hoy)) / 864e5);

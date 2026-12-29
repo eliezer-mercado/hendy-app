@@ -12,14 +12,14 @@ import { fechaCorta, mesDe, nombreMes, sumarDias, sumarMeses } from "../lib/fech
 function HojaCaja({ mano, onCerrar }) {
   const { e, movs, set, t, hoy, avisar } = useHendy(), manana = sumarDias(hoy, 1);
   const dia5 = (Number(hoy.slice(8, 10)) < 5 ? mesDe(hoy) : sumarMeses(mesDe(hoy), 1)) + "-05"; // lo más común es cobrar hasta el 5
-  const [n, setN] = useState(mano ? Math.max(0, mano.tiene) : e.cuenta ? Math.max(0, esperado(e.cuenta, movs)) : 0), [cobro, setCobro] = useState(mano ? mano.cobro : dia5), ok = cobro >= manana;
+  const [n, setN] = useState(mano ? Math.max(0, mano.tiene) : e.cuenta ? Math.max(0, esperado(e.cuenta, movs, e.metas)) : 0), [cobro, setCobro] = useState(mano ? mano.cobro : dia5), ok = cobro >= manana;
   return <Hoja titulo={t("Tu plata de hoy", "Seu dinheiro de hoje")} onCerrar={onCerrar}>
-    <form onSubmit={(ev) => { ev.preventDefault(); if (!ok) return; set({ caja: { n, neto: neto(movs), cobro }, cuenta: contar(movs, n, hoy) }); avisar(t("Listo, ya calculo con lo que tenés", "Pronto, agora calculo com o que você tem")); onCerrar(); }}>
+    <form onSubmit={(ev) => { ev.preventDefault(); if (!ok) return; set({ caja: { n, neto: neto(movs), cobro }, cuenta: contar(movs, n, hoy, 0, e.metas) }); avisar(t("Listo, ya calculo con lo que tenés", "Pronto, agora calculo com o que você tem")); onCerrar(); }}>
       <Numero grande id="caja-n" moneda autoFocus valor={n} onCambio={setN} etiqueta={t("¿Cuánta plata tenés hoy para vivir?", "Quanto dinheiro você tem hoje para viver?")} ayuda={t("Efectivo y cuentas. No sumes lo que guardás para tus metas.", "Dinheiro e contas. Não some o que guarda para suas metas.")} />
       <Texto id="caja-dia" type="date" min={manana} etiqueta={t("¿Hasta qué día te tiene que alcanzar?", "Até que dia precisa durar?")} valor={cobro} onCambio={setCobro} />
       <p className="nota">{t("Poné el día que cobrás. ¿Está atrasado y no sabés cuándo llega? Elegí un plazo con margen:", "Coloque o dia em que recebe. Está atrasado e você não sabe quando chega? Escolha um prazo com folga:")}</p>
       <div className="chips">{[7, 15, 30].map((d) => <button type="button" key={d} aria-pressed={cobro === sumarDias(hoy, d)} onClick={() => setCobro(sumarDias(hoy, d))}>{d} {t("días", "dias")}</button>)}</div>
-      <p className="nota">{t("Desde ahora resto lo que gastes y sumo lo que te entre.", "A partir de agora desconto o que você gastar e somo o que entrar.")}</p>
+      <p className="nota">{t("Desde ahora resto lo que gastes o guardes en tus metas, y sumo lo que te entre.", "A partir de agora desconto o que você gastar ou guardar nas metas, e somo o que entrar.")}</p>
       <button className="btn" disabled={!ok}>{t("Calcular mi día", "Calcular meu dia")}</button>
     </form></Hoja>;
 }
