@@ -6,9 +6,9 @@ import { Hoja, IconoCat, Numero, Segmentos, Texto, Vacio } from "../componentes.
 import { CATEGORIAS } from "../data/categorias.js";
 import { empezo, proximaCuota, vencimientos } from "../lib/calculos.js";
 import { plata } from "../lib/dinero.js";
-import { fechaCorta, mesDe, nombreMes } from "../lib/fecha.js";
+import { avisoPrevio, fechaCorta, mesDe, nombreMes, sumarMeses } from "../lib/fecha.js";
 import { nuevoId } from "../lib/estado.js";
-import { bajar, calendario, reglaMensual } from "../lib/archivos.js";
+import { bajar, calendario, enlaceGoogle, esApple, reglaMensual } from "../lib/archivos.js";
 import { HojaPago } from "./Plan.jsx";
 
 const cuando = (v, t) => (v.pagado ? t("Pagado este mes", "Pago neste mês") : v.faltan < -1 ? t(`Venció hace ${-v.faltan} días`, `Venceu há ${-v.faltan} dias`) : v.faltan === -1 ? t("Venció ayer", "Venceu ontem") : v.faltan === 0 ? t("Vence hoy", "Vence hoje") : v.faltan === 1 ? t("Vence mañana", "Vence amanhã") : t(`Vence el ${v.dia}, en ${v.faltan} días`, `Vence no dia ${v.dia}, em ${v.faltan} dias`));
@@ -51,9 +51,25 @@ export function ListaPagos({ lista, alEditar }) {
     {pago && (pago.tipo === "deuda" ? <HojaPago deuda={pago.origen} onCerrar={() => setPago(null)} /> : <HojaPagar v={pago} onCerrar={() => setPago(null)} />)}</>;
 }
 
+// Google Calendar recibe un evento por vez, así que va un botón por cada pago. El evento queda el día antes,
+// porque desde el enlace no se puede elegir con cuánta anticipación avisa.
+function HojaAvisos({ lista, alArchivo, onCerrar }) {
+  const { t, hoy } = useHendy();
+  const [hechos, setHechos] = useState([]);
+  return <Hoja titulo={t("Avisarme un día antes", "Avisar um dia antes")} onCerrar={onCerrar}>
+    <p className="nota">{t("Tocá cada pago. Se abre Google Calendar con todo escrito: revisá que diga que se repite todos los meses y tocá Guardar.", "Toque em cada pagamento. O Google Agenda abre com tudo preenchido: confira se repete todos os meses e toque em Salvar.")}</p>
+    {lista.map((v) => {
+      const dia = v.origen.dia, a = avisoPrevio(dia, hoy, v.pagado ? sumarMeses(mesDe(hoy), 1) + "-01" : v.fecha), ya = hechos.includes(v.id);
+      return <a key={v.id} className="fila" target="_blank" rel="noreferrer" onClick={() => setHechos((h) => [...h, v.id])} href={enlaceGoogle({ titulo: t(`Vence el ${dia}: `, `Vence no dia ${dia}: `) + v.nombre, dia: a.dia, hora: "09:00", regla: a.regla })}>
+        <IconoCat id={v.cat || "deudas"} /><span><b>{v.nombre}</b><small>{ya ? t("Abierto. Si no lo guardaste, tocá de nuevo.", "Aberto. Se não salvou, toque de novo.") : t(`Vence el ${dia}. Primer aviso: ${fechaCorta(a.dia)}`, `Vence no dia ${dia}. Primeiro aviso: ${fechaCorta(a.dia)}`)}</small></span>{ya ? <Check size={20} /> : <CalendarPlus size={20} />}</a>;
+    })}
+    <button className="enlace" onClick={alArchivo}>{t("Uso otro calendario (descarga un archivo)", "Uso outro calendário (baixa um arquivo)")}</button>
+  </Hoja>;
+}
+
 export default function Fijos() {
   const { e, movs, t, hoy, avisar } = useHendy();
-  const [ed, setEd] = useState(null);
+  const [ed, setEd] = useState(null), [avisos, setAvisos] = useState(false);
   const l = vencimientos(e, movs, hoy), falta = l.filter((v) => !v.pagado).reduce((s, v) => s + v.monto, 0), total = l.reduce((s, v) => s + v.monto, 0);
   const prox = l.find((v) => !v.pagado);
   const luego = e.deudas.filter((d) => d.dia > 0 && d.saldo > 0 && !empezo(d, mesDe(hoy))).map((d) => ({ id: d.id, nombre: d.nombre, monto: Math.min(d.min, d.saldo), fecha: proximaCuota(d, hoy), origen: d })).sort((a, b) => (a.fecha < b.fecha ? -1 : 1));
@@ -65,9 +81,10 @@ export default function Fijos() {
         <ListaPagos lista={l} alEditar={setEd} /></section>
       <p className="nota">{t("En las categorías que tienen gastos fijos, Tataí aparta solo lo que cargaste acá. Por eso conviene cargarlos todos.", "Nas categorias com gastos fixos, o Tataí separa só o que você cadastrou aqui. Por isso vale cadastrar todos.")}</p></>}
     <button className="btn" onClick={() => setEd({})}><Plus size={18} />{t("Agregar gasto fijo", "Adicionar gasto fixo")}</button>
-    {l.length + luego.length > 0 && <button className="btn sec" onClick={alCalendario}><CalendarPlus size={18} />{t("Avisarme un día antes, en mi calendario", "Avisar um dia antes, no meu calendário")}</button>}
+    {l.length + luego.length > 0 && <button className="btn sec" onClick={() => (esApple() ? alCalendario() : setAvisos(true))}><CalendarPlus size={18} />{t("Avisarme un día antes, en mi calendario", "Avisar um dia antes, no meu calendário")}</button>}
     {luego.length > 0 && <p className="nota">{t("Empiezan más adelante y todavía no se suman: ", "Começam mais adiante e ainda não entram na conta: ")}{luego.map((v) => `${v.nombre}, ${plata(v.monto, e.moneda)} ${t("el", "em")} ${fechaCorta(v.fecha)}`).join("; ")}.</p>}
     {e.deudas.some((d) => d.saldo > 0 && !d.dia) && <p className="nota">{t("Para ver acá las cuotas de tus deudas, poneles la fecha de la próxima cuota en Deudas.", "Para ver aqui as parcelas das dívidas, coloque a data da próxima parcela em Dívidas.")}</p>}
+    {avisos && <HojaAvisos lista={[...l, ...luego]} alArchivo={alCalendario} onCerrar={() => setAvisos(false)} />}
     {ed && <HojaFijo fijo={ed} onCerrar={() => setEd(null)} />}
   </>;
 }

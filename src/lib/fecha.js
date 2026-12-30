@@ -18,3 +18,14 @@ export function diaRelativo(s, lang, hoy = iso()) {
   if (s === sumarDias(hoy, -1)) return lang === "pt" ? "Ontem" : "Ayer";
   return Number(s.slice(8, 10)) + " de " + nombreMes(s, lang);
 }
+// Aviso mensual el día antes del vencimiento: el primero que cae después de hoy y la regla para repetirlo.
+// Si vence el 1, avisa el último día del mes anterior; si vence el 31, el anteúltimo.
+export function avisoPrevio(dia, hoy, primerVence) {
+  const previo = dia - 1, dos = (n) => String(n).padStart(2, "0");
+  const regla = "FREQ=MONTHLY;BYMONTHDAY=" + (dia === 1 ? "-1" : dia === 31 ? "-2" : previo <= 28 ? previo : "28,29;BYSETPOS=-1");
+  for (let i = 0; ; i++) {
+    const mes = sumarMeses(mesDe(primerVence), i), tope = diasDelMes(mes);
+    const fecha = dia === 1 ? sumarDias(mes + "-01", -1) : mes + "-" + dos(dia === 31 ? tope - 1 : Math.min(previo, tope));
+    if (fecha > hoy) return { dia: fecha, regla };
+  }
+}

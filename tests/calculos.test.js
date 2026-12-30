@@ -248,3 +248,13 @@ test("¿cuadra con tu banco?: cuenta desde el día que se cargó la plata", () =
   assert.equal(c.esperado({ ...cu }, antes, []), 1000000); const { guardado, ...vieja } = cm; assert.equal(c.esperado(vieja, antes, g([H, 30000])), 1000000);
   assert.deepEqual(c.cuadra(1000000, 955000), { dif: -45000, bien: false }); assert.equal(c.cuadra(1000000, 1000800).bien, true); assert.equal(c.cuadra(100.1, 98.5, 2).dif, -1.6);
 });
+
+test("el aviso cae el día antes del vencimiento y siempre a futuro", async () => {
+  const { avisoPrevio: a } = await import("../src/lib/fecha.js");
+  assert.deepEqual(a(5, "2026-12-29", "2027-01-01"), { dia: "2027-01-04", regla: "FREQ=MONTHLY;BYMONTHDAY=4" });
+  assert.equal(a(20, "2026-12-10", "2026-12-20").dia, "2026-12-19");
+  assert.equal(a(11, "2026-12-10", "2026-12-11").dia, "2027-01-10"); // el de hoy ya pasó
+  assert.deepEqual(a(1, "2026-12-29", "2027-01-01"), { dia: "2026-12-31", regla: "FREQ=MONTHLY;BYMONTHDAY=-1" });
+  assert.deepEqual(a(31, "2027-01-31", "2027-02-01"), { dia: "2027-02-27", regla: "FREQ=MONTHLY;BYMONTHDAY=-2" });
+  assert.equal(a(30, "2027-01-31", "2027-02-01").dia, "2027-02-28");
+});

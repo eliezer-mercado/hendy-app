@@ -10,7 +10,7 @@ import { MONEDAS, TASAS_REF } from "../lib/dinero.js";
 import { deBase, racha, vivos, ahorradoEn } from "../lib/calculos.js";
 import { cat } from "../data/categorias.js";
 import { irAPerfil, nuevoPerfil, perfilActivo, perfiles, validarRespaldo } from "../lib/estado.js";
-import { bajar, calendario, enlaceGoogle } from "../lib/archivos.js";
+import { bajar, calendario, enlaceGoogle, esApple } from "../lib/archivos.js";
 import { sumarDias } from "../lib/fecha.js";
 import { AjustePin } from "./Bloqueo.jsx";
 import { diagnostico } from "../data/diagnosticos.js";
@@ -52,7 +52,7 @@ function Ajuste({ Icono, titulo, sub, children }) {
 // En iPhone el archivo se abre solo en Calendario; en Android solo se descarga, así que ahí va directo a Google Calendar.
 function Recordatorio({ hoy, intento }) {
   const { t, avisar } = useHendy();
-  const [hora, setHora] = useState("20:00"), apple = /iPhone|iPad|Macintosh/.test(navigator.userAgent), ahora = new Date().toTimeString().slice(0, 5);
+  const [hora, setHora] = useState("20:00"), apple = esApple(), ahora = new Date().toTimeString().slice(0, 5);
   const ev = { id: "recordatorio-diario", titulo: t("Anotá tus gastos en Tataí", "Anote seus gastos no Tataí"), dia: hora <= ahora ? sumarDias(hoy, 1) : hoy, hora, regla: "FREQ=DAILY" };
   const archivo = () => intento(async () => { await bajar("tatai-recordatorio.ics", calendario([ev]), "text/calendar"); avisar(t("Abrí el archivo descargado y tocá Guardar.", "Abra o arquivo baixado e toque em Salvar.")); });
   return <><p className="nota">{t("Queda en el calendario de tu teléfono y te avisa todos los días, aunque la app esté cerrada.", "Fica no calendário do seu celular e avisa todos os dias, mesmo com o app fechado.")}</p>
