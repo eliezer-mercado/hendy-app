@@ -15,9 +15,9 @@ export function leerCharla(body) {
 }
 
 // Con cuenta, el cupo lo lleva la base con la sesión de la propia persona. Si la base no contesta, el Coach responde igual.
-async function cuenta(funcion, sesion) {
+async function cuenta(funcion, sesion, datos = {}) {
   try {
-    const r = await fetch(NUBE + "/rest/v1/rpc/" + funcion, { method: "POST", headers: { "Content-Type": "application/json", apikey: CLAVE_PUBLICA, Authorization: sesion }, body: "{}", signal: AbortSignal.timeout(5000) });
+    const r = await fetch(NUBE + "/rest/v1/rpc/" + funcion, { method: "POST", headers: { "Content-Type": "application/json", apikey: CLAVE_PUBLICA, Authorization: sesion }, body: JSON.stringify(datos), signal: AbortSignal.timeout(5000) });
     return r.ok ? await r.json() : { rechazada: r.status === 401 || r.status === 403 };
   } catch { return {}; }
 }
@@ -29,7 +29,6 @@ export default async function handler(req, res) {
   if (req.method !== "POST") return res.status(405).json({ error: "metodo_no_permitido" });
   if (!apiKey) return res.status(500).json({ error: "servidor_sin_configurar" });
   if (!mismoOrigen(req)) return res.status(403).json({ error: "origen_no_permitido" });
-  if (!permitido(req, 12, 60000)) return res.status(429).json({ error: "muchas_preguntas" });
 
   let body = req.body;
   if (typeof body === "string") { try { body = JSON.parse(body); } catch { body = null; } }
@@ -37,6 +36,8 @@ export default async function handler(req, res) {
   if (!charla) return res.status(400).json({ error: "pedido_invalido" });
 
   const sesion = /^Bearer [\w.-]{20,4000}$/.test(req.headers.authorization || "") ? req.headers.authorization : "";
+  // Un aula o una oficina sale a internet con una sola dirección: con cuenta, el freno fino es por persona.
+  if (!permitido(req, sesion ? 150 : 12, 60000) || (sesion && !permitido(req, 12, 60000, sesion))) return res.status(429).json({ error: "muchas_preguntas" });
   if (sesion) {
     const c = await cuenta("mi_cuenta", sesion);
     if (c.rechazada) return res.status(401).json({ error: "sesion" });
@@ -54,7 +55,7 @@ export default async function handler(req, res) {
     if (!r.ok) { console.error("Error de la API:", r.status, data && data.error && data.error.type); return res.status(502).json({ error: "sin_respuesta" }); }
     const texto = (data.content || []).filter((b) => b.type === "text").map((b) => b.text).join("\n\n").trim();
     if (!texto) return res.status(502).json({ error: "sin_respuesta" });
-    const c = sesion ? await cuenta("coach_sumar", sesion) : null;
+    const u = data.usage || {}, [c] = sesion ? await Promise.all([cuenta("coach_sumar", sesion), cuenta("coach_tokens", sesion, { p_entrada: u.input_tokens || 0, p_salida: u.output_tokens || 0 })]) : [null];
     return res.status(200).json({ content: [{ type: "text", text: texto }], ...(c && c.tope ? { cuenta: c } : {}) });
   } catch (e) {
     console.error("Error en /api/chat:", e && e.name);

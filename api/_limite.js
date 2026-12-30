@@ -1,8 +1,8 @@
 // Freno simple por IP, en memoria. Corta abusos rápidos, pero cada instancia de Vercel cuenta por su lado:
 // para un tope firme hace falta un almacén compartido (Upstash/Vercel KV).
 const golpes = new Map();
-export function permitido(req, max, ventanaMs, ahora = Date.now()) {
-  const ip = String(req.headers["x-real-ip"] || req.headers["x-forwarded-for"] || "?").split(",")[0].trim();
+export function permitido(req, max, ventanaMs, clave = "", ahora = Date.now()) {
+  const ip = clave || String(req.headers["x-real-ip"] || req.headers["x-forwarded-for"] || "?").split(",")[0].trim();
   if (golpes.size > 5000) golpes.clear();
   const l = (golpes.get(ip) || []).filter((t) => ahora - t < ventanaMs);
   if (l.length >= max) return false;

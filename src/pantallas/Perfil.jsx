@@ -10,6 +10,7 @@ import { MONEDAS, TASAS_REF } from "../lib/dinero.js";
 import { deBase, racha, vivos, ahorradoEn } from "../lib/calculos.js";
 import { cat } from "../data/categorias.js";
 import { irAPerfil, nuevoPerfil, perfilActivo, perfiles, validarRespaldo } from "../lib/estado.js";
+import { MiGrupo } from "./Grupo.jsx";
 import { bajar, calendario, enlaceGoogle, esApple } from "../lib/archivos.js";
 import { sumarDias } from "../lib/fecha.js";
 import { AjustePin } from "./Bloqueo.jsx";
@@ -63,7 +64,7 @@ function Recordatorio({ hoy, intento }) {
 export default function Perfil() {
   const { e, movs, t, set, hoy, pro, demo, cuenta, sync, abrirCuenta, salirDemo, ir, avisar, reemplazar, borrarTodo, rehacer } = useHendy();
   const [mon, setMon] = useState(false), [seguro, setSeguro] = useState(false);
-  const [quieta, setQuieta] = useState(llamaQuieta);
+  const [grupo, setGrupo] = useState(false), [quieta, setQuieta] = useState(llamaQuieta);
   const file = useRef(null);
   const n = racha(e.dias, hoy), d = e.respuestas && diagnostico(e.respuestas, e.lang);
   const intento = async (f) => { try { await f(); } catch { avisar(t("No se pudo guardar el archivo.", "Não foi possível salvar o arquivo.")); } };
@@ -80,6 +81,7 @@ export default function Perfil() {
   const lleva = (l) => (l[3] === 100 ? l[2] + "%" : l[3] === 1 ? "" : `${l[2]} ${t("de", "de")} ${l[3]}`);
   const nPersonas = perfiles().length;
   return <div className="ancho cuerpo">
+    {grupo && cuenta?.grupo && <MiGrupo onCerrar={() => setGrupo(false)} />}
     <section className="panel ficha">
       <Aro hechos={hechos} total={logros.length} etiqueta={t(`${hechos} de ${logros.length} logros`, `${hechos} de ${logros.length} conquistas`)} />
       <div className="ficha-d"><h1>{e.nombre || t("Tu perfil", "Seu perfil")}</h1><button className={"sello" + (pro ? " pro" : "")} onClick={() => ir("pro")}>{pro && <Crown size={16} />}{pro ? "Tataí Pro" : t("Plan gratis", "Plano grátis")}</button>
@@ -95,6 +97,8 @@ export default function Perfil() {
         <section className="panel lista"><h2>{t("Tu cuenta", "Sua conta")}</h2>
           {!EN_ARTIFACT && !demo && <button className="fila" onClick={abrirCuenta}><span className="icat"><CloudUpload size={20} /></span><span><b>{cuenta ? cuenta.correo : t("Guardar mis datos en una cuenta", "Salvar meus dados em uma conta")}</b><small>{!cuenta ? t("Opcional. Para usar Tataí en otro teléfono y no perder nada.", "Opcional. Para usar o Tataí em outro celular e não perder nada.") : sync === "ok" ? t("Datos al día", "Dados em dia") : sync === "va" ? t("Guardando...", "Salvando...") : t("Pendiente de guardar. Se reintenta solo.", "Falta salvar. O app tenta de novo sozinho.")}</small></span><ChevronRight size={20} className="flecha" /></button>}
           <button className="fila" onClick={() => ir("pro")}><span className="icat"><Crown size={20} /></span><span><b>{pro && !demo ? t("Tu plan Pro", "Seu plano Pro") : t("Conocer Tataí Pro", "Conhecer Tataí Pro")}</b><small>{pro && !demo ? t("Qué incluye y hasta cuándo", "O que inclui e até quando") : t("Todas las lecciones y más Coach", "Todas as lições e mais Coach")}</small></span><ChevronRight size={20} className="flecha" /></button>
+          {!demo && cuenta?.grupo && <button className="fila" onClick={() => setGrupo(true)}><span className="icat"><Users size={20} /></span><span><b>{cuenta.grupo.nombre}</b><small>{t("Tu grupo: qué ve y qué no", "Seu grupo: o que vê e o que não vê")}</small></span><ChevronRight size={20} className="flecha" /></button>}
+          {!demo && cuenta?.dueno && <button className="fila" onClick={() => ir("grupos")}><span className="icat"><Users size={20} /></span><span><b>Grupos e informes</b><small>Solo lo ves vos</small></span><ChevronRight size={20} className="flecha" /></button>}
           {!demo && cuenta?.dueno && <button className="fila" onClick={() => ir("codigos")}><span className="icat"><KeyRound size={20} /></span><span><b>Códigos Pro y cobros</b><small>Solo lo ves vos</small></span><ChevronRight size={20} className="flecha" /></button>}</section>
         <section className="panel lista"><h2>{t("Ajustes", "Ajustes")}</h2>
           <Ajuste Icono={Settings2} titulo={t("Nombre, idioma y moneda", "Nome, idioma e moeda")} sub={`${e.lang === "pt" ? "Português" : "Español"} · ${MONEDAS[e.moneda].nombre}`}>

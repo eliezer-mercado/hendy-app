@@ -17,6 +17,8 @@ import Coach from "./pantallas/Coach.jsx";
 import Perfil from "./pantallas/Perfil.jsx";
 import Pro from "./pantallas/Pro.jsx";
 import Codigos from "./pantallas/Codigos.jsx";
+import Grupos from "./pantallas/Grupos.jsx";
+import { SECCIONES } from "./lib/grupos.js";
 import Cuenta from "./pantallas/Cuenta.jsx";
 import { acceso, recordarCuenta, rpc, sesion, sincronizar } from "./lib/nube.js";
 import Bloqueo from "./pantallas/Bloqueo.jsx";
@@ -36,7 +38,7 @@ const MISIONES = [
   ["ahorro", 25, "Sumá algo a una de tus metas", "Some algo a uma das suas metas", "plan"],
   ["coach", 15, "Hacele una pregunta al Coach", "Faça uma pergunta ao Coach", "coach"],
 ];
-const TABS = ["inicio", "gastos", "plan", "academia", "coach", "perfil", "pro", "codigos"];
+const TABS = ["inicio", "gastos", "plan", "academia", "coach", "perfil", "pro", "codigos", "grupos"];
 const deHash = () => { const [a, b] = location.hash.slice(1).split("-"); return TABS.includes(a) ? [a, b || ""] : ["inicio", ""]; };
 
 function resumenCoach(e, movs, hoy) {
@@ -96,6 +98,10 @@ export default function App({ previo }) {
   useEffect(() => { const f = () => setRuta(deHash()); addEventListener("hashchange", f); return () => removeEventListener("hashchange", f); }, []);
   useEffect(() => { document.documentElement.lang = e.lang === "pt" ? "pt-BR" : "es"; }, [e.lang]);
   useEffect(() => { window.claude?.hot?.snapshot?.(() => ({ demo, lang: e.lang, borrador, mov })); }, [demo, e.lang, borrador, mov]);
+
+  // Solo durante un piloto que la persona aceptó: avisa qué sección abrió hoy, una vez por día. Sin montos ni detalle de adentro.
+  const midiendo = !demo && !cerrado && !!real.e.nombre && !!cuenta?.grupo?.activo && SECCIONES.includes(tab), hizo = !!real.e.respuestas, marcadas = useRef(new Set());
+  useEffect(() => { const k = hoy + tab + hizo; if (!midiendo || marcadas.current.has(k)) return; marcadas.current.add(k); rpc("marcar_uso", { p_seccion: tab, p_diagnostico: hizo }).catch(() => marcadas.current.delete(k)); }, [midiendo, tab, hoy, hizo]);
 
   const set = useCallback((x) => setD((d) => ({ ...d, e: { ...d.e, ...(typeof x === "function" ? x(d.e) : x), ts: Date.now() } })), [setD]);
   const ir = useCallback((a, b = "") => { const [x, y] = a.split("-"); const s = String(b || y || ""); history.pushState(null, "", "#" + x + (s ? "-" + s : "")); setRuta([x, s]); scrollTo(0, 0); }, []);
@@ -165,7 +171,7 @@ export default function App({ previo }) {
   const listo = demo || !!e.nombre;
   const n = racha(e.dias, hoy);
   const NAV = useMemo(() => [["inicio", House, t("Inicio", "Início")], ["gastos", ReceiptText, "Gastos"], ["plan", Target, t("Plan", "Plano")], ["academia", GraduationCap, "Academia"], ["coach", Bot, "Coach"]], [t]);
-  const P = { inicio: Inicio, gastos: Gastos, plan: Plan, academia: Academia, coach: Coach, perfil: Perfil, pro: Pro, codigos: Codigos }[tab];
+  const P = { inicio: Inicio, gastos: Gastos, plan: Plan, academia: Academia, coach: Coach, perfil: Perfil, pro: Pro, codigos: Codigos, grupos: Grupos }[tab];
   if (cerrado) return <Ctx.Provider value={v}><Red><Bloqueo alAbrir={() => setCerrado(false)} /></Red></Ctx.Provider>;
   return <Ctx.Provider value={v}><Red>
     {!listo || preg ? <Bienvenida soloPreguntas={preg} onFin={() => { setPreg(false); scrollTo(0, 0); }} /> : <div className="app">

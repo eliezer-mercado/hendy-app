@@ -4,14 +4,20 @@ import { useHendy, EN_ARTIFACT, PRO } from "../ctx.js";
 import { Segmentos, Texto } from "../componentes.jsx";
 import { rpc } from "../lib/nube.js";
 import { iso } from "../lib/fecha.js";
+import { esDeGrupo, limpiar } from "../lib/grupos.js";
+import { Invitacion } from "./Grupo.jsx";
 
 export default function Pro() {
+  const { sub } = useHendy();
+  return esDeGrupo(sub) && !EN_ARTIFACT ? <Invitacion codigo={limpiar(sub)} /> : <Planes />;
+}
+function Planes() {
   const { e, t, ir, pro, proHasta, cuenta, setCuenta, abrirCuenta, avisar } = useHendy();
   const [cod, setCod] = useState(""), [err, setErr] = useState(""), [c, setC] = useState(false), [plan, setPlan] = useState("mes");
   const precio = plan === "anual" ? PRO.anual : PRO.precio, [dura, duraPt] = plan === "anual" ? ["por un año", "por um ano"] : ["por 30 días", "por 30 dias"];
   const msg = t(`¡Hola! Quiero activar Tataí Pro ${dura} (Gs. ${precio}) y pagar por transferencia. ¿Me pasás los datos? Mi nombre en la app es ${e.nombre}.`, `Olá! Quero ativar o Tataí Pro ${duraPt} (Gs. ${precio}) e pagar por transferência. Pode me passar os dados? Meu nome no app é ${e.nombre}.`);
   const activar = async (ev) => {
-    ev.preventDefault(); if (!cod.trim() || c) return; setC(true); setErr("");
+    ev.preventDefault(); if (!cod.trim() || c) return; if (esDeGrupo(cod)) return ir("pro", limpiar(cod)); setC(true); setErr("");
     try {
       const d = await rpc("activar_codigo", { p_codigo: cod });
       if (!d.error) { setCuenta(d); avisar(t("Tataí Pro activado", "Tataí Pro ativado")); ir("academia"); }
